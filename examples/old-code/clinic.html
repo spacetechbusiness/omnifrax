@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Green Leaf Clinic</title>
+  <style>body { font-family: Georgia; color: #234; }</style>
+</head>
+<body>
+  <h1>Green Leaf Clinic</h1>
+  <p>We are open <strong>Monday to Saturday</strong>, 9 to 5. See <a href="https://example.com/map">how to find us</a>.</p>
+  <img src="images/front.jpg" alt="The front door of the clinic">
+  <h2>What we do</h2>
+  <ul>
+    <li>Check-ups
+    <li>Eye tests
+    <li>Vaccines
+  </ul>
+  <table>
+    <tr><th>Service</th><th>Price</th></tr>
+    <tr><td>Check-up</td><td>&#8377;400</td></tr>
+    <tr><td>Eye test</td><td>&#8377;250</td></tr>
+  </table>
+
+  <h2>Ask for a visit</h2>
+  <form id="visits" action="/cgi-bin/visit.cgi" method="post">
+    <label for="n">Full name *</label> <input id="n" name="fullName" required maxlength="80">
+    <label>Phone <input type="tel" name="phone"></label>
+    <label for="s">Service</label>
+    <select id="s" name="service" required>
+      <option value="">Choose</option>
+      <option>Check-up</option>
+      <option selected>Eye test</option>
+    </select>
+    <fieldset>
+      <legend>Time of day</legend>
+      <label><input type="radio" name="when" value="am"> Morning</label>
+      <label><input type="radio" name="when" value="pm"> Evening</label>
+    </fieldset>
+    <label>People <input type="number" name="people" min="1" max="5" value="1"></label>
+    <label><input type="checkbox" name="firstVisit"> This is my first visit</label>
+    <textarea name="notes" placeholder="Anything we should know"></textarea>
+    <button>Ask for a visit</button>
+  </form>
+
+  <h2>What will it cost?</h2>
+  <button onclick="priceFor()">Work out the price</button>
+  <script>
+    function priceFor(visits, price) {
+      const total = visits * price;
+      return total > 1000 ? total * 0.9 : total;
+    }
+  </script>
+</body>
+</html>

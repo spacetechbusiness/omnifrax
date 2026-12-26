@@ -1,0 +1,34 @@
+{
+  "name": "omnifrax",
+  "version": "0.1.0",
+  "description": "Omnifrax, a human-machine programming language: say what you want, read it as JSON, approve it, and it becomes an app.",
+  "author": "Kumaran Kanniappan",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "bin": { "omnifrax": "bin/omnifrax.js" },
+  "exports": {
+    "./frontend": "./src/omnifrax_frontend.js",
+    "./backend": "./src/omnifrax_backend.js",
+    "./nosql": "./src/omnifrax_nosql.js",
+    "./studio": "./src/omnifrax_studio.js",
+    "./schema": "./schema/omnifrax.schema.json"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test tests/core.test.js tests/understand.test.js tests/migrate.test.js tests/server.test.js tests/page.test.js",
+    "studio": "node bin/omnifrax.js studio"
+  },
+  "dependencies": {
+    "acorn": "^8.19.2",
+    "express": "^5.3.0",
+    "multiomniandrometocs": "file:vendor/multiomniandrometocs-0.1.1.tgz",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0"
+  }
+}

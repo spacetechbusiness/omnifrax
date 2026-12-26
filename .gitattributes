@@ -1,0 +1,28 @@
+# Keep every text file with LF endings on every computer. The old-code samples (COBOL uses fixed
+# columns), their stored outputs and the built libraries must stay byte for byte the same.
+* text=auto eol=lf
+
+# Files that are never text.
+*.png binary
+*.gif binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.tgz binary
+*.zip binary
+*.vsix binary
+
+# Omnifrax's own file types: .omnifrax is the JSON document, .of is the code people read.
+*.omnifrax text eol=lf linguist-language=JSON
+*.of text eol=lf linguist-detectable=false
+*.omni text eol=lf linguist-detectable=false
+
+# The single-file libraries in docs/ are made by npm run build. Don't count them as hand-written.
+docs/omnifrax_*.js linguist-generated=true
+docs/studio.js linguist-generated=true
+docs/glasses.js linguist-generated=true
+docs/holo.js linguist-generated=true
+docs/sw.js linguist-generated=true
+docs/samples.json linguist-generated=true
+docs/omnifrax.schema.json linguist-generated=true
+src/core/schema-data.js linguist-generated=true

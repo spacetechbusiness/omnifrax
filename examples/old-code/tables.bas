@@ -1,0 +1,34 @@
+10 REM Times tables and a small quiz of numbers, in classic BASIC
+20 LET N = 7
+30 FOR I = 1 TO 5
+40 PRINT N; "X"; I; "="; N * I
+50 NEXT I
+60 DIM A(5)
+70 FOR I = 1 TO 5
+72 A(I) = I * I - 3 * I + 1.5
+74 NEXT I
+80 LET S = 0
+85 LET B = A(1)
+90 FOR I = 1 TO 5
+100 S = S + A(I)
+110 IF A(I) > B THEN B = A(I)
+120 NEXT I
+130 PRINT "SUM"; S; "BIGGEST"; B
+140 LET X = 27
+145 LET C = 0
+150 WHILE X <> 1
+160 IF X / 2 = INT(X / 2) THEN X = X / 2 ELSE X = 3 * X + 1
+170 C = C + 1
+180 WEND
+190 PRINT "STEPS"; C
+200 LET W$ = "OMNIFRAX"
+210 FOR I = LEN(W$) TO 1 STEP -1
+220 PRINT MID$(W$, I, 1);
+230 NEXT I
+240 PRINT
+250 GOSUB 300
+260 GOSUB 300
+270 END
+300 LET T = T + 1
+310 PRINT "VISIT"; T; LEFT$(W$, 4) + "!"
+320 RETURN

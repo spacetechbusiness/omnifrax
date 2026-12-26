@@ -1,0 +1,182 @@
+{
+  "omnifrax": "0.1",
+  "app": {
+    "name": "green_leaf_clinic",
+    "title": "Green Leaf Clinic",
+    "language": "en"
+  },
+  "targets": [
+    "web",
+    "glasses_meta",
+    "glasses_google"
+  ],
+  "screens": [
+    {
+      "id": "home",
+      "title": "Book",
+      "show": [
+        {
+          "kind": "form",
+          "data": "bookings",
+          "ask": [
+            "name",
+            "phone",
+            "time"
+          ],
+          "button": "Book",
+          "thanks": "Thank you. Your booking is saved."
+        }
+      ]
+    },
+    {
+      "id": "bookings",
+      "title": "Bookings",
+      "for": [
+        "staff"
+      ],
+      "show": [
+        {
+          "kind": "list",
+          "data": "bookings",
+          "shows": [
+            "name",
+            "phone",
+            "time"
+          ]
+        },
+        {
+          "kind": "ai",
+          "use": "summarise_bookings"
+        }
+      ]
+    }
+  ],
+  "origin": {
+    "from": "sentence",
+    "words": [
+      "Make a booking app for my dentist clinic where people give their name and phone and pick a free time. Only staff can see the phone. Keep records for 90 days. Contact desk@greenleaf.example. Also on my smart glasses. Ask AI to summarise the bookings for staff."
+    ],
+    "notes": [
+      {
+        "level": "check",
+        "text": "Omnifrax wrote the purpose \"To arrange your booking\". Change it if that isn't why you ask"
+      }
+    ]
+  },
+  "roles": [
+    "staff"
+  ],
+  "data": {
+    "bookings": {
+      "title": "Bookings",
+      "fields": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "personal": true,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "phone",
+          "personal": true,
+          "only": [
+            "staff"
+          ]
+        },
+        "time": {
+          "type": "choice",
+          "required": true,
+          "options": [
+            "10:00",
+            "11:00",
+            "12:00",
+            "14:00",
+            "15:00",
+            "16:00"
+          ]
+        }
+      },
+      "can": {
+        "add": [
+          "anyone"
+        ],
+        "see": [
+          "staff"
+        ],
+        "change": [
+          "staff"
+        ],
+        "remove": [
+          "staff"
+        ]
+      },
+      "one_per": [
+        [
+          "time"
+        ]
+      ],
+      "keep_days": 90
+    }
+  },
+  "rules": {
+    "contact": "desk@greenleaf.example",
+    "consent": true,
+    "purpose": "To arrange your booking"
+  },
+  "ai": [
+    {
+      "id": "summarise_bookings",
+      "title": "Summary",
+      "does": "summarise",
+      "over": "bookings",
+      "for": [
+        "staff"
+      ],
+      "about": "Ask AI to summarise the bookings for staff"
+    }
+  ],
+  "views": [
+    {
+      "id": "visitor_web",
+      "title": "A visitor on the web",
+      "for": "anyone",
+      "on": "web",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "visitor_glasses",
+      "title": "A visitor on glasses",
+      "for": "anyone",
+      "on": "glasses_meta",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "desk",
+      "title": "The front desk",
+      "for": "staff",
+      "on": "web",
+      "screens": [
+        "bookings",
+        "home"
+      ]
+    },
+    {
+      "id": "dentist",
+      "title": "The dentist, on glasses",
+      "for": "staff",
+      "on": "glasses_meta",
+      "screens": [
+        "bookings"
+      ]
+    }
+  ],
+  "approval": {
+    "by": "The Omnifrax examples",
+    "at": "2026-12-26T12:00:00.000Z",
+    "fingerprint": "29691baa01da7facc0dbf2ae53376b64b4bfebda38f51afad8a9b7fd64aeb91d"
+  }
+}

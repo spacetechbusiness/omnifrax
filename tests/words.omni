@@ -1,0 +1,115 @@
+# Uses the built-in words, so every language Omnifrax writes can be checked against Omnifrax itself.
+app "Every word"
+
+kind Account
+  when created with owner, start = 0
+    set my.owner to owner
+    set my.total to start
+  end
+  to add with amount
+    set my.total to my.total + amount
+    give back my.total
+  end
+end
+
+to twice with n
+  give back n * 2
+end
+
+to bigger with a, b
+  give back a - b
+end
+
+when started
+  show 7 / 2, 6 / 3, 2 ^ 10, 2 ^ 0.5, 2 ^ 100, 1 / 3, 0.1 + 0.2, 1e21, 1e-7, 123456789012345678901234567890 + 1
+  show divide_whole(-7, 2), remainder(-7, 2), modulo(-7, 2), divide_floor(-7, 2), divide_whole(7.5, 2), modulo(-7.5, 2)
+  show round(2.5), round(-2.5), round(2.675, 2), round(3.14159, 3), round_even(2.5), round_even(3.5), round_half_up(-2.5), round_written(2.675, 2)
+  show floor(-1.5), ceiling(-1.5), whole(-1.5), abs(-3), abs(-2.5), sign(-4), square_root(16), square_root(2)
+  show smallest(3, 1, 2), largest([4, 9, 2]), sum([1, 2, 3.5]), sum([])
+  show round(sine(1), 6), round(cosine(1), 6), round(tangent(1), 6), round(arc_tangent(1), 6), round(log(10), 6), round(log10(1000), 6), round(exp(1), 6)
+  show bits_and(12, 10), bits_or(12, 10), bits_xor(12, 10)
+  show upper("abc"), lower("ABC"), capital("hELLO"), title_case("the old man"), trim("  a b "), "[" + trim_start("  a ") + "]", "[" + trim_end(" a  ") + "]"
+  show split("a,b,,c", ","), split("  a  b c "), split("abc", ""), join([1, "b", true], "-"), join(["a", "b"])
+  show replace("banana", "an", "AN"), replace_first("banana", "an", "AN"), starts_with("hello", "he"), ends_with("hello", "lo"), contains("hello", "ll"), "ell" in "hello"
+  show position("hello", "l"), position("hello", "z"), last_position("hello", "l"), position([5, 6, 7], 7), last_position([1, 2, 1], 1)
+  show part("hello", 1, 3), part("hello", -3), part([1, 2, 3, 4], 1), part([1, 2, 3, 4], 0, -1), letters("abc"), repeat_text("ab", 3)
+  show pad_left(7, 3, "0") + "|", pad_right("ab", 5) + "|", pad_center("ab", 7) + "|", code_of("A"), letter_of(66)
+  show is_digits("123"), is_digits("12a"), is_letters("abc"), is_letters_or_digits("a1"), is_spaces("  "), is_capitals("AB"), is_small_letters("ab")
+  show to_text(5) + "!", as_decimal(5), as_decimal(2.5), decimals(2.345, 2), decimals(5, 2), decimals_even(0.125, 2), decimals_written(2.675, 2), with_commas(1234567.891), with_commas(-1234)
+  show format("%5d|%-5d|%05d|%.2f|%8.3f|%s|%x|%c|%,d|%+d|%%", 42, 42, 42, 3.14159, 2.5, "hi", 255, "z", 1234567, 5)
+  show to_number("42"), to_number(" 3.5 "), to_whole("7"), to_whole(-7.9), is_number("4x"), is_number("4.5")
+  set list to [3, 1, 2]
+  do add(list, 5)
+  do add_all(list, [9, 8])
+  do insert_at(list, 1, 7)
+  show list, length(list), length("hello"), length({a: 1})
+  show remove_at(list, 0), remove_last(list), remove_first(list), list
+  do remove_value(list, 5)
+  show list, list[0], list[-1], 2 in list, 77 in list
+  set list[0] to 100
+  show sorted(list), sorted(list, nothing, true), sorted(["bb", "a", "ccc"], length), reversed(list), reversed("abc"), list
+  do sort(list)
+  show list
+  do sort_with(list, bigger)
+  do reverse(list)
+  show list, copy(list) is list, range(3), range(1, 4), range(10, 0, -3), fill(0, 3), repeat_list([1, 2], 2)
+  show map([1, 2, 3], twice), map([1, 2], (given x: x + 1)), filter([1, 2, 3, 4], (given x: remainder(x, 2) is 0)), reduce([1, 2, 3], (given a, b: a + b), 10), find([1, 5, 9], (given x: x > 3)), find([1], (given x: x > 3))
+  show any([false, true]), all([true, false]), any([1, 2], (given x: x > 1)), all([1, 2], (given x: x > 1)), count_of([1, 2, 1], 1), count_of("banana", "a"), unique([1, 1.0, "1", 2])
+  show numbered(["a", "b"]), numbered(["a"], 1), pairs([1, 2, 3], ["a", "b"])
+  set r to {name: "Asha", age: 30, 5: "five", "two words": [1, {x: nothing}]}
+  show r, r.name, r["age"], r[5], keys(r), values({a: 1}), entries({a: 1, b: 2}), has_key(r, "age"), value_or(r, "zip", "none"), value_or(r, "zip"), "name" in r
+  do remove_key(r, "age")
+  set r.city to "Chennai"
+  show r, merge({a: 1, b: 2}, {b: 3})
+  for each k in {x: 1, y: 2}
+    write k, " "
+  end
+  show ""
+  show kind_of(1), kind_of("a"), kind_of(true), kind_of([1]), kind_of({a: 1}), kind_of(nothing), kind_of(new Account("A"))
+  set a, b to [1, 2]
+  set a, b to [b, a]
+  show a, b, [1, "a \"q\" \n", true, nothing, 2.50], (1 if a > 1 otherwise 0), not true, 1 is 1.0, "1" is 1, [1, 2] is [1, 2], [1, 2] < [1, 3], "a" < "b"
+  set acc to new Account("Ravi", 10)
+  show acc.add(5), acc.total, acc.owner, acc
+  set i to 0
+  repeat while true
+    set i to i + 1
+    if i is 2
+      next turn
+    end
+    if i > 4
+      stop loop
+    end
+    write i, ","
+  end
+  show ""
+  repeat once, then while i < 0
+    show "once"
+  end
+  try
+    show [1][5]
+  if it fails as problem
+    show problem
+  end
+  try
+    show 1 / 0
+  if it fails as problem
+    show problem
+  end
+  try
+    fail with "Mine"
+  if it fails as problem
+    show "Got: " + problem
+  end
+  try
+    show to_number("abc")
+  if it fails as problem
+    show problem
+  end
+  try
+    show {a: 1}["b"]
+  if it fails as problem
+    show problem
+  end
+  show 0 or "empty", 1 and 2, "" or [] or "last"
+end

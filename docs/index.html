@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com; base-uri 'none'; form-action 'none'">
+  <title>Omnifrax studio</title>
+  <meta name="description" content="Omnifrax is an open-source human-machine programming language. Say what you want, read it as JSON, approve it, and it becomes an app.">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Omnifrax</h1>
+    <p>Say it. Read it. Approve it. Use it.</p>
+    <p class="links"><a href="glasses.html">Glasses demo</a> <a href="omnifrax.schema.json">JSON schema</a></p>
+  </header>
+  <div id="studio"><p>Opening the studio</p></div>
+  <noscript><p>The studio needs JavaScript.</p></noscript>
+  <script type="module" src="studio.js"></script>
+</body>
+</html>
