@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Security · Omnifrax</title>
+  <meta name="description" content="Please don't open a public issue for a security problem. On GitHub, use Security, then Report a vulnerability. (The owner of the repository has to turn on private reporting in Settings first.)">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<h1 id="security">Security</h1>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#report-a-problem">Report a problem</a></li><li><a href="#what-omnifrax-does">What Omnifrax does</a></li><li><a href="#what-it-doesnt-do">What it doesn't do</a></li><li><a href="#before-you-go-live">Before you go live</a></li></ol></nav>
+<h2 id="report-a-problem">Report a problem</h2>
+<p>Please don't open a public issue for a security problem. On GitHub, use <strong>Security</strong>, then <strong>Report a vulnerability</strong>. (The owner of the repository has to turn on private reporting in Settings first.)</p>
+<h2 id="what-omnifrax-does">What Omnifrax does</h2>
+<p><strong>Before an app exists</strong></p>
+<ul>
+<li>Every document is checked against one JSON layout. Unknown parts are refused.</li>
+<li>A person's approval is tied to a SHA-256 fingerprint of the JSON. A changed file is refused, also by the server at every start.</li>
+<li>The fingerprint is the same everywhere. Browsers turn their own SHA-256 off on <code>http://</code> pages, such as a phone that opens a laptop's address, so Omnifrax brings one in plain JavaScript. Tests check it against the standard test values and against Node's.</li>
+<li>Passwords, card codes and PINs can't be fields.</li>
+<li>A <code>.of</code> file never carries an approval. Opened again, it has to be approved again, so text that someone edited by hand can't pass as approved.</li>
+</ul>
+<p><strong>While old code is converted</strong></p>
+<ul>
+<li>It is only read. Nothing in it is run.</li>
+<li>Scripts and <code>javascript:</code> links in HTML don't reach the screens.</li>
+</ul>
+<p><strong>In the logic engine</strong></p>
+<ul>
+<li>No <code>eval</code>, no access to files, the network or JavaScript itself.</li>
+<li>Limits on steps, time, depth, text length and list length.</li>
+</ul>
+<p><strong>In the backend</strong></p>
+<ul>
+<li>Each kind of data says who can add, see, change and remove. Left out, only signed-in roles can.</li>
+<li>Private fields are removed on the server, not hidden on the page.</li>
+<li>Every record is checked: types, sizes, choices, and no unknown fields.</li>
+<li>Sign-in codes are stretched with PBKDF2 and never stored as they are. Tries are limited.</li>
+<li>The session cookie can't be read by scripts and isn't sent to other sites. Requests that change something must be JSON from the app's own page.</li>
+<li>Strict headers: the browser runs only the app's own scripts.</li>
+<li>An audit log says who did what and when, without the details. Each line seals the one before it, and <code>checkAudit(lines)</code> finds the first line that was changed, taken out or put in.</li>
+</ul>
+<p><strong>In the browser</strong></p>
+<ul>
+<li>Every page has a strict content security policy. The front page runs no scripts at all. The other pages run only their own scripts, with one exception: when someone turns the camera on, the studio, or an app with gestures, fetches the hand-reading model from jsDelivr and Google. Pictures in an app can come from any <code>https://</code> address the app names.</li>
+<li>An installed app keeps its own files for offline use, never the records: anything under <code>/api/</code> always comes from the server. A newly approved version replaces the old files.</li>
+</ul>
+<p><strong>With AI features</strong></p>
+<ul>
+<li>They are off until you connect a model. There are no keys in this repository. Without a model, the app counts the summary itself and says so.</li>
+<li>Personal and sensitive fields are left out before anything is sent.</li>
+<li>The model is told that records are information, not instructions. That lowers the risk of misleading text in a record, but doesn't remove it. The answer is only ever shown as text.</li>
+</ul>
+<h2 id="what-it-doesnt-do">What it doesn't do</h2>
+<ul>
+<li>It has one code per role, not personal accounts.</li>
+<li>Records are kept in one file, not encrypted by Omnifrax. Use a disk that is.</li>
+<li>It doesn't protect against very large floods of requests. Put a service in front for that.</li>
+<li>The seal on the audit log shows edits, but someone with the whole file can write a new one.</li>
+<li>Nobody outside the project has audited it. Have an expert look before you keep important details in it.</li>
+</ul>
+<h2 id="before-you-go-live">Before you go live</h2>
+<ol>
+<li>Use https.</li>
+<li>Set your own long codes with <code>CODE_STAFF</code> and the like, and keep them out of the repository.</li>
+<li>Set <code>TRUST_PROXY=1</code> only when a host such as Render stands in front.</li>
+<li>Back up <code>data/app.json</code>.</li>
+<li>Run <code>npm audit</code> from time to time.</li>
+</ol>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/SECURITY.md">SECURITY.md</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html" aria-current="page">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

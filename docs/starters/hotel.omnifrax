@@ -1,0 +1,354 @@
+{
+  "omnifrax": "0.1",
+  "app": {
+    "name": "hotel",
+    "title": "Rooms and stays",
+    "about": "Guests ask for a room. Reception confirms. Housekeeping sees which rooms need work. The owner sees nights sold.",
+    "language": "en"
+  },
+  "targets": [
+    "web",
+    "glasses_meta",
+    "holographic"
+  ],
+  "roles": [
+    "staff",
+    "owner"
+  ],
+  "data": {
+    "stays": {
+      "title": "Stays",
+      "fields": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "maxLength": 120,
+          "personal": true,
+          "label": "Your name"
+        },
+        "phone": {
+          "type": "phone",
+          "required": true,
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ],
+          "label": "Phone"
+        },
+        "email": {
+          "type": "email",
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ],
+          "label": "Email"
+        },
+        "arrive": {
+          "type": "date",
+          "label": "Arriving",
+          "required": true
+        },
+        "nights": {
+          "type": "whole",
+          "min": 1,
+          "max": 60,
+          "label": "Nights",
+          "required": true
+        },
+        "room": {
+          "type": "choice",
+          "options": [
+            "Single",
+            "Double",
+            "Family",
+            "Suite"
+          ],
+          "label": "Room",
+          "required": true
+        },
+        "guests": {
+          "type": "whole",
+          "min": 1,
+          "max": 8,
+          "label": "Guests",
+          "required": true
+        },
+        "status": {
+          "type": "choice",
+          "options": [
+            "Asked",
+            "Confirmed",
+            "Here",
+            "Left"
+          ],
+          "label": "Status",
+          "default": "Asked"
+        }
+      },
+      "can": {
+        "add": [
+          "anyone"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "keep_days": 730
+    },
+    "rooms": {
+      "title": "Housekeeping",
+      "fields": {
+        "room": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Room number",
+          "required": true
+        },
+        "task": {
+          "type": "choice",
+          "options": [
+            "Clean",
+            "Fix",
+            "Check"
+          ],
+          "label": "Task",
+          "required": true
+        },
+        "done": {
+          "type": "yes_no",
+          "label": "Done"
+        }
+      },
+      "can": {
+        "add": [
+          "staff",
+          "owner"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      }
+    }
+  },
+  "screens": [
+    {
+      "id": "home",
+      "title": "Book a room",
+      "show": [
+        {
+          "kind": "form",
+          "data": "stays",
+          "ask": [
+            "name",
+            "phone",
+            "email",
+            "arrive",
+            "nights",
+            "room",
+            "guests"
+          ],
+          "button": "Ask for the room",
+          "thanks": "Thank you. We will confirm by phone."
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "title": "Reception",
+      "for": [
+        "staff",
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "list",
+          "data": "stays",
+          "shows": [
+            "arrive",
+            "nights",
+            "room",
+            "name",
+            "phone",
+            "status"
+          ],
+          "title": "Stays"
+        },
+        {
+          "kind": "form",
+          "data": "rooms",
+          "ask": [
+            "room",
+            "task",
+            "done"
+          ],
+          "button": "Add a task"
+        },
+        {
+          "kind": "list",
+          "data": "rooms",
+          "shows": [
+            "room",
+            "task",
+            "done"
+          ],
+          "title": "Housekeeping"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "for": [
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "total",
+          "data": "stays",
+          "field": "nights",
+          "title": "Nights booked"
+        },
+        {
+          "kind": "total",
+          "data": "stays",
+          "field": "guests",
+          "title": "Guests"
+        },
+        {
+          "kind": "list",
+          "data": "stays",
+          "shows": [
+            "arrive",
+            "room",
+            "nights",
+            "status"
+          ],
+          "title": "Stays"
+        },
+        {
+          "kind": "ai",
+          "use": "summarise_stays"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "customer",
+      "title": "Customers, on their phone",
+      "for": "anyone",
+      "on": "web",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "staff_desk",
+      "title": "Staff, at the desk",
+      "for": "staff",
+      "on": "web",
+      "screens": [
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "staff_glasses",
+      "title": "Staff, on glasses",
+      "for": "staff",
+      "on": "glasses_meta",
+      "screens": [
+        "desk"
+      ]
+    },
+    {
+      "id": "owner_web",
+      "title": "The owner, on a laptop or phone",
+      "for": "owner",
+      "on": "web",
+      "screens": [
+        "dashboard",
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "owner_glasses",
+      "title": "The owner, on glasses",
+      "for": "owner",
+      "on": "glasses_meta",
+      "screens": [
+        "dashboard"
+      ]
+    },
+    {
+      "id": "owner_holographic",
+      "title": "The owner, on a holographic display",
+      "for": "owner",
+      "on": "holographic",
+      "screens": [
+        "dashboard",
+        "desk"
+      ]
+    }
+  ],
+  "ai": [
+    {
+      "id": "summarise_stays",
+      "title": "How full we are",
+      "does": "summarise",
+      "over": "stays",
+      "for": [
+        "owner"
+      ],
+      "about": "Summarise the stays by room type and status",
+      "person_checks": true
+    }
+  ],
+  "rules": {
+    "purpose": "To keep your room and to contact you about your stay",
+    "consent": true,
+    "contact": "Ask at the front desk, or reply to any message from us"
+  },
+  "origin": {
+    "from": "json",
+    "file": "starters/hotel.omnifrax",
+    "words": [
+      "Hotel, guest house or homestay: Guests ask for a room. Reception confirms. Housekeeping sees which rooms need work. The owner sees nights sold."
+    ],
+    "notes": [
+      {
+        "level": "check",
+        "text": "This is a starter. Read every screen and field, and change what doesn't fit your business"
+      },
+      {
+        "level": "check",
+        "text": "Put your own contact in the rules: it says only \"Ask at the front desk, or reply to any message from us\""
+      },
+      {
+        "level": "info",
+        "text": "Sign-in codes are made for each role the first time the app starts."
+      }
+    ]
+  }
+}

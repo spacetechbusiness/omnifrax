@@ -1,0 +1,332 @@
+{
+  "omnifrax": "0.1",
+  "app": {
+    "name": "agency",
+    "title": "Leads and projects",
+    "about": "New clients write in. The team turns leads into projects. The owner sees the pipeline.",
+    "language": "en"
+  },
+  "targets": [
+    "web",
+    "glasses_meta",
+    "holographic"
+  ],
+  "roles": [
+    "staff",
+    "owner"
+  ],
+  "data": {
+    "leads": {
+      "title": "Enquiries",
+      "fields": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "maxLength": 120,
+          "personal": true,
+          "label": "Your name"
+        },
+        "email": {
+          "type": "email",
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ],
+          "label": "Email",
+          "required": true
+        },
+        "company": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Company"
+        },
+        "budget": {
+          "type": "choice",
+          "options": [
+            "Under 5,000",
+            "5,000 to 20,000",
+            "20,000 to 100,000",
+            "Over 100,000"
+          ],
+          "label": "Budget",
+          "required": true
+        },
+        "message": {
+          "type": "long_text",
+          "maxLength": 2000,
+          "label": "What you need",
+          "required": true
+        }
+      },
+      "can": {
+        "add": [
+          "anyone"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "keep_days": 365
+    },
+    "projects": {
+      "title": "Projects",
+      "fields": {
+        "client": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Client",
+          "required": true
+        },
+        "project": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Project",
+          "required": true
+        },
+        "value": {
+          "type": "money",
+          "min": 0,
+          "label": "Value",
+          "required": true
+        },
+        "stage": {
+          "type": "choice",
+          "options": [
+            "Proposal",
+            "Won",
+            "Working",
+            "Delivered",
+            "Lost"
+          ],
+          "label": "Stage",
+          "required": true,
+          "default": "Proposal"
+        }
+      },
+      "can": {
+        "add": [
+          "staff",
+          "owner"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      }
+    }
+  },
+  "screens": [
+    {
+      "id": "home",
+      "title": "Work with us",
+      "show": [
+        {
+          "kind": "text",
+          "text": "Tell us about your project. We reply within two working days."
+        },
+        {
+          "kind": "form",
+          "data": "leads",
+          "ask": [
+            "name",
+            "email",
+            "company",
+            "budget",
+            "message"
+          ],
+          "button": "Send",
+          "thanks": "Thank you. We will be in touch."
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "title": "Pipeline",
+      "for": [
+        "staff",
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "list",
+          "data": "leads",
+          "shows": [
+            "name",
+            "company",
+            "budget",
+            "email"
+          ],
+          "title": "New enquiries"
+        },
+        {
+          "kind": "form",
+          "data": "projects",
+          "ask": [
+            "client",
+            "project",
+            "value",
+            "stage"
+          ],
+          "button": "Add the project"
+        },
+        {
+          "kind": "list",
+          "data": "projects",
+          "shows": [
+            "client",
+            "project",
+            "stage",
+            "value"
+          ],
+          "title": "Projects"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "for": [
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "total",
+          "data": "projects",
+          "field": "value",
+          "title": "Pipeline value"
+        },
+        {
+          "kind": "list",
+          "data": "projects",
+          "shows": [
+            "client",
+            "stage",
+            "value"
+          ],
+          "title": "Projects"
+        },
+        {
+          "kind": "ai",
+          "use": "summarise_projects"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "customer",
+      "title": "Customers, on their phone",
+      "for": "anyone",
+      "on": "web",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "staff_desk",
+      "title": "Staff, at the desk",
+      "for": "staff",
+      "on": "web",
+      "screens": [
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "staff_glasses",
+      "title": "Staff, on glasses",
+      "for": "staff",
+      "on": "glasses_meta",
+      "screens": [
+        "desk"
+      ]
+    },
+    {
+      "id": "owner_web",
+      "title": "The owner, on a laptop or phone",
+      "for": "owner",
+      "on": "web",
+      "screens": [
+        "dashboard",
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "owner_glasses",
+      "title": "The owner, on glasses",
+      "for": "owner",
+      "on": "glasses_meta",
+      "screens": [
+        "dashboard"
+      ]
+    },
+    {
+      "id": "owner_holographic",
+      "title": "The owner, on a holographic display",
+      "for": "owner",
+      "on": "holographic",
+      "screens": [
+        "dashboard",
+        "desk"
+      ]
+    }
+  ],
+  "ai": [
+    {
+      "id": "summarise_projects",
+      "title": "The pipeline",
+      "does": "summarise",
+      "over": "projects",
+      "for": [
+        "owner"
+      ],
+      "about": "Summarise the projects by stage and value",
+      "person_checks": true
+    }
+  ],
+  "rules": {
+    "purpose": "To answer your enquiry",
+    "consent": true,
+    "contact": "Ask at the front desk, or reply to any message from us"
+  },
+  "origin": {
+    "from": "json",
+    "file": "starters/agency.omnifrax",
+    "words": [
+      "Agency or consultancy: New clients write in. The team turns leads into projects. The owner sees the pipeline."
+    ],
+    "notes": [
+      {
+        "level": "check",
+        "text": "This is a starter. Read every screen and field, and change what doesn't fit your business"
+      },
+      {
+        "level": "check",
+        "text": "Put your own contact in the rules: it says only \"Ask at the front desk, or reply to any message from us\""
+      },
+      {
+        "level": "info",
+        "text": "Sign-in codes are made for each role the first time the app starts."
+      }
+    ]
+  }
+}

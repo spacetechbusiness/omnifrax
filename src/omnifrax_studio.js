@@ -2,14 +2,18 @@
 export { understand, buildByHand, trayOf, blankApp, HAND_WORDS } from './understand/text.js';
 export { understandWithAI } from './understand/ai.js';
 export { search, fieldFor } from './understand/search.js';
+export { STARTERS, starter } from './understand/starters.js';
 export { readPose, createGestureReader, startCamera, startVoice, GESTURES } from './understand/gesture.js';
 export { migrate, runProgram, compareOutput, detectLanguage, addLanguage, LANGUAGES } from './migrate/index.js';
 export { validate, schema } from './core/validate.js';
 export { checkRules } from './core/rules.js';
 export { describe } from './core/describe.js';
+export { explain } from './core/explain.js';
+export { FORMATS, formatOf, readDocument, writeDocument, fileName } from './core/formats.js';
 export { approve, isApproved, blockers, gapsOf, fingerprint } from './core/approve.js';
 export { fromOmni, OmniSyntaxError } from './core/omni.js';
 export { createLogic, WORDS } from './core/logic.js';
+export { OmniColumn } from './core/dsa.js';
 export { toLanguage, TARGET_LANGUAGES } from './build/languages.js';
 export { buildProject } from './build/project.js';
 export { androidStarter } from './build/android.js';

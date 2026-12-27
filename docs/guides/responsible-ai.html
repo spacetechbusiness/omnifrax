@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Responsible AI and rules · Omnifrax</title>
+  <meta name="description" content="Omnifrax checks every app against a list of rules before it can be approved. The rules are modelled on ideas in the EU's GDPR and AI Act and India's DPDP Act.">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<h1 id="responsible-ai-and-rules">Responsible AI and rules</h1>
+<p>Omnifrax checks every app against a list of rules before it can be approved. The rules are modelled on ideas in the EU's GDPR and AI Act and India's DPDP Act.</p>
+<p><strong>This isn't legal advice.</strong> The rules here are simple, and laws are not. Laws and their dates also change. Ask someone who knows the law where your app is used.</p>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#what-stops-an-approval">What stops an approval</a></li><li><a href="#what-gives-a-warning">What gives a warning</a></li><li><a href="#what-every-app-gets">What every app gets</a></li><li><a href="#ai-features">AI features</a></li><li><a href="#the-approval">The approval</a></li><li><a href="#say-which-rules-apply">Say which rules apply</a></li></ol></nav>
+<h2 id="what-stops-an-approval">What stops an approval</h2>
+<ul>
+<li>Fields for passwords, card codes, PINs or one-time codes.</li>
+<li>Phone numbers and email addresses that everyone could see.</li>
+<li>Sensitive details, such as health or religion, that everyone could see.</li>
+<li>AI that would decide about people, with nobody checking.</li>
+<li>Requests to watch or collect in secret, to score people socially, to read the emotions of workers or students, to shut people out for who they are, or to make fake reviews.</li>
+</ul>
+<p>These last checks look for words. They can miss a bad request, and they can stop a good one. A person's judgement comes first.</p>
+<h2 id="what-gives-a-warning">What gives a warning</h2>
+<ul>
+<li>No purpose, no consent, no contact, or no time limit for personal details.</li>
+<li>Personal details of children.</li>
+<li>An AI feature that anyone can use.</li>
+</ul>
+<p>Each warning says what to do.</p>
+<h2 id="what-every-app-gets">What every app gets</h2>
+<ul>
+<li><strong>Consent.</strong> People see why their details are kept, and agree first.</li>
+<li><strong>Their own details.</strong> On the web page, a person gets a code. With it they can see or delete what they gave.</li>
+<li><strong>A time limit.</strong> <code>keep 90 days</code> deletes old records by itself.</li>
+<li><strong>An audit log.</strong> Who did what and when, without the details.</li>
+</ul>
+<h2 id="ai-features">AI features</h2>
+<p>An app can summarise, suggest, answer, sort or translate its own records.</p>
+<ul>
+<li>Personal, sensitive and private fields never go to the model.</li>
+<li>Every answer says <em>Made by AI. Check it before you use it.</em> Without a model, the app counts by itself and says so.</li>
+<li>When a result affects someone, a person confirms it first.</li>
+<li>The model can't change records or press buttons. It only gives text.</li>
+</ul>
+<h2 id="the-approval">The approval</h2>
+<p>AI, gestures and old code can all write JSON. None of them can approve it. A person reads it in plain words, sees what wasn't understood, and puts their name on it. If anything changes, they have to look again.</p>
+<h2 id="say-which-rules-apply">Say which rules apply</h2>
+<pre class="code" tabindex="0"><code>rules
+  regions IN, EU
+  purpose &quot;To arrange your booking&quot;
+  ask consent
+  contact &quot;desk@greenleaf.example&quot;
+end</code></pre>
+<p>The rules are in <code>src/core/rules.js</code>, in one short file, so that anyone can read and improve them.</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/responsible-ai.md">guides/responsible-ai.md</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html" aria-current="page">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

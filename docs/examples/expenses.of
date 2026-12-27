@@ -1,0 +1,29 @@
+# Made from sentence
+app "Expenses"
+  name expenses
+  for web
+  language en
+end
+
+roles owner
+
+data expenses "Expenses"
+  field item: text; at most 200 letters
+  field amount: money; from 0
+  field date: date
+  owner can add
+  owner can see
+  owner can change
+  owner can remove
+end
+
+screen home "Add"
+  for owner
+  form expenses asks item, amount, date button "Add expense"
+end
+
+screen expenses "Expenses"
+  for owner
+  list expenses shows item, amount, date
+  total expenses of amount
+end

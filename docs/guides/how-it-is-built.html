@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>How it is built · Omnifrax</title>
+  <meta name="description" content="Omnifrax is plain JavaScript that runs in Node and in the browser. There is one path from what a person says to a running app, and each step on it is a small part you can read on its own. This…">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<h1 id="how-it-is-built">How it is built</h1>
+<p>Omnifrax is plain JavaScript that runs in Node and in the browser. There is one path from what a person says to a running app, and each step on it is a small part you can read on its own. This page follows that path through the code, then shows how the website, the tests and the speed figures are made.</p>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#from-words-to-a-running-app">From words to a running app</a></li><li><a href="#the-four-libraries">The four libraries</a></li><li><a href="#the-website">The website</a></li><li><a href="#how-it-is-tested">How it is tested</a></li><li><a href="#how-the-speed-is-measured">How the speed is measured</a></li><li><a href="#where-to-start-reading">Where to start reading</a></li></ol></nav>
+<h2 id="from-words-to-a-running-app">From words to a running app</h2>
+<pre class="code" tabindex="0"><code> words, hand gestures, a starter, old code
+                 │      src/understand/  and  src/migrate/
+                 ▼
+        one JSON document (.omnifrax)
+                 │      checked against the JSON Schema     src/core/validate.js
+                 │      and against the rules               src/core/rules.js
+                 ▼
+     read in plain words, approved by a person
+                 │      a SHA-256 fingerprint of that JSON  src/core/approve.js
+                 ▼
+   built: an app, Omnifrax code (.of), plain words (.md),
+   JavaScript, Python, Java, HTML or SQL                    src/build/
+                 │
+                 ▼
+   running: the server, the pages, the records              the four libraries</code></pre>
+<ol>
+<li><strong>Understand.</strong> A small search engine (<code>src/understand/search.js</code>) ranks the kinds of apps, fields and roles it knows against your words, with BM25. Then about thirty patterns in <code>text.js</code> read the rules in your sentences. <code>gesture.js</code> turns hand shapes into the same changes, and <code>starters.js</code> holds the 13 business starters. No AI model is needed. If you want one, <code>ai.js</code> passes your words to any model you choose, and its answer is checked like everything else.</li>
+<li><strong>Move old code.</strong> <code>src/migrate/</code> reads JavaScript (with acorn), Python, Java, C and PHP (one reader for the three languages with braces), BASIC, COBOL, HTML and SQL. Old code is read, never run. What doesn't fit becomes a note that a person has to accept.</li>
+<li><strong>Check.</strong> <code>src/core/validate.js</code> checks the document against the JSON Schema. <code>rules.js</code> checks it against rules about privacy, children and AI. <code>describe.js</code> and <code>explain.js</code> say the whole app in plain words, so someone who has never coded can check it.</li>
+<li><strong>Approve.</strong> <code>approve.js</code> takes a SHA-256 fingerprint of the document, with its keys in order and without the approval itself. The approval keeps that fingerprint. Change one letter and it no longer fits, so nothing can be built until a person approves again. <code>sha256.js</code> is a SHA-256 in plain JavaScript, for <code>http://</code> pages where the browser turns its own off.</li>
+<li><strong>Build.</strong> <code>src/build/project.js</code> makes a whole app as files or as a zip: a server, the pages for the web, glasses and floating panels, and what a phone needs to install it (<code>pwa.js</code>). <code>languages.js</code> writes the logic as JavaScript, Python or Java, the screens as HTML and the data as SQL. <code>src/core/omni.js</code> writes and reads Omnifrax code, and <code>formats.js</code> reads and writes all three file types.</li>
+<li><strong>Run.</strong> Logic runs in <code>src/core/logic.js</code>, a small engine that walks the JSON. It never hands text to <code>eval</code>, and it limits steps, depth and size. Number columns keep their values as rules where they can, with the hybrid data structures in <code>dsa.js</code>. See <a href="hybrid-dsa.html">Hybrid DSA</a>.</li>
+</ol>
+<h2 id="the-four-libraries">The four libraries</h2>
+<p>Each library starts from one file in <code>src/</code>. esbuild bundles it, with everything it uses, into one file in <code>docs/</code>, which a browser or Node loads with nothing else to install.</p>
+<div class="table"><table><thead><tr><th scope="col">Library</th><th scope="col">What it does</th><th scope="col">Made from</th></tr></thead><tbody>
+<tr><td><code>omnifrax_frontend.js</code></td><td>Draws an app with React on the web and phones, on glasses, and as floating panels</td><td><code>src/omnifrax_frontend.js</code>, its look in <code>src/omnifrax_style.js</code>, the hand gestures, and React</td></tr>
+<tr><td><code>omnifrax_backend.js</code></td><td>The server side: roles, private fields, consent, receipts, limits, the audit log and live updates. The same code runs in Node or inside a page</td><td><code>src/omnifrax_backend.js</code>, with the data store, the logic engine, the rules and the approval check</td></tr>
+<tr><td><code>omnifrax_nosql.js</code></td><td>Checks and keeps records, with the <code>data</code> part of the JSON as the layout</td><td><code>src/omnifrax_nosql.js</code> and <code>src/core/dsa.js</code>, with multiomniandrometocs</td></tr>
+<tr><td><code>omnifrax_studio.js</code></td><td>Makes, checks, approves and moves apps</td><td><code>src/omnifrax_studio.js</code>: all of <code>src/understand/</code>, <code>src/migrate/</code>, <code>src/core/</code> and <code>src/build/</code>, with acorn</td></tr>
+</tbody></table></div>
+<p>The pages have their own small scripts: <code>src/site/page.js</code> is the studio, <code>glasses.js</code> the glasses page and <code>holo.js</code> the floating panels. They are bundled into <code>docs/studio.js</code>, <code>docs/glasses.js</code> and <code>docs/holo.js</code>, and load the libraries beside them. The command line, <code>bin/omnifrax.js</code>, uses the source in <code>src/</code> directly.</p>
+<h2 id="the-website">The website</h2>
+<p>GitHub Pages serves the <code>docs/</code> folder just as it is in the repository. Nothing is built on GitHub: <code>npm run build</code> makes the files, and they are committed with the code. <code>scripts/build.js</code> does it in this order:</p>
+<ol>
+<li>It writes the JSON Schema (<code>scripts/make-schema.js</code>) and draws the icons (<code>scripts/make-icons.js</code>).</li>
+<li>It bundles the four libraries and the three page scripts with esbuild.</li>
+<li>It writes each example and each business starter as <code>.omnifrax</code> and <code>.md</code>, and the approved examples as <code>.of</code> too. It writes the web app manifest, and the service worker that lets the studio open without a connection.</li>
+<li>It turns every <code>.md</code> file into a page (<code>scripts/pages.js</code>): the guides you are reading, the project's own documents, and each starter and example in plain words.</li>
+<li>It writes the front page (<code>scripts/landing.js</code>) with the starters, the size of each library, one example in all three formats, and the speed table from <code>bench/summary.json</code>.</li>
+</ol>
+<p><code>npm run media</code> makes the animations. It opens the studio in the Edge or Chrome already on the computer, through <code>playwright-core</code>, does each step like a person would, and writes GIFs and still pictures to <code>docs/media/</code>. Then it builds again.</p>
+<p>The front page and these guides run no scripts at all. Every page has a strict content security policy. See <a href="security.html">SECURITY.md</a>.</p>
+<h2 id="how-it-is-tested">How it is tested</h2>
+<ul>
+<li><code>npm test</code> runs the checks that need only Node, with Node's own test runner: words, gestures and starters to JSON, the store, the server over HTTP, the file formats, the editor support, and the code samples in the guides. Each old program in <code>examples/old-code</code> runs in its own language, when that language is installed, and again as Omnifrax, and the two outputs are compared line by line.</li>
+<li><code>npm run test:e2e</code> drives a real Edge or Chrome as a computer, an iPhone, an Android phone, a 600 by 600 glasses display and a headset.</li>
+<li>On GitHub, <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/.github/workflows/tests.yml">the tests workflow</a> runs <code>npm test</code> for every change, on Linux, macOS and Windows.</li>
+</ul>
+<h2 id="how-the-speed-is-measured">How the speed is measured</h2>
+<p><code>bench/run.js</code> loads two versions into one Node process and lets them take turns, so a laptop that slows down as it warms up slows both alike. Every list of numbers comes from a seeded generator, so both versions see the same values. <code>bench/report.js</code> writes <a href="benchmarks.html">BENCHMARKS.md</a>, the chart and the speed tables from the results. <a href="performance.html">Performance</a> says what the numbers mean.</p>
+<h2 id="where-to-start-reading">Where to start reading</h2>
+<div class="table"><table><thead><tr><th scope="col">To change</th><th scope="col">Start with</th></tr></thead><tbody>
+<tr><td>What sentences mean</td><td><code>src/understand/text.js</code> and <code>src/understand/pieces.js</code></td></tr>
+<tr><td>How apps look</td><td><code>src/omnifrax_style.js</code></td></tr>
+<tr><td>What the JSON may hold</td><td><code>scripts/make-schema.js</code>, then <code>npm run build</code></td></tr>
+<tr><td>What an app's server does</td><td><code>src/omnifrax_backend.js</code></td></tr>
+<tr><td>An old language</td><td><code>src/migrate/</code>, and <a href="moving-old-code.html#add-a-language">add a language</a></td></tr>
+<tr><td>Code in another language</td><td><code>src/build/languages.js</code></td></tr>
+</tbody></table></div>
+<p><a href="contributing.html">CONTRIBUTING.md</a> lists every command.</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/how-it-is-built.md">guides/how-it-is-built.md</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html" aria-current="page">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

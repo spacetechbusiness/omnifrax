@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Glasses, parallel views and holographic displays · Omnifrax</title>
+  <meta name="description" content="The JSON says what people see, never where on a screen. So one file can be drawn for many displays.">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<h1 id="glasses-parallel-views-and-holographic-displays">Glasses, parallel views and holographic displays</h1>
+<p>The JSON says what people see, never where on a screen. So one file can be drawn for many displays.</p>
+<p>What Google and Meta allow changes fast. This page was written from their own developer pages on 26 December 2026. Nothing here was tested on real glasses.</p>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#which-glasses-can-show-an-app">Which glasses can show an app</a></li><li><a href="#meta-ray-ban-display">Meta Ray-Ban Display</a></li><li><a href="#googles-display-glasses">Google's display glasses</a></li><li><a href="#parallel-views">Parallel views</a></li><li><a href="#holographic-displays-and-headsets">Holographic displays and headsets</a></li><li><a href="#write-a-renderer">Write a renderer</a></li></ol></nav>
+<h2 id="which-glasses-can-show-an-app">Which glasses can show an app</h2>
+<div class="table"><table><thead><tr><th scope="col">Glasses</th><th scope="col">Can they run an Omnifrax app?</th></tr></thead><tbody>
+<tr><td><strong>Meta Ray-Ban Display</strong></td><td>Yes, as a web page. Meta runs web apps made with HTML, CSS and JavaScript on it</td></tr>
+<tr><td><strong>Ray-Ban Meta and Oakley Meta</strong> without a display</td><td>No. Apps on the phone can use them through Meta's Device Access Toolkit</td></tr>
+<tr><td><strong>Google's audio glasses</strong></td><td>No display. They work with Android apps on the phone</td></tr>
+<tr><td><strong>Google's display glasses</strong></td><td>Not as a web page. Their apps are Android apps made with Jetpack Compose Glimmer, a developer preview tested in an emulator</td></tr>
+<tr><td><strong>Headsets with a browser</strong></td><td>Yes, as floating panels, or as a normal web page</td></tr>
+<tr><td><strong>Holographic and 3D displays</strong></td><td>Yes, as floating panels in their browser</td></tr>
+</tbody></table></div>
+<h2 id="meta-ray-ban-display">Meta Ray-Ban Display</h2>
+<p>Every app you build has a page for it: <code>/glasses.html</code>. The demo is <code>glasses.html</code> on your GitHub Pages address.</p>
+<p>How it fits these glasses:</p>
+<ul>
+<li>600 by 600, with one card at a time.</li>
+<li>Black is see-through on this display, so the background is black.</li>
+<li>Large text and buttons. Everything works with four directions and one press, the way the wristband sends them.</li>
+<li><strong>Back</strong> goes one step back.</li>
+<li>Few and small files, so it starts quickly.</li>
+</ul>
+<p><strong>On your computer.</strong> Open <code>glasses.html</code>, make the window about 600 by 600, and use the arrow keys, Enter and Escape. In the studio, choose <em>Meta's display glasses</em> under <strong>Use it</strong>.</p>
+<p><strong>On the glasses.</strong> The page needs a public https address.</p>
+<ol>
+<li>In the Meta AI app, open <strong>Devices</strong> and choose your display glasses.</li>
+<li>Open <strong>App connections</strong>, then <strong>Web apps</strong>, then <strong>Add a web app</strong>.</li>
+<li>Enter the address of your page.</li>
+</ol>
+<p>Meta can change these steps. Its own guide is at <a href="https://github.com/meta/meta-wearables-webapp">https://github.com/meta/meta-wearables-webapp</a> and its answers at <a href="https://developers.meta.com/wearables/faq">https://developers.meta.com/wearables/faq</a>.</p>
+<h2 id="googles-display-glasses">Google's display glasses</h2>
+<p>When an app has <code>glasses_google</code> as a target, the zip has an <code>android/</code> folder with a starting point in Kotlin: one screen of cards for text and public lists.</p>
+<p>It was written from Google's public guides. <strong>It was never compiled</strong>, because that needs Android Studio and Google's preview tools. Expect to fix small things. Its README has the steps. The guides are at <a href="https://developer.android.com/develop/xr/jetpack-xr-sdk/glasses/first-activity">https://developer.android.com/develop/xr/jetpack-xr-sdk/glasses/first-activity</a>.</p>
+<p>The studio shows a preview of the same cards, so you can see what the app would say.</p>
+<h2 id="parallel-views">Parallel views</h2>
+<p>Several people can be in the same app at the same moment, each with their own view:</p>
+<pre class="code" tabindex="0"><code>view visitor for anyone on web shows home
+view desk for staff on web shows bookings, home
+view dentist for staff on glasses_meta shows bookings</code></pre>
+<p>A visitor books on a phone. At once the front desk sees it on a computer and the dentist on glasses. Each gets only what their role may see, because the server decides, not the page.</p>
+<p>Or say it: <em>Staff see it on glasses and customers see it on the web.</em></p>
+<p>This is what &quot;parallel reality&quot; means in version 0.2: one shared truth, many views, live. The floating panels below can stand in the room around you, but they show the same app, not a 3D scene.</p>
+<h2 id="holographic-displays-and-headsets">Holographic displays and headsets</h2>
+<p>An app with <code>holographic</code> as a target draws each screen as a panel floating in space. The panel in front is the one you use. The others wait to the sides, turned towards you.</p>
+<ul>
+<li><strong>Move between panels</strong> with the arrow keys, a swipe, or the dots below them. Enter and the buttons work as on a page.</li>
+<li><strong>In the room.</strong> Where the browser offers WebXR with the page laid over the room, as headset browsers do, a button <em>Open in the room</em> places the panels around you. Where it doesn't, they float on the screen.</li>
+<li><strong>Any browser.</strong> The panels are drawn with CSS, so a phone or a computer shows them too. That is how they were tested: in Edge, as a 1280 by 720 headset with touch. They were not tried on a real headset yet.</li>
+<li><strong>Calm.</strong> With <em>reduce motion</em> turned on, the panels move without the slide. With <em>forced colours</em>, each panel gets a clear border.</li>
+</ul>
+<p>Every app with this target has <code>holo.html</code>. The demo is <a href="https://spacetechbusiness.github.io/omnifrax/holo.html">holo.html</a> on the Omnifrax site: a restaurant, with the floor's dashboard as panels.</p>
+<p>Say it: <em>Also on a holographic display</em>, or <em>The owner sees it on a headset</em>.</p>
+<h2 id="write-a-renderer">Write a renderer</h2>
+<p><code>TARGETS</code> in <code>src/omnifrax_frontend.js</code> says what draws each target. A renderer is a React component that gets <code>doc</code>, <code>client</code>, <code>role</code>, <code>view</code> and <code>reload</code>. <code>GlassesApp</code> in the same file is a full example.</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/glasses.md">guides/glasses.md</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html" aria-current="page">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

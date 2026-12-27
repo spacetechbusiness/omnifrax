@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Words, voice and gestures · Omnifrax</title>
+  <meta name="description" content="Everything a person says or shows becomes JSON first.">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<h1 id="words-voice-and-gestures">Words, voice and gestures</h1>
+<p>Everything a person says or shows becomes JSON first.</p>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#words">Words</a></li><li><a href="#free-speech-with-an-ai-model">Free speech with an AI model</a></li><li><a href="#voice">Voice</a></li><li><a href="#gestures">Gestures</a></li></ol></nav>
+<h2 id="words">Words</h2>
+<pre class="code" tabindex="0"><code class="language-js">understand('Make a booking app where people give their name and pick a time').doc</code></pre>
+<p>There is no AI model in this step. A small search engine inside Omnifrax ranks the pieces it knows (kinds of apps, fields, roles) against your words with BM25, a common way to rank search results. It joins word forms such as <em>bookings</em> and <em>booking</em>, and forgives one wrong letter in longer words. Then about thirty patterns read the rules in your sentences.</p>
+<p>It understands sentences like these:</p>
+<ul>
+<li><em>Make a feedback form for my cafe with rating and comments.</em></li>
+<li><em>Only staff can see the phone.</em></li>
+<li><em>Keep records for 90 days.</em></li>
+<li><em>Open from 9 am to 5 pm, every 30 minutes.</em></li>
+<li><em>The status can be new, paid or sent.</em></li>
+<li><em>The email is required. Remove the address. Rename item to product.</em></li>
+<li><em>Staff see it on glasses and customers see it on the web.</em></li>
+<li><em>Customers use it on their phone and the owner sees it on a headset.</em> Headset, HoloLens, Vision Pro, Meta Quest, VR, mixed reality and holographic display all mean the floating panels.</li>
+<li><em>Ask AI to summarise the bookings for staff.</em></li>
+<li><em>The purpose is to plan the wedding. Contact asha@example.com.</em></li>
+</ul>
+<p>What it can't do:</p>
+<ul>
+<li>It reads English only, and short sentences best.</li>
+<li>It makes one main list or form per app. For more, change the JSON or the code.</li>
+<li>It doesn't guess. What it didn't understand is listed, and has to be accepted by name before approval.</li>
+<li>Payments, messages, photos, maps and personal accounts aren't there yet, and it says so.</li>
+</ul>
+<h2 id="free-speech-with-an-ai-model">Free speech with an AI model</h2>
+<p>You can connect any model. Omnifrax never holds a key. You pass in one function:</p>
+<pre class="code" tabindex="0"><code class="language-js">import { understandWithAI } from './omnifrax_studio.js';
+
+const { doc } = await understandWithAI('something long and free', {
+  ask: async (prompt) =&gt; callYourModel(prompt), // gives back text
+});</code></pre>
+<p>The answer is checked against the layout, and it still needs a person's approval. Never put a key in a web page. Call the model from a server.</p>
+<h2 id="voice">Voice</h2>
+<p><strong>Speak</strong> in the studio uses the speech recognition in the browser, where it has one. Some browsers send the sound to their maker for this.</p>
+<h2 id="gestures">Gestures</h2>
+<div class="table"><table><thead><tr><th scope="col">Hand</th><th scope="col">While building</th><th scope="col">In an app</th></tr></thead><tbody>
+<tr><td>Point ☝</td><td>Next piece</td><td>You choose</td></tr>
+<tr><td>Peace ✌</td><td>Other tray (apps or fields)</td><td>You choose</td></tr>
+<tr><td>Pinch 🤏</td><td>Add the piece</td><td>You choose</td></tr>
+<tr><td>Horns 🤘</td><td>Take out the last</td><td>You choose</td></tr>
+<tr><td>Fist ✊</td><td>Undo</td><td>You choose</td></tr>
+<tr><td>Thumbs up 👍</td><td>Go and check it</td><td>You choose</td></tr>
+</tbody></table></div>
+<p>In an app, the JSON says what a gesture means:</p>
+<pre class="code" tabindex="0"><code class="language-json">&quot;input&quot;: { &quot;gestures&quot;: { &quot;point&quot;: &quot;next&quot;, &quot;pinch&quot;: &quot;choose&quot;, &quot;fist&quot;: &quot;back&quot; } }</code></pre>
+<p>Each gesture becomes one line of JSON, such as <code>{&quot;input&quot;:&quot;gesture&quot;,&quot;gesture&quot;:&quot;pinch&quot;,&quot;means&quot;:&quot;add_piece&quot;,&quot;added&quot;:&quot;phone&quot;}</code>. The studio has a button for each one, so nobody needs a camera.</p>
+<p>The hand maths comes from the AirDraw app by the same maker. MediaPipe finds the 21 points of a hand. It is fetched from jsDelivr and Google only when someone turns the camera on. The picture stays on the device.</p>
+<p>A thumbs up never approves by itself. It only opens the check.</p>
+<p><strong>Not tested yet:</strong> the camera. The maths was tested with made-up hand points, not with a real hand in front of a lens.</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/text-and-gestures.md">guides/text-and-gestures.md</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html" aria-current="page">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

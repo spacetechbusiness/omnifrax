@@ -1,4 +1,5 @@
-// omnifrax_frontend.js: draws an Omnifrax app with React, from the same JSON, on the web and on glasses.
+// omnifrax_frontend.js: draws an Omnifrax app with React, from the same JSON: on the web and phones, on glasses,
+// and as floating panels for headsets and holographic displays.
 import React, { createElement as h, Fragment, useCallback, useEffect, useMemo, useRef, useState, useId } from 'react';
 import { createRoot } from 'react-dom/client';
 import css from './omnifrax_style.js';
@@ -12,7 +13,7 @@ export const TARGETS = {
   web: { ready: true, draws: 'web' },
   glasses_meta: { ready: true, draws: 'glasses' },
   glasses_google: { ready: true, draws: 'glasses', note: 'Shown here as a preview. On the glasses themselves it runs as an Android app' },
-  holographic: { ready: false, draws: 'web', note: 'Planned. It opens as a web page for now' },
+  holographic: { ready: true, draws: 'holo', note: 'Floating 3D panels in any browser, headset browsers included. Where the browser offers WebXR AR with the page laid over the room, the panels can open in the room' },
 };
 
 // ---------- talking to the backend ----------
@@ -219,7 +220,7 @@ function GlassRun({ client, block }) {
 }
 /** Up, down, left and right move between the things on the card; Enter chooses. That is how the wristband arrives. */
 function moveFocus(box, key) {
-  const all = [...box.querySelectorAll('button:not([disabled]),input,textarea,select,a[href]')]; if (!all.length) return;
+  const all = [...box.querySelectorAll('button:not([disabled]),input,textarea,select,a[href]')].filter((el) => !el.closest('[inert]')); if (!all.length) return;
   const at = all.indexOf(document.activeElement), step = key === 'ArrowDown' || key === 'ArrowRight' ? 1 : -1;
   all[at < 0 ? 0 : (at + step + all.length) % all.length].focus();
 }
@@ -249,10 +250,59 @@ function GlassSign({ doc, client, done }) {
   return h(Card, { title: `Code for ${roleWord(role)}`, note: error, actions: h(Go, { onClick: () => client.send('POST', '/sign-in', { role, code }).then(done, (e) => setError(e.message)) }, 'Sign in') }, h('input', { className: 'og-input', type: 'password', 'aria-label': `Code for ${roleWord(role)}`, value: code, onChange: (e) => setCode(e.target.value) }));
 }
 
+// ---------- holographic: the screens as panels floating in space, for headsets, 3D displays and any browser ----------
+/** WebXR AR with the page laid over the room, where the browser offers it. Gives a function that ends it. */
+async function enterRoom(root, onEnd) {
+  const session = await navigator.xr.requestSession('immersive-ar', { optionalFeatures: ['dom-overlay', 'local'], domOverlay: { root } });
+  if (!session.domOverlayState) { await session.end().catch(() => {}); throw new Error('This device opens AR, but can\'t lay the page over the room. The panels stay here'); }
+  const gl = document.createElement('canvas').getContext('webgl', { xrCompatible: true, alpha: true });
+  await gl.makeXRCompatible?.();
+  session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
+  const space = await session.requestReferenceSpace('local').catch(() => session.requestReferenceSpace('viewer'));
+  // Nothing is drawn: each frame is cleared to clear glass, so the room shows through and the page floats in it.
+  const frame = (t, f) => { f.getViewerPose(space); gl.bindFramebuffer(gl.FRAMEBUFFER, session.renderState.baseLayer.framebuffer); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); session.requestAnimationFrame(frame); };
+  session.requestAnimationFrame(frame); session.addEventListener('end', onEnd, { once: true });
+  return () => session.end().catch(() => {});
+}
+function Room({ box }) {
+  const [can, setCan] = useState(false), [end, setEnd] = useState(null), [note, setNote] = useState('');
+  useEffect(() => { let live = true; globalThis.navigator?.xr?.isSessionSupported?.('immersive-ar').then((x) => live && setCan(!!x), () => {}); return () => { live = false; }; }, []);
+  useEffect(() => () => end?.(), [end]);
+  if (!can) return null;
+  const toggle = async () => { if (end) return end(); try { setNote('Opening'); const stop = await enterRoom(box.current, () => { setEnd(null); setNote(''); }); setEnd(() => stop); setNote('The panels are in the room. Press the button again to leave.'); } catch (e) { setNote(e.message); } };
+  return h('div', { className: 'oh-room' }, h('button', { type: 'button', className: 'of-quiet', onClick: toggle }, end ? 'Leave the room' : 'Open in the room (AR)'), h('span', { 'aria-live': 'polite' }, note));
+}
+function HoloApp({ doc, client, role, view, reload }) {
+  const screens = view ? view.screens.map((id) => doc.screens.find((s) => s.id === id)).filter(Boolean) : doc.screens;
+  const [at, setAt] = useState(0), box = useRef(null), touch = useRef(null), n = screens.length, front = Math.min(at, Math.max(0, n - 1));
+  const turn = (step) => setAt((front + step + n) % n), go = (id) => { const i = screens.findIndex((s) => s.id === id); if (i >= 0) setAt(i); };
+  const keys = (e) => {
+    if (e.target.matches?.('input,textarea,select')) return;
+    const step = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key];
+    if (step && n > 1) { e.preventDefault(); turn(step); } else if (e.key === 'Home') { e.preventDefault(); setAt(0); }
+  };
+  const swipe = { onTouchStart: (e) => { touch.current = e.touches[0].clientX; }, onTouchEnd: (e) => { const dx = e.changedTouches[0].clientX - (touch.current ?? e.changedTouches[0].clientX); touch.current = null; if (Math.abs(dx) > 60 && n > 1) turn(dx < 0 ? 1 : -1); } };
+  // When nothing has the focus yet, as when the page has just opened, the arrows still turn the panels, as long as
+  // these are the only panels on the page.
+  useEffect(() => { const on = (e) => { if (!e.defaultPrevented && document.activeElement === document.body && document.querySelectorAll('.oh-app').length === 1) keys(e); }; document.addEventListener('keydown', on); return () => document.removeEventListener('keydown', on); });
+  // A side panel is inert, so it can't be reached by mistake, and an inert element gets no clicks: find it by where the click was.
+  const pick = (e) => { if (e.target.closest?.('.oh-panel:not([inert])')) return; let best = -1, near = Infinity; box.current.querySelectorAll('.oh-panel').forEach((p, i) => { const r = p.getBoundingClientRect(), d = Math.abs(i - front); if (i !== front && d < near && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { best = i; near = d; } }); if (best >= 0) setAt(best); };
+  return h('div', { className: 'oh-app of-app', ref: box, onKeyDown: keys, lang: doc.app.language, ...swipe },
+    h('header', { className: 'oh-head' }, h('h1', null, doc.app.title), h(SignIn, { doc, client, role, onRole: reload }), h(Room, { box })),
+    !n ? h('p', null, 'There is nothing here for you to see.') : h('div', { className: 'oh-stage', role: 'group', 'aria-roledescription': 'panels', 'aria-label': `${n} ${n === 1 ? 'panel' : 'panels'}. Left and right turn them.`, onClick: pick },
+      screens.map((s, i) => { const d = i - front; return h('section', { key: s.id, className: 'oh-panel', style: { '--i': d, '--d': Math.abs(d) }, 'aria-label': s.title, inert: d !== 0, 'aria-hidden': d !== 0 || undefined },
+        h('h2', null, s.title), h('div', { className: 'of-main-area' }, s.show.map((b, j) => h(Block, { key: `${s.id}${j}`, doc, client, block: b, go })))); })),
+    n > 1 && h('nav', { className: 'oh-dots', 'aria-label': 'Panels' }, h('button', { type: 'button', className: 'oh-dot', 'aria-label': 'The panel to the left', onClick: () => turn(-1) }, '‹'),
+      screens.map((s, i) => h('button', { key: s.id, type: 'button', className: 'oh-dot', 'aria-current': i === front ? 'true' : undefined, onClick: () => setAt(i) }, s.title)),
+      h('button', { type: 'button', className: 'oh-dot', 'aria-label': 'The panel to the right', onClick: () => turn(1) }, '›')),
+    doc.rules?.consent && doc.personal?.length > 0 && h('div', { className: 'oh-mine' }, h(MyDetails, { doc, client })));
+}
+
 // ---------- the app ----------
-/** ?on=glasses_meta picks a target. Without it, a small square window counts as glasses. */
-export function detectTarget(where = globalThis.location, size = globalThis) {
+/** ?on=glasses_meta picks a target. Without it, a headset browser gets the panels, and a small square window counts as glasses. */
+export function detectTarget(where = globalThis.location, size = globalThis, agent = globalThis.navigator?.userAgent || '') {
   const on = new URLSearchParams(where?.search || '').get('on'); if (on && Object.hasOwn(TARGETS, on)) return on;
+  if (/OculusBrowser|Quest|Pico|Wolvic|MagicLeap/i.test(agent)) return 'holographic';
   return size?.innerWidth && size.innerWidth <= 640 && Math.abs(size.innerWidth - size.innerHeight) <= 8 ? 'glasses_meta' : 'web';
 }
 /** Props: client, target, viewId (which parallel view), useHistory (glasses: the Back gesture steps browser history). */
@@ -264,13 +314,15 @@ export function OmnifraxApp({ client, target = 'web', viewId, useHistory = false
   if (!state) return h('p', { className: 'of-help' }, 'Loading');
   if (state.error) return h('p', { className: 'of-error', role: 'alert' }, state.error);
   const T = TARGETS[target] || TARGETS.web, props = { doc: state.doc, client, role: state.role, view, reload: load };
-  return h(Fragment, null, T.draws === 'glasses' ? h(GlassesApp, { key: state.role, ...props, useHistory }) : h(WebApp, { key: state.role, ...props }), state.doc.input?.gestures && T.draws === 'web' && h(GestureControl, { map: state.doc.input.gestures }));
+  const App = { glasses: GlassesApp, holo: HoloApp }[T.draws] || WebApp;
+  return h(Fragment, null, h(App, { key: state.role, ...props, useHistory }), state.doc.input?.gestures && T.draws !== 'glasses' && h(GestureControl, { map: state.doc.input.gestures, panels: T.draws === 'holo' }));
 }
 /** Lets a hand move through the page: the same moves as the keyboard. The camera is off until someone presses the button. */
-function GestureControl({ map }) {
+function GestureControl({ map, panels = false }) {
   const [on, setOn] = useState(false), [note, setNote] = useState(''), video = useRef(null), cam = useRef(null);
   useEffect(() => () => cam.current?.stop(), []);
-  const act = ({ gesture }) => { const m = map[gesture]; setNote(`${gesture.replace('_', ' ')}: ${m || 'nothing'}`); const root = video.current.closest('.of-root') || document.body; if (m === 'next') moveFocus(root, 'ArrowDown'); if (m === 'back') moveFocus(root, 'ArrowUp'); if (['choose', 'open', 'yes'].includes(m)) document.activeElement?.click?.(); if (['close', 'no'].includes(m)) document.activeElement?.blur?.(); };
+  const act = ({ gesture }) => { const m = map[gesture]; setNote(`${gesture.replace('_', ' ')}: ${m || 'nothing'}`); const root = video.current.closest('.of-root') || document.body; const turn = (key) => root.querySelector('.oh-app')?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    if (m === 'next') panels ? turn('ArrowRight') : moveFocus(root, 'ArrowDown'); if (m === 'back') panels ? turn('ArrowLeft') : moveFocus(root, 'ArrowUp'); if (['choose', 'open', 'yes'].includes(m)) document.activeElement?.click?.(); if (['close', 'no'].includes(m)) document.activeElement?.blur?.(); };
   const toggle = async () => { if (on) { cam.current?.stop(); return; } setNote('Starting the camera'); try { cam.current = await startCamera(video.current, act, { onStop: () => { setOn(false); setNote(''); } }); setOn(true); setNote('Show a hand'); } catch (e) { setNote(e.message); } };
   return h('div', { className: 'of-hands' }, h('button', { type: 'button', className: 'of-quiet', onClick: toggle }, on ? 'Turn the camera off' : 'Use hand gestures'), h('span', { 'aria-live': 'polite' }, note), h('video', { ref: video, hidden: !on, 'aria-label': 'Your camera. The picture stays on this device', muted: true, playsInline: true }));
 }
@@ -281,6 +333,6 @@ export function addStyle(root = document) {
 }
 /** Puts an app into an element: mount(document.getElementById('root'), { client: createClient() }). Gives { stop }. */
 export function mount(element, { client = createClient(), target = detectTarget(), viewId, useHistory = TARGETS[target]?.draws === 'glasses' } = {}) {
-  addStyle(); element.classList.add('of-root', TARGETS[target]?.draws === 'glasses' ? 'og-root' : 'of-web');
+  addStyle(); element.classList.add('of-root', { glasses: 'og-root', holo: 'oh-root' }[TARGETS[target]?.draws] || 'of-web');
   const root = createRoot(element); root.render(h(OmnifraxApp, { client, target, viewId, useHistory })); return { stop: () => root.unmount() };
 }

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Moving old code · Omnifrax</title>
+  <meta name="description" content="In the studio, open Bring old code. In a terminal:">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<h1 id="moving-old-code">Moving old code</h1>
+<pre class="code" tabindex="0"><code>old code  ─▶  JSON  ─▶  you read and approve  ─▶  Omnifrax code, or another language</code></pre>
+<p>In the studio, open <strong>Bring old code</strong>. In a terminal:</p>
+<pre class="code" tabindex="0"><code>node bin/omnifrax.js migrate library.py -o library.json
+node bin/omnifrax.js check library.json
+node bin/omnifrax.js run library.json &gt; new.txt
+python3 library.py &gt; old.txt
+node bin/omnifrax.js compare old.txt new.txt
+node bin/omnifrax.js approve library.json --by &quot;Your name&quot;
+node bin/omnifrax.js code library.json -o library.omni</code></pre>
+<p>Your old code is read, never run. Only you run it, to compare.</p>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#reading-the-notes">Reading the notes</a></li><li><a href="#what-each-language-can-bring">What each language can bring</a></li><li><a href="#differences-to-know">Differences to know</a></li><li><a href="#a-long-program">A long program</a></li><li><a href="#add-a-language">Add a language</a></li></ol></nav>
+<h2 id="reading-the-notes">Reading the notes</h2>
+<div class="table"><table><thead><tr><th scope="col">Note</th><th scope="col">It means</th></tr></thead><tbody>
+<tr><td><strong>Not understood</strong> (gap)</td><td>This line wasn't converted. The new program stops there instead of guessing. You have to accept gaps by name to approve</td></tr>
+<tr><td><strong>Please check</strong></td><td>It was converted, and there is a small difference to know about</td></tr>
+<tr><td><strong>Note</strong></td><td>Good to know</td></tr>
+</tbody></table></div>
+<p>Always compare the outputs, also when there are no gaps. An empty list of gaps doesn't prove that two programs are the same.</p>
+<h2 id="what-each-language-can-bring">What each language can bring</h2>
+<div class="table"><table><thead><tr><th scope="col">Language</th><th scope="col">Works today</th><th scope="col">Becomes a gap</th></tr></thead><tbody>
+<tr><td><strong>JavaScript</strong></td><td>Variables, functions, arrows, classes and <code>extends</code>, <code>super</code>, loops, <code>switch</code>, <code>try</code>, lists, objects, <code>Map</code>, <code>Set</code>, templates, spread, destructuring, <code>map</code>/<code>filter</code>/<code>reduce</code>, <code>Math</code></td><td>Regular expressions, dates, <code>JSON</code>, <code>async</code>, generators, <code>?.</code> and <code>??</code>, long inner functions that remember values, the page (<code>document</code>), packages</td></tr>
+<tr><td><strong>Python 3</strong></td><td>Functions with defaults, classes and inheritance, <code>super()</code>, loops, comprehensions, f-strings, slices, tuples, sets, dicts, <code>lambda</code>, <code>try</code>, <code>math</code>, <code>input</code></td><td>Packages such as numpy, <code>re</code>, files and <code>with</code>, decorators, <code>yield</code>, <code>*args</code>, functions inside functions</td></tr>
+<tr><td><strong>Java</strong></td><td>Classes, inheritance, abstract classes, records, static parts, <code>ArrayList</code>, <code>HashMap</code>, simple streams, <code>String.format</code>, <code>StringBuilder</code>, <code>switch</code>, <code>try</code></td><td>Enums, methods with the same name, inner anonymous classes, threads, <code>Scanner</code>, files, packages outside <code>java.*</code></td></tr>
+<tr><td><strong>C</strong></td><td>Functions, numbers, text, arrays (also 2D), loops, <code>switch</code>, <code>printf</code>, <code>math.h</code>, common <code>string.h</code></td><td>Pointers, <code>struct</code>, <code>malloc</code>, <code>scanf</code>, files</td></tr>
+<tr><td><strong>PHP</strong></td><td>Functions, classes and inheritance, arrays, <code>foreach</code>, text and array functions, <code>printf</code></td><td><code>$_POST</code> and the like, databases, static parts, <code>include</code></td></tr>
+<tr><td><strong>BASIC</strong></td><td><code>PRINT</code>, <code>INPUT</code>, <code>IF</code>, <code>FOR</code>, <code>WHILE</code>, <code>GOTO</code>, <code>GOSUB</code>, <code>DIM</code>, <code>READ</code>/<code>DATA</code>, text and number functions</td><td><code>PRINT</code> with commas, graphics, sound, files</td></tr>
+<tr><td><strong>COBOL</strong></td><td>Numbers with <code>PICTURE</code> sizes, text, tables, <code>IF</code>, <code>EVALUATE</code>, <code>PERFORM</code>, <code>COMPUTE</code>, <code>DISPLAY</code></td><td>Files, <code>GO TO</code>, <code>CALL</code>, <code>SORT</code>, screens, embedded SQL</td></tr>
+<tr><td><strong>HTML</strong></td><td>Headings, text, lists, tables, images, links and forms become screens. Forms also become data. Simple scripts are read as JavaScript</td><td>Styles are left out. Frames, canvas and event handlers</td></tr>
+<tr><td><strong>SQL</strong></td><td><code>CREATE TABLE</code> becomes data, <code>INSERT</code> becomes first records, with required, unique, choices and sizes</td><td>Queries, joins, views, triggers, links between tables</td></tr>
+</tbody></table></div>
+<p>The samples in <a href="https://github.com/spacetechbusiness/omnifrax/tree/main/examples/old-code">examples/old-code</a> convert without gaps. Larger real programs will usually have some.</p>
+<h2 id="differences-to-know">Differences to know</h2>
+<ul>
+<li>A Python tuple becomes a list, and prints with <code>[ ]</code>.</li>
+<li>Whole numbers don't overflow. An <code>int</code> in Java or C that goes past its limit turns around; in Omnifrax it keeps growing.</li>
+<li><code>try</code> catches every error, not only one kind.</li>
+<li>Decimal numbers can be written differently, such as <code>4.9</code> and <code>4.9000000</code>.</li>
+<li><code>GOTO</code> becomes numbered pieces and one loop. It does the same, and is harder to read. It's worth rewriting by hand.</li>
+<li>Chance and time give different results on every run, so they can't be compared.</li>
+<li>Several files at once: convert them one by one.</li>
+</ul>
+<h2 id="a-long-program">A long program</h2>
+<ol>
+<li>Convert it once and count the gaps.</li>
+<li>Cut out one piece that works alone, such as the sums of an invoice.</li>
+<li>Convert, compare, approve.</li>
+<li>Take the next piece.</li>
+</ol>
+<h2 id="add-a-language">Add a language</h2>
+<p>A reader is one function: source text in, logic and notes out.</p>
+<pre class="code" tabindex="0"><code class="language-js">import { addLanguage, migrate } from './omnifrax_studio.js';
+
+addLanguage('shout', {
+  title: 'Shout', files: ['shout'],
+  read: (source) =&gt; ({
+    logic: { start: source.split('\n').map((line) =&gt; ({ show: [{ value: line.toUpperCase() }] })) },
+    notes: [],
+  }),
+});
+migrate('hello', { language: 'shout' });</code></pre>
+<p>For a real language, begin with the <code>Converter</code> class in <code>src/migrate/common.js</code>. It keeps track of names, types, classes and notes. <code>src/migrate/basic.js</code> is the shortest full example. Whatever your reader doesn't know has to become a gap: <code>this.gapStep('Why', source, line)</code>.</p>
+<p>Then add a sample program with the output of the real language to <code>examples/old-code</code>, and a runner to <code>tests/old-programs.js</code>.</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/moving-old-code.md">guides/moving-old-code.md</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html" aria-current="page">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

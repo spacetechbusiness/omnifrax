@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createStore, memoryAdapter, fileAdapter, DataError, toMongoOptions, toJSONSchema, OmniColumn } from '../src/omnifrax_nosql.js';
-import { createBackend } from '../src/omnifrax_backend.js';
+import { createBackend, checkAudit } from '../src/omnifrax_backend.js';
 import { understand, approve, buildProject, zip } from '../src/omnifrax_studio.js';
 
 const temp = () => mkdtempSync(join(tmpdir(), 'omnifrax-'));
@@ -71,18 +71,41 @@ test('backend: AI gets no personal details, is told that data isn\'t orders, and
 test('backend: without an AI model the summary is counted by the app', async () => { const { ask, signIn } = await start(await clinic()); await ask('POST', '/data/bookings', { record: asha, consent: true }); const r = await ask('POST', '/ai/summarise_bookings', {}, { token: await signIn() }); assert.equal(r.json.made_by, 'plain'); assert.match(r.json.text, /^1 record/); });
 test('backend: odd requests get an answer, never a crash', async () => { const { ask } = await start(await clinic()); for (const [m, p, body] of [['GET', '/'], ['GET', '/data/__proto__'], ['GET', '/data/constructor'], ['POST', '/data/bookings', null], ['POST', '/data/bookings', []], ['POST', '/data/bookings', { record: 'x', consent: true }], ['PUT', '/app'], ['POST', '/run/toString', { with: [] }], ['GET', '/total/bookings/hasOwnProperty'], ['GET', '/mine/bookings/x']]) { const r = await ask(m, p, body); assert.ok(r.status >= 400 && r.status < 500, `${m} ${p} ${r.status}`); } });
 
+const expenses = async () => approve(understand('Make an expenses app where the owner adds the item, the amount and the category. Ask AI to summarise them for the owner.').doc, { by: 'A tester', acceptGaps: true });
+test('backend: a long list shows the newest 500 records, oldest first', async () => {
+  const { b, ask, signIn } = await start(await expenses()), c = b.store.collection('expenses');
+  for (let i = 0; i < 520; i++) await c.insert({ item: `thing ${i}`, amount: 1 });
+  const r = (await ask('GET', '/data/expenses', undefined, { token: await signIn('owner') })).json.records;
+  assert.equal(r.length, 500); assert.equal(r[0].item, 'thing 20'); assert.equal(r[499].item, 'thing 519');
+});
+test('backend: the summary without AI counts every record, and smallest and largest come from all of them', async () => {
+  const { b, ask, signIn } = await start(await expenses()), c = b.store.collection('expenses');
+  await c.insert({ item: 'first', amount: 0.25 }); for (let i = 0; i < 300; i++) await c.insert({ item: `x${i}`, amount: 10 + i }); await c.insert({ item: 'last', amount: 9999.99 });
+  const r = await ask('POST', '/ai/summarise_expenses', {}, { token: await signIn('owner') });
+  assert.equal(r.json.made_by, 'plain'); assert.match(r.json.text, /^302 records/); assert.match(r.json.text, /from 0\.25 to 9999\.99/); assert.match(r.json.text, new RegExp(`total ${0.25 + 9999.99 + 300 * 10 + 299 * 300 / 2}`));
+});
+test('backend: a change and its audit line are saved together, once', async () => {
+  let saves = 0; const inner = memoryAdapter(), adapter = { load: inner.load, save: async (all) => { saves++; return inner.save(all); } };
+  const { ask } = await start(await clinic(), { adapter }); saves = 0;
+  assert.equal((await ask('POST', '/data/bookings', { record: asha, consent: true })).status, 201); assert.equal(saves, 1);
+});
+test('backend: the audit log can be checked, and an edited line is found', async () => {
+  const { ask, b, signIn } = await start(await clinic()); await ask('POST', '/data/bookings', { record: asha, consent: true }); await signIn(); await ask('POST', '/data/bookings', { record: { ...asha, time: '11:00' }, consent: true });
+  assert.equal(checkAudit(b.audit), -1); const copy = structuredClone(b.audit); copy[1].who = 'someone else'; assert.equal(checkAudit(copy), 1); copy.splice(1, 1); assert.notEqual(checkAudit(copy), -1);
+});
+
 // ---- a whole app: sentence, JSON, approval, project, server ----
 const root = fileURLToPath(new URL('..', import.meta.url)), lib = (n) => readFileSync(join(root, 'docs', n), 'utf8'); let child; after(() => child?.kill());
 test('a sentence becomes a running app: server, page, data and glasses page together', { skip: !existsSync(join(root, 'docs/omnifrax_backend.js')) && 'run npm run build first' }, async () => {
   const p = await buildProject(await clinic(), { libraries: { 'omnifrax_backend.js': lib('omnifrax_backend.js'), 'omnifrax_frontend.js': lib('omnifrax_frontend.js') } }), at = join(temp(), 'with space', p.folder);
-  for (const [path, text] of Object.entries(p.files)) { mkdirSync(dirname(join(at, path)), { recursive: true }); writeFileSync(join(at, path), text); } symlinkSync(join(root, 'node_modules'), join(at, 'node_modules'));
+  for (const [path, text] of Object.entries(p.files)) { mkdirSync(dirname(join(at, path)), { recursive: true }); writeFileSync(join(at, path), text); } symlinkSync(join(root, 'node_modules'), join(at, 'node_modules'), 'junction'); // a junction needs no special rights on Windows; elsewhere the type is ignored
   const env = { ...process.env, PORT: '0' }; let log = '';
   child = spawn(process.execPath, ['server.js'], { cwd: at, env }); child.stderr.on('data', (d) => { log += d; }); child.stdout.on('data', (d) => { log += d; });
   for (let i = 0; i < 100 && !/code for staff: \S+/.test(log); i++) await new Promise((r) => setTimeout(r, 100));
   const url = /http:\/\/localhost:\d+/.exec(log)?.[0], code = /code for staff: (\S+)/.exec(log)?.[1]; assert.ok(url && code, log);
   const post = (path, body, headers = {}) => fetch(url + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
   const page = await fetch(url); assert.equal(page.status, 200); assert.match(page.headers.get('content-security-policy'), /script-src 'self'/); assert.equal(page.headers.get('x-powered-by'), null); assert.match(await page.text(), /app\.js/);
-  assert.match(await (await fetch(`${url}/glasses.html`)).text(), /mrbd-web-app-capable/); for (const f of ['/omnifrax_frontend.js', '/app.js', '/page.css']) assert.equal((await fetch(url + f)).status, 200); for (const f of ['/app.omnifrax.json', '/server.js', '/data/app.json', '/..%2fserver.js', '/.gitignore']) assert.notEqual((await fetch(url + f)).status, 200, f);
+  assert.match(await (await fetch(`${url}/glasses.html`)).text(), /mrbd-web-app-capable/); for (const f of ['/omnifrax_frontend.js', '/app.js', '/page.css', '/check.js', '/sw.js', '/icon.svg', '/manifest.webmanifest']) assert.equal((await fetch(url + f)).status, 200); for (const f of ['/app.omnifrax', '/app.of', '/app.md', '/server.js', '/data/app.json', '/..%2fserver.js', '/.gitignore']) assert.notEqual((await fetch(url + f)).status, 200, f);
   // Someone else hears about the change, without being told what it was.
   const signed = await post('/api/sign-in', { role: 'staff', code }), cookie = signed.headers.get('set-cookie'); assert.match(cookie, /HttpOnly; SameSite=Strict/); const live = await fetch(`${url}/api/live`, { headers: { cookie } }), reader = live.body.getReader();
   assert.equal((await post('/api/data/bookings', { record: asha, consent: true })).status, 201); let heard = ''; while (!heard.includes('data:')) heard += new TextDecoder().decode((await reader.read()).value); assert.match(heard, /bookings/); assert.ok(!heard.includes('Asha')); await reader.cancel();
@@ -94,10 +117,13 @@ test('a sentence becomes a running app: server, page, data and glasses page toge
   // A second start keeps the data and doesn't show the code again.
   child.kill(); await new Promise((r) => child.on('exit', r)); log = ''; child = spawn(process.execPath, ['server.js'], { cwd: at, env }); child.stdout.on('data', (d) => { log += d; }); for (let i = 0; i < 100 && !/http/.test(log); i++) await new Promise((r) => setTimeout(r, 100));
   await new Promise((r) => setTimeout(r, 200)); assert.ok(!/Sign-in code/.test(log)); assert.equal((await fetch(`${/http:\/\/localhost:\d+/.exec(log)[0]}/api/data/bookings/taken`).then((r) => r.json())).taken.time[0], '10:00');
-  child.kill(); await new Promise((r) => child.on('exit', r)); const saved = JSON.parse(readFileSync(join(at, 'app.omnifrax.json'), 'utf8')); saved.data.bookings.can.see = ['anyone']; writeFileSync(join(at, 'app.omnifrax.json'), JSON.stringify(saved)); assert.throws(() => execFileSync(process.execPath, ['server.js'], { cwd: at, env, stdio: 'pipe' }), /changed after it was approved/);
+  child.kill(); await new Promise((r) => child.on('exit', r)); const saved = JSON.parse(readFileSync(join(at, 'app.omnifrax'), 'utf8')); saved.data.bookings.can.see = ['anyone']; writeFileSync(join(at, 'app.omnifrax'), JSON.stringify(saved)); assert.throws(() => execFileSync(process.execPath, ['server.js'], { cwd: at, env, stdio: 'pipe' }), /changed after it was approved/);
 });
 test('an app for Google\'s display glasses comes with a starting point that says it was never compiled', async () => {
   const p = await buildProject(await clinic((d) => { d.targets = ['web', 'glasses_google']; d.app.title = 'Clinic "$x" one'; return d; }), { libraries: { 'omnifrax_backend.js': 'x', 'omnifrax_frontend.js': 'x' } });
   assert.match(p.files['android/README.md'], /never been compiled/); assert.match(p.files['android/GlassesActivity.kt'], /never compiled/i); assert.ok(!/"[^"\n]*(?<!\\)\$x/.test(p.files['android/GlassesActivity.kt'].replace(/^\/\/.*$/gm, ''))); assert.ok(!('android/README.md' in (await buildProject(await clinic((d) => { d.targets = ['web']; return d; }), { libraries: { 'omnifrax_backend.js': 'x', 'omnifrax_frontend.js': 'x' } })).files));
 });
-test('the zip opens with a normal unzip tool', { skip: !existsSync('/usr/bin/unzip') && 'unzip isn\'t installed' }, () => { const at = temp(); writeFileSync(join(at, 'a.zip'), zip({ 'x/hello.txt': 'நன்றி\n', 'x/b.bin': new Uint8Array([0, 255, 10]) })); execFileSync('/usr/bin/unzip', ['-q', 'a.zip'], { cwd: at }); assert.equal(readFileSync(join(at, 'x/hello.txt'), 'utf8'), 'நன்றி\n'); assert.throws(() => zip({ '../a': '' })); });
+// unzip where it is installed; on Windows the tar that comes with it (bsdtar) also opens zip files.
+const UNZIP = [['unzip', ['-q', 'a.zip'], ['-v']], ['/usr/bin/unzip', ['-q', 'a.zip'], ['-v']], ...(process.platform === 'win32' ? [[join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-xf', 'a.zip'], ['--version']]] : [])]
+  .find(([c, , ask]) => { try { execFileSync(c, ask, { stdio: 'ignore' }); return true; } catch { return false; } });
+test('the zip opens with a normal unzip tool', { skip: !UNZIP && 'unzip isn\'t installed' }, () => { const at = temp(); writeFileSync(join(at, 'a.zip'), zip({ 'x/hello.txt': 'நன்றி\n', 'x/b.bin': new Uint8Array([0, 255, 10]) })); execFileSync(UNZIP[0], UNZIP[1], { cwd: at }); assert.equal(readFileSync(join(at, 'x/hello.txt'), 'utf8'), 'நன்றி\n'); assert.throws(() => zip({ '../a': '' })); });

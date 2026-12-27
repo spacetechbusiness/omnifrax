@@ -1,0 +1,387 @@
+{
+  "omnifrax": "0.1",
+  "app": {
+    "name": "school",
+    "title": "Admissions and fees",
+    "about": "Parents ask for a place. Teachers mark attendance. The owner sees fees and numbers.",
+    "language": "en"
+  },
+  "targets": [
+    "web",
+    "glasses_meta",
+    "holographic"
+  ],
+  "roles": [
+    "staff",
+    "owner"
+  ],
+  "data": {
+    "enquiries": {
+      "title": "Admission requests",
+      "fields": {
+        "parent": {
+          "type": "text",
+          "required": true,
+          "maxLength": 120,
+          "personal": true,
+          "label": "Parent or guardian"
+        },
+        "phone": {
+          "type": "phone",
+          "required": true,
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ],
+          "label": "Phone"
+        },
+        "student": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Student's first name",
+          "required": true,
+          "personal": true
+        },
+        "class": {
+          "type": "choice",
+          "options": [
+            "Beginner",
+            "Intermediate",
+            "Advanced"
+          ],
+          "label": "Class",
+          "required": true
+        },
+        "message": {
+          "type": "long_text",
+          "maxLength": 2000,
+          "label": "Message"
+        }
+      },
+      "can": {
+        "add": [
+          "anyone"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "keep_days": 365
+    },
+    "attendance": {
+      "title": "Attendance",
+      "fields": {
+        "student": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Student",
+          "required": true,
+          "personal": true
+        },
+        "date": {
+          "type": "date",
+          "label": "Day",
+          "required": true
+        },
+        "present": {
+          "type": "yes_no",
+          "label": "Present"
+        }
+      },
+      "can": {
+        "add": [
+          "staff",
+          "owner"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "one_per": [
+        [
+          "student",
+          "date"
+        ]
+      ],
+      "keep_days": 400
+    },
+    "fees": {
+      "title": "Fees",
+      "fields": {
+        "student": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Student",
+          "required": true,
+          "personal": true
+        },
+        "month": {
+          "type": "choice",
+          "options": [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+          ],
+          "label": "Month",
+          "required": true
+        },
+        "amount": {
+          "type": "money",
+          "min": 0,
+          "label": "Paid",
+          "required": true
+        }
+      },
+      "can": {
+        "add": [
+          "staff",
+          "owner"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "owner"
+        ],
+        "remove": [
+          "owner"
+        ]
+      },
+      "keep_days": 2555
+    }
+  },
+  "screens": [
+    {
+      "id": "home",
+      "title": "Ask for a place",
+      "show": [
+        {
+          "kind": "text",
+          "text": "Tell us who the place is for. We will call you back."
+        },
+        {
+          "kind": "form",
+          "data": "enquiries",
+          "ask": [
+            "parent",
+            "phone",
+            "student",
+            "class",
+            "message"
+          ],
+          "button": "Send",
+          "thanks": "Thank you. We will call you soon."
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "title": "Classes",
+      "for": [
+        "staff",
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "form",
+          "data": "attendance",
+          "ask": [
+            "student",
+            "date",
+            "present"
+          ],
+          "button": "Mark"
+        },
+        {
+          "kind": "list",
+          "data": "attendance",
+          "shows": [
+            "date",
+            "student",
+            "present"
+          ],
+          "title": "Register"
+        },
+        {
+          "kind": "form",
+          "data": "fees",
+          "ask": [
+            "student",
+            "month",
+            "amount"
+          ],
+          "button": "Save the fee"
+        },
+        {
+          "kind": "list",
+          "data": "enquiries",
+          "shows": [
+            "parent",
+            "phone",
+            "student",
+            "class"
+          ],
+          "title": "Requests"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "for": [
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "total",
+          "data": "fees",
+          "field": "amount",
+          "title": "Fees received"
+        },
+        {
+          "kind": "list",
+          "data": "fees",
+          "shows": [
+            "student",
+            "month",
+            "amount"
+          ],
+          "title": "Fees"
+        },
+        {
+          "kind": "ai",
+          "use": "summarise_enquiries"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "customer",
+      "title": "Customers, on their phone",
+      "for": "anyone",
+      "on": "web",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "staff_desk",
+      "title": "Staff, at the desk",
+      "for": "staff",
+      "on": "web",
+      "screens": [
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "staff_glasses",
+      "title": "Staff, on glasses",
+      "for": "staff",
+      "on": "glasses_meta",
+      "screens": [
+        "desk"
+      ]
+    },
+    {
+      "id": "owner_web",
+      "title": "The owner, on a laptop or phone",
+      "for": "owner",
+      "on": "web",
+      "screens": [
+        "dashboard",
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "owner_glasses",
+      "title": "The owner, on glasses",
+      "for": "owner",
+      "on": "glasses_meta",
+      "screens": [
+        "dashboard"
+      ]
+    },
+    {
+      "id": "owner_holographic",
+      "title": "The owner, on a holographic display",
+      "for": "owner",
+      "on": "holographic",
+      "screens": [
+        "dashboard",
+        "desk"
+      ]
+    }
+  ],
+  "ai": [
+    {
+      "id": "summarise_enquiries",
+      "title": "Admission requests",
+      "does": "summarise",
+      "over": "enquiries",
+      "for": [
+        "owner"
+      ],
+      "about": "Summarise how many requests came for each class",
+      "person_checks": true
+    }
+  ],
+  "rules": {
+    "purpose": "To answer your admission request and to keep the class register",
+    "consent": true,
+    "contact": "Ask at the front desk, or reply to any message from us",
+    "children": true
+  },
+  "origin": {
+    "from": "json",
+    "file": "starters/school.omnifrax",
+    "words": [
+      "School, tutor or training centre: Parents ask for a place. Teachers mark attendance. The owner sees fees and numbers."
+    ],
+    "notes": [
+      {
+        "level": "check",
+        "text": "This is a starter. Read every screen and field, and change what doesn't fit your business"
+      },
+      {
+        "level": "check",
+        "text": "Put your own contact in the rules: it says only \"Ask at the front desk, or reply to any message from us\""
+      },
+      {
+        "level": "info",
+        "text": "Sign-in codes are made for each role the first time the app starts."
+      }
+    ]
+  }
+}

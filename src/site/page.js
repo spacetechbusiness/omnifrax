@@ -1,10 +1,12 @@
-// The studio page: say it, check it, use it, take it with you, and bring old code. Everything runs inside the page.
+// The studio page: say it (or start from a business), check it, use it, take it with you, bring old code, and test
+// this device. Everything runs inside the page.
 import { React, createRoot, mount, localClient } from './omnifrax_frontend.js';
 import { createBackend } from './omnifrax_backend.js';
 import * as S from './omnifrax_studio.js';
+import { checks, runChecks } from './selftest.js';
 
 const { createElement: h, Fragment, useEffect, useMemo, useRef, useState } = React;
-const TABS = [['say', 'Say it', 1], ['check', 'Check it', 2], ['use', 'Use it', 3], ['take', 'Take it with you', 4], ['old', 'Bring old code'], ['learn', 'Learn']];
+const TABS = [['say', 'Say it', 1], ['check', 'Check it', 2], ['use', 'Use it', 3], ['take', 'Take it with you', 4], ['old', 'Bring old code'], ['learn', 'Learn'], ['test', 'Test this device']];
 const EXAMPLES = [
   'Make a booking app for my dentist clinic where people give their name and phone and pick a free time. Only staff can see the phone. Keep records for 90 days.',
   'I want to track my expenses with item, amount and date.',
@@ -13,7 +15,7 @@ const EXAMPLES = [
 ];
 const HANDS = { point: ['☝', 'Point', 'next piece'], peace: ['✌', 'Peace', 'other tray'], pinch: ['🤏', 'Pinch', 'add it'], horns: ['🤘', 'Horns', 'take out the last'], fist: ['✊', 'Fist', 'undo'], thumbs_up: ['👍', 'Thumbs up', 'go and check it'] };
 const LEVEL = { gap: 'Not understood', check: 'Please check', info: 'Note', stop: 'Must be fixed', warn: 'Warning', good: 'Good' };
-const DEVICES = { web: 'Web page', glasses_meta: 'Meta\'s display glasses', glasses_google: 'Google\'s display glasses (preview)' };
+const DEVICES = { web: 'Web page or phone', glasses_meta: 'Meta\'s display glasses', glasses_google: 'Google\'s display glasses (preview)', holographic: 'Headset or holographic display' };
 const pretty = (d) => JSON.stringify(d, null, 2);
 function save(name, content, type = 'text/plain') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 
@@ -33,10 +35,21 @@ function Say({ doc, setDoc, go }) {
         h('textarea', { id: 'words', rows: 5, value: text, onChange: (e) => setText(e.target.value) }),
         h('div', { className: 'row' }, h('button', { className: 'main' }, doc ? 'Change the app' : 'Turn it into JSON'), h(Button, { quiet: true, onClick: talk }, listening ? 'Stop listening' : 'Speak'), doc && h(Button, { quiet: true, onClick: () => { setDoc(null); setR(null); } }, 'Start again')),
         h('p', { role: 'status', className: 'soft' }, note)),
-      !doc && h(Fragment, null, h('h3', null, 'Or start from one of these'), h('ul', { className: 'examples' }, EXAMPLES.map((e) => h('li', { key: e }, h('button', { type: 'button', onClick: () => send(e, true) }, e))))),
-      h(Hands, { doc, setDoc, go })),
+      !doc && h(Fragment, null, h(Starters, { setDoc, setR }), h('h3', null, 'Or start from one of these sentences'), h('ul', { className: 'examples' }, EXAMPLES.map((e) => h('li', { key: e }, h('button', { type: 'button', onClick: () => send(e, true) }, e))))),
+      h(OpenFile, { setDoc, setNote }), h(Hands, { doc, setDoc, go })),
     h('section', null, h('h2', null, 'What Omnifrax understood'), !doc ? h('p', { className: 'soft' }, 'Nothing yet. No AI model is used here: a small search engine matches your words with the pieces it knows, and it tells you what it didn\'t understand.')
       : h(Fragment, null, r && h('ul', { className: 'heard' }, r.heard.map((x, i) => h('li', { key: i }, x.did))), r && h(Notes, { list: r.notes }), h(Plain, { doc }), h(Button, { onClick: () => go('check') }, 'Check it next'))));
+}
+/** Ready-made apps for a kind of business: customers on their phones, staff at the desk, the owner on glasses or panels. */
+function Starters({ setDoc, setR }) {
+  return h('section', { className: 'starters', 'aria-labelledby': 'starters-title' }, h('h3', { id: 'starters-title' }, 'Start from your kind of business'),
+    h('p', { className: 'soft' }, 'Each one is a whole app: customers use it on their phone, staff at the desk, and you see the business on glasses or as floating panels. Change anything before you approve it.'),
+    h('ul', { className: 'cards' }, Object.values(S.STARTERS).map((s) => h('li', { key: s.id }, h('button', { type: 'button', 'data-starter': s.id, onClick: () => { setR(null); setDoc(s.make()); } }, h('strong', null, s.kind), h('span', null, s.about), h('span', { className: 'soft' }, `For ${s.for.charAt(0).toLowerCase()}${s.for.slice(1)}`))))));
+}
+/** Opens an app kept as a .omnifrax (JSON) or .of (Omnifrax code) file, or a file from 0.1.0. */
+function OpenFile({ setDoc, setNote }) {
+  const open = async (file) => { if (!file) return; try { if (file.size > 5e6) throw new Error('This file is too large'); const d = S.readDocument(await file.text(), file.name), bad = S.validate(d); if (bad.length) throw new Error(`${file.name} doesn't fit the Omnifrax layout: ${bad[0].path} ${bad[0].text}`); setDoc(d); setNote(`Opened ${file.name}${S.formatOf(file.name) === 'of' ? '. Omnifrax code keeps no approval, so approve it again' : ''}`); } catch (e) { setNote(e.message); } };
+  return h('p', { className: 'open' }, h('label', null, 'Open a saved app (.omnifrax or .of) ', h('input', { type: 'file', accept: '.omnifrax,.of,.omni,.json,application/json', onChange: (e) => open(e.target.files[0]) })));
 }
 function Hands({ doc, setDoc, go }) {
   const [state, setState] = useState(undefined), [last, setLast] = useState(null), [on, setOn] = useState(false), [note, setNote] = useState(''), video = useRef(null), cam = useRef(null), now = useRef({});
@@ -75,11 +88,11 @@ function Check({ doc, setDoc, ok, go }) {
 
 // ---------- 3. use it ----------
 function Stage({ backend, n, first }) {
-  const [device, setDevice] = useState(first), box = useRef(null), glasses = device !== 'web';
+  const [device, setDevice] = useState(first), box = useRef(null), glasses = device.startsWith('glasses');
   useEffect(() => { const el = document.createElement('div'); box.current.append(el); const m = mount(el, { client: localClient(backend, `person ${n}`), target: device, useHistory: false }); return () => { m.stop(); el.remove(); }; }, [backend, device]);
   const press = (key) => { const at = box.current.querySelector('.og-app'); const to = at?.contains(document.activeElement) ? document.activeElement : at?.querySelector('[data-first],button,input') || at; if (!to) return; if (key === 'Enter') to.click?.(); else to.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); };
   return h('section', { className: 'stage' }, h('div', { className: 'row' }, h('h3', null, `Person ${n}`), h('label', null, h('span', { className: 'hide' }, `Device of person ${n}`), h('select', { value: device, onChange: (e) => setDevice(e.target.value) }, Object.entries(DEVICES).map(([k, t]) => h('option', { key: k, value: k }, t))))),
-    h('div', { className: glasses ? 'lens' : 'window', ref: box }),
+    h('div', { className: glasses ? 'lens' : device === 'holographic' ? 'window holo-window' : 'window', ref: box }),
     glasses && h('div', { className: 'pad', role: 'group', 'aria-label': 'Wristband' }, [['ArrowUp', 'Up'], ['ArrowDown', 'Down'], ['Enter', 'Choose'], ['Escape', 'Back']].map(([k, t]) => h('button', { key: k, type: 'button', onMouseDown: (e) => e.preventDefault(), onClick: () => press(k) }, t))));
 }
 function Program({ doc }) {
@@ -102,11 +115,22 @@ function Use({ doc }) {
 // ---------- 4. take it with you ----------
 function Take({ doc }) {
   const [what, setWhat] = useState('omnifrax'), [r, setR] = useState(null), [note, setNote] = useState('');
-  useEffect(() => { let on = true; (what === 'omnifrax' ? S.toOmni(doc).then((code) => ({ code, file: `${doc.app.name}.omni`, missing: [] })) : S.toLanguage(doc, what)).then((x) => on && setR(x), (e) => on && setR({ code: e.message, missing: [] })); return () => { on = false; }; }, [doc, what]);
-  const project = async () => { setNote('Packing'); try { const [be, fe] = await Promise.all(['omnifrax_backend.js', 'omnifrax_frontend.js'].map(async (n) => { const x = await fetch(`./${n}`); if (!x.ok) throw new Error(`${n} can't be fetched`); return x.text(); })); const p = await S.buildProject(doc, { libraries: { 'omnifrax_backend.js': be, 'omnifrax_frontend.js': fe } }); save(`${p.folder}.zip`, p.zip(), 'application/zip'); setNote('Unzip it, then run npm install and npm start. Its README has the steps.'); } catch (e) { setNote(e.message); } };
+  useEffect(() => { let on = true; (what === 'omnifrax' ? S.toOmni(doc).then((code) => ({ code, file: S.fileName(doc, 'of'), missing: [] })) : S.toLanguage(doc, what)).then((x) => on && setR(x), (e) => on && setR({ code: e.message, missing: [] })); return () => { on = false; }; }, [doc, what]);
+  const project = async () => {
+    setNote('Packing');
+    try {
+      const [be, fe] = await Promise.all(['omnifrax_backend.js', 'omnifrax_frontend.js'].map(async (n) => { const x = await fetch(`./${n}`); if (!x.ok) throw new Error(`${n} can't be fetched`); return x.text(); }));
+      const icons = Object.fromEntries((await Promise.all(['icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].map(async (n) => { try { const x = await fetch(`./icons/${n}`); return x.ok ? [n, new Uint8Array(await x.arrayBuffer())] : null; } catch { return null; } }))).filter(Boolean));
+      const p = await S.buildProject(doc, { libraries: { 'omnifrax_backend.js': be, 'omnifrax_frontend.js': fe }, assets: icons }); save(`${p.folder}.zip`, p.zip(), 'application/zip'); setNote('Unzip it, then run npm install and npm start. Its README has the steps.');
+    } catch (e) { setNote(e.message); }
+  };
+  const keep = async (format) => save(S.fileName(doc, format), await S.writeDocument(doc, format), S.FORMATS[format].type);
   return h('div', { className: 'two' },
-    h('section', null, h('h2', null, 'The whole app'), h('p', null, 'An Express server, a web page and a glasses page, made from your approved JSON.'), h(Button, { onClick: project }, 'Download the app as a zip'), h('p', { role: 'status', className: 'soft' }, note),
-      h('h2', null, 'The JSON'), h('p', null, 'The one file everything is made from.'), h(Button, { quiet: true, onClick: () => save(`${doc.app.name}.omnifrax.json`, pretty(doc), 'application/json') }, 'Download the JSON')),
+    h('section', null, h('h2', null, 'The whole app'), h('p', null, 'An Express server, a web page that installs on phones, a glasses page and floating panels, made from your approved JSON.'), h(Button, { onClick: project }, 'Download the app as a zip'), h('p', { role: 'status', className: 'soft' }, note),
+      h('h2', null, 'The app as files'), h('p', null, 'One app, three ways to read it. Open any of them in the studio again later.'),
+      h('ul', { className: 'formats' }, h('li', null, h(Button, { quiet: true, onClick: () => keep('omnifrax') }, `Download ${S.fileName(doc, 'omnifrax')}`), ' the JSON: for machines, AI and JSON Schema tools, with your approval in it'),
+        h('li', null, h(Button, { quiet: true, onClick: () => keep('of') }, `Download ${S.fileName(doc, 'of')}`), ' Omnifrax code: for people who read code'),
+        h('li', null, h(Button, { quiet: true, onClick: () => keep('md') }, `Download ${S.fileName(doc, 'md')}`), ' plain words: to share with anyone'))),
     h('section', null, h('h2', null, 'The same app in another language'), h('label', { htmlFor: 'lang' }, 'Write it in'), h('select', { id: 'lang', value: what, onChange: (e) => setWhat(e.target.value) }, h('option', { value: 'omnifrax' }, 'Omnifrax'), Object.entries(S.TARGET_LANGUAGES).map(([k, t]) => h('option', { key: k, value: k }, t.title))),
       r?.missing?.length > 0 && h('p', { className: 'soft' }, `Left out, because it has no place there: ${r.missing.join('; ')}.`), r && h(Code, { text: r.code, label: 'The code' }), r?.file && h(Button, { quiet: true, onClick: () => save(r.file, r.code) }, `Download ${r.file}`)));
 }
@@ -148,17 +172,35 @@ function Learn() {
     h('h2', null, 'Words you can use in logic'), h('p', { className: 'words' }, Object.keys(S.WORDS).filter((w) => !/^(js_|php_|old_|basic_|cobol_)/.test(w)).join('  '))));
 }
 
+// ---------- test this device ----------
+function Test({ samples }) {
+  const [rows, setRows] = useState([]), [busy, setBusy] = useState(false), [done, setDone] = useState(null);
+  const go = async () => { setBusy(true); setRows([]); setDone(null); let demo; try { demo = await (await fetch('./demo.json')).json(); } catch { /* the checks make their own */ }
+    const all = await runChecks(checks({ samples: samples || [], demo }), (i, r) => setRows((x) => [...x, r])); setDone(all); setBusy(false); };
+  const passed = done?.filter((r) => r.ok).length, failed = done?.filter((r) => !r.ok && r.required).length, missing = done?.filter((r) => !r.ok && !r.required).length;
+  return h('div', null, h('h2', null, 'Test this device'), h('p', null, 'Checks, in this browser, that you and Omnifrax can make apps together here: from words and starters, from old code, into other forms, and drawn on every kind of screen. Then it lists what this device offers. Nothing is sent anywhere.'),
+    h('div', { className: 'row' }, h(Button, { onClick: go, disabled: busy }, busy ? 'Testing' : done ? 'Test again' : 'Start the test'), done && h(Button, { quiet: true, onClick: () => save('omnifrax-device-test.json', JSON.stringify({ at: new Date().toISOString(), agent: navigator.userAgent, screen: [innerWidth, innerHeight, devicePixelRatio], results: done }, null, 2), 'application/json') }, 'Download the report')),
+    done && h('p', { className: failed ? 'bad' : 'good', role: 'status', 'data-result': failed ? 'failed' : 'passed' }, failed ? `${failed} ${failed === 1 ? 'check' : 'checks'} failed.` : `All ${passed} checks this device can do passed.`, missing ? ` ${missing} ${missing === 1 ? 'feature isn\'t' : 'features aren\'t'} on this device.` : ''),
+    rows.length > 0 && h('table', { className: 'tests' }, h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Check'), h('th', { scope: 'col' }, 'Result'), h('th', { scope: 'col' }, 'Time'))),
+      h('tbody', null, rows.map((r) => h('tr', { key: r.name, className: r.ok ? 'is-good' : r.required ? 'is-stop' : 'is-info' }, h('td', null, h('span', { className: 'soft' }, `${r.group}: `), r.name), h('td', null, h('strong', null, r.ok ? 'Passed' : r.required ? 'Failed' : 'Not here'), ' ', r.text), h('td', { className: 'num' }, `${r.ms} ms`))))));
+}
+
 // ---------- the page ----------
 function Studio() {
-  const start = location.hash.slice(1), [tab, setTab] = useState(TABS.some(([t]) => t === start) ? start : 'say'), [doc, setDocState] = useState(null), [ok, setOk] = useState(false), [samples, setSamples] = useState(null), body = useRef(null);
+  const start = location.hash.slice(1), asked = new URLSearchParams(location.search).get('starter'), [tab, setTab] = useState(TABS.some(([t]) => t === start) ? start : 'say');
+  const [doc, setDocState] = useState(() => asked && Object.hasOwn(S.STARTERS, asked) ? S.STARTERS[asked].make() : null), [ok, setOk] = useState(false), [samples, setSamples] = useState(null), body = useRef(null);
   const go = (t) => { setTab(t); history.replaceState(null, '', `#${t}`); requestAnimationFrame(() => { body.current?.focus({ preventScroll: true }); scrollTo(0, 0); }); };
   const setDoc = (d) => { setOk(false); setDocState(d); };
   useEffect(() => { let on = true; if (doc) S.isApproved(doc).then((x) => on && setOk(x)); return () => { on = false; }; }, [doc]);
   useEffect(() => { fetch('./samples.json').then((r) => r.json()).then(setSamples, () => {}); }, []);
+  // Opened from a .omnifrax or .of file, where the studio is installed as an app.
+  useEffect(() => { globalThis.launchQueue?.setConsumer(async (p) => { const f = await p.files?.[0]?.getFile(); if (!f) return; try { setDoc(S.readDocument(await f.text(), f.name)); go('check'); } catch { /* a file it can't read opens nothing */ } }); }, []);
   const none = h('div', null, h('p', null, 'There is no app yet.'), h(Button, { onClick: () => go('say') }, 'Say what you want'));
   const wait = h('div', null, h('p', null, 'A person has to approve the JSON before it becomes an app or code.'), h(Button, { onClick: () => go('check') }, 'Check it'));
-  const view = { say: () => h(Say, { doc, setDoc, go }), check: () => doc ? h(Check, { doc, setDoc, ok, go }) : none, use: () => !doc ? none : ok ? h(Use, { doc }) : wait, take: () => !doc ? none : ok ? h(Take, { doc }) : wait, old: () => h(Old, { setDoc, go, samples }), learn: () => h(Learn) }[tab];
+  const view = { say: () => h(Say, { doc, setDoc, go }), check: () => doc ? h(Check, { doc, setDoc, ok, go }) : none, use: () => !doc ? none : ok ? h(Use, { doc }) : wait, take: () => !doc ? none : ok ? h(Take, { doc }) : wait, old: () => h(Old, { setDoc, go, samples }), learn: () => h(Learn), test: () => h(Test, { samples }) }[tab];
   return h(Fragment, null, h('nav', { 'aria-label': 'Studio' }, TABS.map(([t, name, n]) => h('button', { key: t, type: 'button', 'aria-current': tab === t ? 'page' : undefined, onClick: () => go(t) }, n && h('span', { className: 'n', 'aria-hidden': true }, n), name))),
     h('main', { ref: body, tabIndex: -1 }, view()));
 }
 const root = document.getElementById('studio'); root.textContent = ''; createRoot(root).render(h(Studio));
+// Installs as an app, and opens again without a connection. Browsers allow this on https and on localhost.
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('./sw.js').catch(() => {});

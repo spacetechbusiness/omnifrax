@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <title id="t">Inside omnifrax_nosql.js</title>
+  <desc id="d">Records are kept by id, so each is found at once. A one-per promise, such as one booking per time, keeps a count for each value, updated as records change. Each number field is a hybrid column: runs of evenly spaced values are kept as a start, a step and a length, and the few values that break a run are kept on their own, so 17 values here are kept as 3 runs and 1 exception. Totals, the smallest, the k-th smallest and how many are up to a value are worked out from the runs. Saving to a file writes a new file and swaps it in, and writes that arrive together are saved together.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b6156"/></marker>
+  </defs>
+  <rect x="1" y="1" width="758" height="468" rx="18" fill="#fbfcfc" stroke="#d3dbe1"/>
+  <text x="28" y="40" font-size="18" font-weight="700" fill="#14212b">omnifrax_nosql.js: inside the data store</text>
+
+  <!-- the records -->
+  <rect x="24" y="66" width="214" height="238" rx="12" fill="#fff" stroke="#d3dbe1"/>
+  <text x="40" y="92" font-size="15" font-weight="700" fill="#14212b">Records</text>
+  <g font-size="13.5" fill="#14212b">
+    <text x="40" y="118" fill="#52616d" font-size="12.5">id</text><text x="104" y="118" fill="#52616d" font-size="12.5">item</text><text x="222" y="118" fill="#52616d" font-size="12.5" text-anchor="end">amount</text>
+    <path d="M40 126H222" stroke="#d3dbe1"/>
+    <g font-family="ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace" font-size="12" fill="#52616d"><text x="40" y="147">7f3a…</text><text x="40" y="173">b21c…</text><text x="40" y="199">e904…</text><text x="40" y="225">0d5e…</text><text x="40" y="251">93aa…</text></g>
+    <text x="104" y="147">Coffee</text><text x="222" y="147" text-anchor="end">3.50</text>
+    <text x="104" y="173">Tea</text><text x="222" y="173" text-anchor="end">2.50</text>
+    <text x="104" y="199">Cake</text><text x="222" y="199" text-anchor="end">4.00</text>
+    <text x="104" y="225">Soup</text><text x="222" y="225" text-anchor="end">6.00</text>
+    <text x="104" y="251">Salad</text><text x="222" y="251" text-anchor="end">7.25</text>
+    <text x="40" y="285" fill="#52616d" font-size="12.5">each one checked against its list</text>
+  </g>
+
+  <g stroke="#0b6156" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M238 112C252 112 252 112 266 112"/><path d="M238 210C252 210 252 236 266 236"/><path d="M238 296C290 326 450 326 496 290"/>
+  </g>
+
+  <!-- by id and one per -->
+  <rect x="270" y="66" width="206" height="96" rx="12" fill="#fff" stroke="#d3dbe1"/>
+  <text x="286" y="92" font-size="15" font-weight="700" fill="#14212b">By id</text>
+  <text x="286" y="116" font-size="13" fill="#52616d">id → record,</text>
+  <text x="286" y="135" font-size="13" fill="#52616d">found at once</text>
+  <rect x="270" y="180" width="206" height="124" rx="12" fill="#fff" stroke="#d3dbe1"/>
+  <text x="286" y="206" font-size="15" font-weight="700" fill="#14212b">One per</text>
+  <text x="286" y="230" font-size="13" fill="#52616d">such as one booking per time:</text>
+  <text x="286" y="249" font-size="13" fill="#52616d">a count for each value,</text>
+  <text x="286" y="268" font-size="13" fill="#52616d">kept up to date as records</text>
+  <text x="286" y="287" font-size="13" fill="#52616d">are added, changed or removed</text>
+
+  <!-- the hybrid number column -->
+  <rect x="500" y="66" width="236" height="238" rx="12" fill="#eef3f3" stroke="#0b6156" stroke-width="1.5"/>
+  <text x="516" y="92" font-size="15" font-weight="700" fill="#14212b">Number columns</text>
+  <text x="516" y="112" font-size="13" fill="#52616d">such as amount, in cents</text>
+  <g fill="#0b6156">
+    <path d="M524 226L574 196" stroke="#0b6156" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+    <circle cx="524" cy="226" r="4.5"/><circle cx="534" cy="220" r="4.5"/><circle cx="544" cy="214" r="4.5"/><circle cx="554" cy="208" r="4.5"/><circle cx="564" cy="202" r="4.5"/><circle cx="574" cy="196" r="4.5"/>
+    <path d="M610 214L650 178" stroke="#0b6156" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+    <circle cx="610" cy="214" r="4.5"/><circle cx="620" cy="205" r="4.5"/><circle cx="630" cy="196" r="4.5"/><circle cx="640" cy="187" r="4.5"/><circle cx="650" cy="178" r="4.5"/>
+    <path d="M674 220L714 200" stroke="#0b6156" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+    <circle cx="674" cy="220" r="4.5"/><circle cx="684" cy="215" r="4.5"/><circle cx="694" cy="210" r="4.5"/><circle cx="704" cy="205" r="4.5"/><circle cx="714" cy="200" r="4.5"/>
+  </g>
+  <circle cx="592" cy="146" r="5.5" fill="#b35c00"/>
+  <g font-size="12.5">
+    <text x="524" y="252" fill="#0b6156" font-weight="700">a run: start, step, length</text>
+    <text x="604" y="141" fill="#b35c00" font-weight="700">a value off the runs</text>
+    <text x="516" y="276" fill="#14212b">17 values kept as 3 runs</text>
+    <text x="516" y="293" fill="#14212b">and 1 value on its own</text>
+  </g>
+
+  <!-- saving -->
+  <rect x="24" y="322" width="712" height="76" rx="12" fill="#fff" stroke="#d3dbe1"/>
+  <text x="40" y="346" font-size="15" font-weight="700" fill="#14212b">Saving</text>
+  <text x="40" y="368" font-size="13" fill="#52616d">To a file: a new file is written, then swapped in, so a crash never leaves half a file.</text>
+  <text x="40" y="387" font-size="13" fill="#52616d">Writes that arrive together are saved together. Or to the browser, or to memory.</text>
+
+  <text x="28" y="428" font-size="13.5" fill="#52616d">Totals, the smallest, the k-th smallest and how many are up to a value are worked out from the runs,</text>
+  <text x="28" y="448" font-size="13.5" fill="#52616d">so a dashboard doesn't go through every record each time it is drawn.</text>
+</svg>

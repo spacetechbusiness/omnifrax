@@ -16,7 +16,7 @@ end
 roles staff
 ```
 
-`for` names the displays: `web`, `glasses_meta`, `glasses_google`, `holographic` (planned).
+`for` names the displays: `web` (phones and computers), `glasses_meta`, `glasses_google`, and `holographic` (floating panels for headsets and holographic displays).
 
 ## Data
 

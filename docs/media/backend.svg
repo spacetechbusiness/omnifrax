@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <title id="t">What omnifrax_backend.js does with each request</title>
+  <desc id="d">A customer on a phone, staff at the desk and the owner on glasses or panels send requests. Each request goes through six steps: the sign-in code gives the role; the role must be allowed to do it here; only the fields it may see are kept; personal details need consent; the record is checked against its list; and too many tries are slowed down. Then the data store keeps the record, the audit trail seals the change, and a live update tells everyone allowed to see it, without the details.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b6156"/></marker>
+  </defs>
+  <rect x="1" y="1" width="758" height="468" rx="18" fill="#fbfcfc" stroke="#d3dbe1"/>
+  <text x="28" y="40" font-size="18" font-weight="700" fill="#14212b">omnifrax_backend.js: what happens to each request</text>
+
+  <g font-size="15" fill="#14212b">
+    <rect x="24" y="92" width="160" height="62" rx="12" fill="#fff" stroke="#d3dbe1"/>
+    <text x="40" y="118" font-weight="700">Customer</text><text x="40" y="139" font-size="13" fill="#52616d">on a phone</text>
+    <rect x="24" y="190" width="160" height="62" rx="12" fill="#fff" stroke="#d3dbe1"/>
+    <text x="40" y="216" font-weight="700">Staff</text><text x="40" y="237" font-size="13" fill="#52616d">at the desk</text>
+    <rect x="24" y="288" width="160" height="62" rx="12" fill="#fff" stroke="#d3dbe1"/>
+    <text x="40" y="314" font-weight="700">Owner</text><text x="40" y="335" font-size="13" fill="#52616d">on glasses or panels</text>
+  </g>
+  <g stroke="#0b6156" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M184 123C196 123 196 190 206 190"/><path d="M184 221H206"/><path d="M184 319C196 319 196 252 206 252"/>
+  </g>
+
+  <rect x="210" y="70" width="282" height="318" rx="14" fill="#eef3f3" stroke="#0b6156" stroke-width="1.5"/>
+  <text x="230" y="98" font-size="14" font-weight="700" fill="#0b6156" letter-spacing=".04em">EVERY REQUEST</text>
+  <g font-size="14.5" fill="#14212b">
+    <g transform="translate(230 112)"><circle cx="13" cy="17" r="13" fill="#0b6156"/><text x="13" y="22" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">1</text><text x="36" y="22">The sign-in code gives the role</text></g>
+    <g transform="translate(230 157)"><circle cx="13" cy="17" r="13" fill="#0b6156"/><text x="13" y="22" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">2</text><text x="36" y="22">May this role do it, here?</text></g>
+    <g transform="translate(230 202)"><circle cx="13" cy="17" r="13" fill="#0b6156"/><text x="13" y="22" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">3</text><text x="36" y="22">Only the fields it may see</text></g>
+    <g transform="translate(230 247)"><circle cx="13" cy="17" r="13" fill="#0b6156"/><text x="13" y="22" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">4</text><text x="36" y="22">Consent for personal details</text></g>
+    <g transform="translate(230 292)"><circle cx="13" cy="17" r="13" fill="#0b6156"/><text x="13" y="22" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">5</text><text x="36" y="22">Checked against its list</text></g>
+    <g transform="translate(230 337)"><circle cx="13" cy="17" r="13" fill="#0b6156"/><text x="13" y="22" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">6</text><text x="36" y="22">Too many tries are slowed</text></g>
+  </g>
+
+  <g stroke="#0b6156" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M492 150C504 150 504 120 516 120"/><path d="M492 229H516"/><path d="M492 308C504 308 504 336 516 336"/>
+  </g>
+  <g font-size="15" fill="#14212b">
+    <rect x="520" y="76" width="216" height="92" rx="12" fill="#fff" stroke="#d3dbe1"/>
+    <text x="536" y="102" font-weight="700">Data store</text>
+    <text x="536" y="124" font-size="13" font-family="ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace" fill="#0b6156">omnifrax_nosql.js</text>
+    <text x="536" y="148" font-size="13" fill="#52616d">a file, the browser or memory</text>
+
+    <rect x="520" y="184" width="216" height="104" rx="12" fill="#fff" stroke="#d3dbe1"/>
+    <text x="536" y="210" font-weight="700">Audit trail</text>
+    <text x="536" y="230" font-size="13" fill="#52616d">each line seals the one before,</text>
+    <text x="536" y="248" font-size="13" fill="#52616d">so an edited line shows</text>
+    <g font-size="11" fill="#0b6156" font-weight="700">
+      <rect x="536" y="258" width="50" height="20" rx="5" fill="#eef3f3" stroke="#0b6156"/><text x="561" y="272" text-anchor="middle">seal</text>
+      <path d="M586 268h14" stroke="#0b6156" stroke-width="2"/>
+      <rect x="600" y="258" width="50" height="20" rx="5" fill="#eef3f3" stroke="#0b6156"/><text x="625" y="272" text-anchor="middle">seal</text>
+      <path d="M650 268h14" stroke="#0b6156" stroke-width="2"/>
+      <rect x="664" y="258" width="50" height="20" rx="5" fill="#eef3f3" stroke="#0b6156"/><text x="689" y="272" text-anchor="middle">seal</text>
+    </g>
+
+    <rect x="520" y="304" width="216" height="84" rx="12" fill="#fff" stroke="#d3dbe1"/>
+    <text x="536" y="330" font-weight="700">Live updates</text>
+    <text x="536" y="350" font-size="13" fill="#52616d">to everyone allowed to see it,</text>
+    <text x="536" y="368" font-size="13" fill="#52616d">without the details</text>
+  </g>
+
+  <text x="28" y="424" font-size="13.5" fill="#52616d">A change and its audit line are saved together. If the save fails, both are taken back.</text>
+  <text x="28" y="446" font-size="13.5" fill="#52616d">It answers through Express or Node's own server, or runs inside a web page.</text>
+</svg>

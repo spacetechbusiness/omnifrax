@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Members and classes: Gym or fitness studio · Omnifrax</title>
+  <meta name="description" content="People book a class. Staff keep the members and their plans. The owner sees fees and full classes.">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<p class="eyebrow">Business starter · Gym or fitness studio</p>
+<h1 id="members-and-classes">Members and classes</h1>
+<p>People book a class. Staff keep the members and their plans. The owner sees fees and full classes.</p>
+<p class="actions"><a class="button" href="../studio.html?starter=gym">Open it in the studio</a> <a class="button quiet" href="gym.omnifrax" download>Download the JSON</a></p>
+<ul>
+<li>Made for: Web and phones, Meta display glasses, Holographic and 3D displays</li>
+<li>People who sign in: staff, owner</li>
+<li>Not approved yet. Nothing is built from it until a person approves it.</li>
+<li>Made from a JSON document (starters/gym.omnifrax)</li>
+</ul>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-app">The app</a></li><li><a href="#class-bookings">Class bookings</a></li><li><a href="#members">Members</a></li><li><a href="#views-at-the-same-moment">Views at the same moment</a></li><li><a href="#ai">AI</a></li><li><a href="#rules">Rules</a></li><li><a href="#what-each-list-keeps">What each list keeps</a></li><li><a href="#checks">Checks</a></li></ol></nav>
+<h2 id="the-app">The app</h2>
+<ul>
+<li>It's called Members and classes.</li>
+<li>It's made for the web, Meta's display glasses and headsets and holographic displays, as floating panels.</li>
+<li>It has 3 screens: Book a class, Front desk (only staff and owner) and Dashboard (only owner).</li>
+<li>Staff and owner sign in with a code.</li>
+</ul>
+<h2 id="class-bookings">Class bookings</h2>
+<ul>
+<li>It keeps Your name, Phone, Class and Day.</li>
+<li>Anyone can add. Staff and owner can see. Staff and owner can change. Staff and owner can remove.</li>
+<li>Only staff and owner can see Phone.</li>
+<li>No two records can have the same Your name, Class and Day.</li>
+<li>Records are deleted after 90 days.</li>
+</ul>
+<h2 id="members">Members</h2>
+<ul>
+<li>It keeps Member, Phone, Plan, Fee and Joined (optional).</li>
+<li>Staff and owner can add. Staff and owner can see. Staff and owner can change. Staff and owner can remove.</li>
+<li>Only staff and owner can see Phone.</li>
+<li>Records are deleted after 1095 days.</li>
+</ul>
+<h2 id="views-at-the-same-moment">Views at the same moment</h2>
+<ul>
+<li>Anyone on the web: Book a class.</li>
+<li>Staff on the web: Front desk and Book a class.</li>
+<li>Staff on Meta's display glasses: Front desk.</li>
+<li>Owner on the web: Dashboard, Front desk and Book a class.</li>
+<li>Owner on Meta's display glasses: Dashboard.</li>
+<li>Owner on headsets and holographic displays, as floating panels: Dashboard and Front desk.</li>
+</ul>
+<h2 id="ai">AI</h2>
+<ul>
+<li>Which classes fill up: summarise Class bookings, for owner. A person checks each answer.</li>
+</ul>
+<h2 id="rules">Rules</h2>
+<ul>
+<li>Details are collected to keep your place in a class and your membership.</li>
+<li>People agree before their details are kept, and get a code to see or delete them.</li>
+<li>Questions go to Ask at the front desk, or reply to any message from us.</li>
+</ul>
+<h2 id="what-each-list-keeps">What each list keeps</h2>
+<h3 id="class-bookings-1">Class bookings</h3>
+<div class="table"><table><thead><tr><th scope="col">Field</th><th scope="col">Kind</th><th scope="col">Needed</th><th scope="col">Who can see it</th></tr></thead><tbody>
+<tr><td>Your name</td><td>text</td><td>yes</td><td>everyone who can see the list</td></tr>
+<tr><td>Phone</td><td>phone number</td><td>yes</td><td>staff, owner</td></tr>
+<tr><td>Class</td><td>one of a list: Yoga 07:00, Strength 08:00, Spin 12:30, HIIT 18:00, Pilates 19:00</td><td>yes</td><td>everyone who can see the list</td></tr>
+<tr><td>Day</td><td>date</td><td>yes</td><td>everyone who can see the list</td></tr>
+</tbody></table></div>
+<h3 id="members-1">Members</h3>
+<div class="table"><table><thead><tr><th scope="col">Field</th><th scope="col">Kind</th><th scope="col">Needed</th><th scope="col">Who can see it</th></tr></thead><tbody>
+<tr><td>Member</td><td>text</td><td>yes</td><td>everyone who can see the list</td></tr>
+<tr><td>Phone</td><td>phone number</td><td>yes</td><td>staff, owner</td></tr>
+<tr><td>Plan</td><td>one of a list: Monthly, Quarterly, Yearly</td><td>yes</td><td>everyone who can see the list</td></tr>
+<tr><td>Fee</td><td>amount of money</td><td>yes</td><td>everyone who can see the list</td></tr>
+<tr><td>Joined</td><td>date</td><td>no</td><td>everyone who can see the list</td></tr>
+</tbody></table></div>
+<h2 id="checks">Checks</h2>
+<ul>
+<li><strong>Please check</strong>: This is a starter. Read every screen and field, and change what doesn't fit your business</li>
+<li><strong>Please check</strong>: Put your own contact in the rules: it says only &quot;Ask at the front desk, or reply to any message from us&quot;</li>
+<li><strong>Note</strong>: Sign-in codes are made for each role the first time the app starts.</li>
+<li><strong>Good</strong>: Personal details are hidden from people who shouldn't see them</li>
+<li><strong>Good</strong>: Which classes fill up always says that its answer was made by AI, or made without it (EU AI Act, Article 50)</li>
+</ul>
+<p>These checks help. They aren't legal advice.</p>
+<hr>
+<p>Made with <a href="https://spacetechbusiness.github.io/omnifrax/">Omnifrax</a>. The same app is kept as JSON (<code>.omnifrax</code>) and as Omnifrax code (<code>.of</code>).</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/src/understand/starters.js">src/understand/starters.js</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Business starters"><h2>Business starters</h2><ul><li><a href="../starters/clinic.html">Clinic or practice</a></li><li><a href="../starters/salon.html">Salon, barber or spa</a></li><li><a href="../starters/restaurant.html">Restaurant or cafe</a></li><li><a href="../starters/shop.html">Shop or online store</a></li><li><a href="../starters/school.html">School, tutor or training centre</a></li><li><a href="../starters/gym.html" aria-current="page">Gym or fitness studio</a></li><li><a href="../starters/real_estate.html">Real estate agency</a></li><li><a href="../starters/repairs.html">Repairs and home services</a></li><li><a href="../starters/events.html">Events and tickets</a></li><li><a href="../starters/hotel.html">Hotel, guest house or homestay</a></li><li><a href="../starters/agency.html">Agency or consultancy</a></li><li><a href="../starters/charity.html">Charity or community group</a></li><li><a href="../starters/delivery.html">Delivery and logistics</a></li></ul><h2>Guides</h2><ul><li><a href="../guides/index.html">All guides</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/file-formats.html">File formats</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

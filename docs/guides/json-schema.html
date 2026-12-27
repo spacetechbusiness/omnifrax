@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>The JSON layout · Omnifrax</title>
+  <meta name="description" content="One JSON document describes a whole app: what people see, what the server does, what is stored, the logic, the AI features and the rules. The full layout is in schema/omnifrax.schema.json, as JSON…">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<h1 id="the-json-layout">The JSON layout</h1>
+<p>One JSON document describes a whole app: what people see, what the server does, what is stored, the logic, the AI features and the rules. The full layout is in <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/schema/omnifrax.schema.json">schema/omnifrax.schema.json</a>, as JSON Schema draft 2020-12. Any tool that reads JSON Schema can check it.</p>
+<pre class="code" tabindex="0"><code class="language-json">{
+  &quot;omnifrax&quot;: &quot;0.1&quot;,
+  &quot;app&quot;: { &quot;name&quot;: &quot;clinic&quot;, &quot;title&quot;: &quot;Green Leaf Clinic&quot;, &quot;language&quot;: &quot;en&quot; },
+  &quot;targets&quot;: [&quot;web&quot;, &quot;glasses_meta&quot;],
+  &quot;roles&quot;: [&quot;staff&quot;],
+  &quot;data&quot;: {
+    &quot;bookings&quot;: {
+      &quot;title&quot;: &quot;Bookings&quot;,
+      &quot;fields&quot;: {
+        &quot;name&quot;: { &quot;type&quot;: &quot;text&quot;, &quot;required&quot;: true, &quot;personal&quot;: true },
+        &quot;phone&quot;: { &quot;type&quot;: &quot;phone&quot;, &quot;personal&quot;: true, &quot;only&quot;: [&quot;staff&quot;] },
+        &quot;time&quot;: { &quot;type&quot;: &quot;choice&quot;, &quot;options&quot;: [&quot;10:00&quot;, &quot;11:00&quot;], &quot;required&quot;: true }
+      },
+      &quot;one_per&quot;: [[&quot;time&quot;]],
+      &quot;can&quot;: { &quot;add&quot;: [&quot;anyone&quot;], &quot;see&quot;: [&quot;staff&quot;], &quot;change&quot;: [&quot;staff&quot;], &quot;remove&quot;: [&quot;staff&quot;] },
+      &quot;keep_days&quot;: 90
+    }
+  },
+  &quot;screens&quot;: [
+    { &quot;id&quot;: &quot;home&quot;, &quot;title&quot;: &quot;Book&quot;, &quot;show&quot;: [{ &quot;kind&quot;: &quot;form&quot;, &quot;data&quot;: &quot;bookings&quot;, &quot;ask&quot;: [&quot;name&quot;, &quot;phone&quot;, &quot;time&quot;], &quot;button&quot;: &quot;Book&quot; }] },
+    { &quot;id&quot;: &quot;desk&quot;, &quot;title&quot;: &quot;Bookings&quot;, &quot;for&quot;: [&quot;staff&quot;], &quot;show&quot;: [{ &quot;kind&quot;: &quot;list&quot;, &quot;data&quot;: &quot;bookings&quot;, &quot;shows&quot;: [&quot;name&quot;, &quot;phone&quot;, &quot;time&quot;] }] }
+  ],
+  &quot;views&quot;: [
+    { &quot;id&quot;: &quot;visitor&quot;, &quot;for&quot;: &quot;anyone&quot;, &quot;on&quot;: &quot;web&quot;, &quot;screens&quot;: [&quot;home&quot;] },
+    { &quot;id&quot;: &quot;dentist&quot;, &quot;for&quot;: &quot;staff&quot;, &quot;on&quot;: &quot;glasses_meta&quot;, &quot;screens&quot;: [&quot;desk&quot;] }
+  ],
+  &quot;rules&quot;: { &quot;purpose&quot;: &quot;To arrange your booking&quot;, &quot;consent&quot;: true, &quot;contact&quot;: &quot;desk@greenleaf.example&quot; }
+}</code></pre>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-parts">The parts</a></li><li><a href="#logic-as-json">Logic as JSON</a></li><li><a href="#the-approval">The approval</a></li><li><a href="#changing-the-layout">Changing the layout</a></li></ol></nav>
+<h2 id="the-parts">The parts</h2>
+<div class="table"><table><thead><tr><th scope="col">Part</th><th scope="col">What it holds</th></tr></thead><tbody>
+<tr><td><code>app</code></td><td>Name, title, what it's about, its language</td></tr>
+<tr><td><code>targets</code></td><td>Displays: <code>web</code> (phones and computers), <code>glasses_meta</code>, <code>glasses_google</code>, <code>holographic</code> (floating panels for headsets and holographic displays)</td></tr>
+<tr><td><code>roles</code></td><td>Kinds of people who sign in. <code>anyone</code> is always there</td></tr>
+<tr><td><code>data</code></td><td>What is stored: fields, who can do what, how long it's kept</td></tr>
+<tr><td><code>screens</code></td><td>What people see. Blocks: heading, text, bullets, table, image, link, form, list, total, run, go, ai</td></tr>
+<tr><td><code>views</code></td><td>Which screens each role gets on each device</td></tr>
+<tr><td><code>logic</code></td><td>Functions, kinds of things, and the steps that run at the start</td></tr>
+<tr><td><code>ai</code></td><td>AI features: summarise, suggest, answer, sort, translate. For whom, over which data</td></tr>
+<tr><td><code>input</code></td><td>Voice on or off, and what each gesture means</td></tr>
+<tr><td><code>rules</code></td><td>Regions, purpose, consent, contact, whether it's for children</td></tr>
+<tr><td><code>origin</code></td><td>Where it came from, and notes. A <code>gap</code> is something that wasn't understood or converted</td></tr>
+<tr><td><code>approval</code></td><td>Who approved it, when, and the fingerprint of the exact JSON</td></tr>
+</tbody></table></div>
+<p>It never mentions pixels or places on a screen. That is why the same file fits a page, glasses and later other displays.</p>
+<h2 id="logic-as-json">Logic as JSON</h2>
+<p><code>total + price * 2</code> is:</p>
+<pre class="code" tabindex="0"><code class="language-json">{ &quot;do&quot;: &quot;+&quot;, &quot;left&quot;: { &quot;name&quot;: &quot;total&quot; }, &quot;right&quot;: { &quot;do&quot;: &quot;*&quot;, &quot;left&quot;: { &quot;name&quot;: &quot;price&quot; }, &quot;right&quot;: { &quot;value&quot;: 2 } } }</code></pre>
+<p>Every step and every value has exactly one shape. Because logic is data, it can be checked, compared, approved and written in other languages.</p>
+<h2 id="the-approval">The approval</h2>
+<p><code>approve()</code> takes a SHA-256 fingerprint of everything except the approval itself. The order of the keys doesn't matter. Any other change does, and then the backend, the code writers and the app builder refuse the file.</p>
+<p>An approval says that somebody with this file wrote a name on it. It isn't a signature, so it doesn't prove who that was.</p>
+<h2 id="changing-the-layout">Changing the layout</h2>
+<p>The source is <code>scripts/make-schema.js</code>. <code>npm run build</code> writes the schema files from it.</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/json-schema.md">guides/json-schema.md</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html" aria-current="page">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

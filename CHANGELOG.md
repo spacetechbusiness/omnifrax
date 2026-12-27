@@ -1,5 +1,64 @@
 # Changes
 
+## 0.2.0
+
+The document format is still `"omnifrax": "0.1"`. Every file made with 0.1.0 opens and runs in 0.2.0.
+
+### Added
+
+- **Starters for businesses.** 13 ready apps for clinics, salons, restaurants, shops, schools, gyms, real estate, repairs, events, hotels, agencies, charities and delivery. Each one has a customer page, a staff desk, an owner dashboard and views for phones, glasses and holographic displays. Open one with `studio.html?starter=salon`. See [Business owners](guides/business-owners.md).
+- **File types.** `.omnifrax` is the JSON document. `.of` is the same app as Omnifrax code. `.md` is the app in plain words. `readDocument` and `writeDocument` in `omnifrax/formats` read and write all three. `.omni`, `.omnifrax.json` and `.json` still open. See [File formats](guides/file-formats.md).
+- **An editor extension** in `editors/vscode-omnifrax`: colours for `.of`, and checks of `.omnifrax` files against the JSON layout as you type.
+- **Holographic displays.** The `holographic` target now draws the screens as floating 3D panels in any browser, headset browsers included. Arrow keys, swipes and the dots move between panels. Where the browser offers WebXR with the page over the room, the panels can open in the room. Every app with this target has `holo.html`. In words, *headset*, *HoloLens*, *Vision Pro*, *Meta Quest*, *VR*, *mixed reality* and *holographic display* all choose it, as in *the owner sees it on a headset*.
+- **Install on phones and computers.** The studio and every app you build are web apps that the browser can install: *Add to Home Screen* on iPhone and iPad, *Install app* in Chrome, Edge and Samsung Internet. The studio then works offline. In Chrome and Edge on a computer, an installed studio opens `.omnifrax` and `.of` files. This was tested in Edge with phone and headset settings, not on physical phones yet. See [Devices](guides/devices.md).
+- **The studio**: starters, *Open a file*, a *Test this device* tab that checks the browser you are using, and links to a starter.
+- **A front page** for GitHub Pages, with short animations of each step. The studio moved to `studio.html`.
+- **A website page for every `.md` file**: the guides, the project's documents, and each starter and example in plain words, with a list of them all at `guides/`. `npm run build` makes them, and a test follows every link.
+- **Guides**: [Business owners](guides/business-owners.md), [How it is built](guides/how-it-is-built.md), [File formats](guides/file-formats.md), [Devices](guides/devices.md), [Performance](guides/performance.md) and [BENCHMARKS.md](BENCHMARKS.md).
+- **Tests on GitHub** for every push and pull request: Linux, macOS and Windows, and Node 20, 22, 24 and 26.
+- `checkAudit(lines)` in the backend tells whether a line of the audit log was changed, taken out or put in.
+- `collection.values(field)` gives one field of every record, without copying the records.
+- `OmniColumn.append(value)` adds a value in place, and `footprint()` says how the column is kept.
+- A SHA-256 written in plain JavaScript (`omnifrax/sha256`), so approval also works on `http://` pages, where browsers turn their own off.
+- `omnifrax --version`.
+- Browser tests in a real browser (Edge or Chrome) on five devices: a computer, an iPhone, an Android phone, a 600 by 600 glasses window and a headset. `npm run test:e2e`.
+- `npm run media` makes the animations on the front page. `npm run bench -- --before <older copy>` compares two versions fairly.
+
+### Fixed
+
+- A list in the backend gave the first 500 records ever added, so new records never showed in a long list. It gives the newest 500.
+- Times already booked were read from the first 1000 records only. Now from every record.
+- The plain summary counted choices, smallest and largest over the newest 200 records only. Now over every record.
+- `kthSmallest(k)` counted k from 0, so it gave the next value up, and failed for the largest. It counts from 1, as the guide says.
+- After a failed save to a file, the next save could be written before the failed change was taken back.
+- Holographic panels: the arrow keys work before anything is clicked, and the side panels can be clicked.
+- The page self-test compared Omnifrax code round trips with the keys in a different order.
+- The tests run on Windows: `node_modules` is linked with a junction, which needs no special rights, and Python is found as `python` or `py -3` when `python3` is only a Microsoft Store link.
+
+### Faster
+
+<!-- speed -->
+- Find a ticket number by its rank, among a million: 143 µs before, 27.5 ns now, 5,185× faster.
+- A new list of a million meter readings: its first 3 rank questions: 368 ms before, 5.58 ms now, 66× faster.
+- Add a price, then show the new total: 200 times, among 10,000: 1.83 s before, 107 µs now, 17,055× faster.
+- Save 3,000 records: 14.2 s before, 62.1 ms now, 230× faster.
+- 1,000 people send a form to the server: 2.79 s before, 15.3 ms now, 183× faster.
+- A live dashboard: 500 new records, each shown at once: 1.44 s before, 9.27 ms now, 155× faster.
+- The server adds up 1,000 records: 479 µs before, 2.14 µs now, 224× faster.
+- Find one record by its id, among 10,000: 116 µs before, 958 ns now, 121× faster.
+- Move 87 lines of Python into Omnifrax: 28.2 ms before, 5.2 ms now, 5.4× faster.
+- Write that program out again as Java: 20.3 ms before, 1.76 ms now, 12× faster.
+
+See [BENCHMARKS.md](BENCHMARKS.md) for every measurement, and the ones where it isn't faster.
+<!-- /speed -->
+
+### Changed
+
+- The examples are `.omnifrax` files. They were `.omnifrax.json`.
+- An app you build keeps its approved document as `app.omnifrax`, with `app.of` and `app.md` beside it. In 0.1.0 it was `app.omnifrax.json`. To move a 0.1.0 app, rename that file to `app.omnifrax`.
+- `docs/index.html` is the front page. The studio is `docs/studio.html`.
+- The libraries grew with the new features. See [BENCHMARKS.md](BENCHMARKS.md#size).
+
 ## 0.1.0
 
 The first version.

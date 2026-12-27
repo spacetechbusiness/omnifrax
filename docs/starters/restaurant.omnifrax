@@ -1,0 +1,412 @@
+{
+  "omnifrax": "0.1",
+  "app": {
+    "name": "restaurant",
+    "title": "Tables and orders",
+    "about": "Guests reserve a table and see the menu. Waiters take orders. The kitchen reads them on glasses. The owner sees the day's sales.",
+    "language": "en"
+  },
+  "targets": [
+    "web",
+    "glasses_meta",
+    "holographic"
+  ],
+  "roles": [
+    "staff",
+    "owner"
+  ],
+  "data": {
+    "reservations": {
+      "title": "Reservations",
+      "fields": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "maxLength": 120,
+          "personal": true,
+          "label": "Your name"
+        },
+        "phone": {
+          "type": "phone",
+          "required": true,
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ],
+          "label": "Phone"
+        },
+        "date": {
+          "type": "date",
+          "label": "Day",
+          "required": true
+        },
+        "time": {
+          "type": "choice",
+          "options": [
+            "12:00",
+            "13:00",
+            "14:00",
+            "19:00",
+            "20:00",
+            "21:00"
+          ],
+          "label": "Time",
+          "required": true
+        },
+        "people": {
+          "type": "whole",
+          "min": 1,
+          "max": 20,
+          "label": "How many people",
+          "required": true
+        },
+        "notes": {
+          "type": "long_text",
+          "maxLength": 2000,
+          "label": "Anything we should know",
+          "help": "Such as a high chair or a birthday"
+        }
+      },
+      "can": {
+        "add": [
+          "anyone"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "keep_days": 60
+    },
+    "orders": {
+      "title": "Orders",
+      "fields": {
+        "table": {
+          "type": "whole",
+          "min": 1,
+          "max": 200,
+          "label": "Table",
+          "required": true
+        },
+        "items": {
+          "type": "long_text",
+          "maxLength": 2000,
+          "label": "What they ordered",
+          "required": true
+        },
+        "amount": {
+          "type": "money",
+          "min": 0,
+          "label": "Bill"
+        },
+        "status": {
+          "type": "choice",
+          "options": [
+            "New",
+            "Cooking",
+            "Served",
+            "Paid"
+          ],
+          "label": "Status",
+          "required": true,
+          "default": "New"
+        }
+      },
+      "can": {
+        "add": [
+          "staff",
+          "owner"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "keep_days": 400
+    },
+    "menu": {
+      "title": "Menu",
+      "fields": {
+        "dish": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Dish",
+          "required": true
+        },
+        "price": {
+          "type": "money",
+          "min": 0,
+          "label": "Price",
+          "required": true
+        },
+        "vegetarian": {
+          "type": "yes_no",
+          "label": "Vegetarian"
+        }
+      },
+      "can": {
+        "add": [
+          "owner"
+        ],
+        "see": [
+          "anyone"
+        ],
+        "change": [
+          "owner"
+        ],
+        "remove": [
+          "owner"
+        ]
+      },
+      "start_with": [
+        {
+          "dish": "Soup of the day",
+          "price": 6.5,
+          "vegetarian": true
+        },
+        {
+          "dish": "Grilled fish",
+          "price": 18,
+          "vegetarian": false
+        },
+        {
+          "dish": "Vegetable curry",
+          "price": 12.5,
+          "vegetarian": true
+        },
+        {
+          "dish": "Lemon tart",
+          "price": 5,
+          "vegetarian": true
+        }
+      ]
+    }
+  },
+  "screens": [
+    {
+      "id": "home",
+      "title": "Reserve a table",
+      "show": [
+        {
+          "kind": "list",
+          "data": "menu",
+          "shows": [
+            "dish",
+            "price",
+            "vegetarian"
+          ],
+          "title": "Menu"
+        },
+        {
+          "kind": "form",
+          "data": "reservations",
+          "ask": [
+            "name",
+            "phone",
+            "date",
+            "time",
+            "people",
+            "notes"
+          ],
+          "button": "Reserve",
+          "thanks": "Your table is reserved."
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "title": "Service",
+      "for": [
+        "staff",
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "form",
+          "data": "orders",
+          "ask": [
+            "table",
+            "items",
+            "amount",
+            "status"
+          ],
+          "button": "Send to the kitchen"
+        },
+        {
+          "kind": "list",
+          "data": "orders",
+          "shows": [
+            "table",
+            "items",
+            "status",
+            "amount"
+          ],
+          "title": "Orders"
+        },
+        {
+          "kind": "list",
+          "data": "reservations",
+          "shows": [
+            "date",
+            "time",
+            "name",
+            "people",
+            "notes"
+          ],
+          "title": "Reservations"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "for": [
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "total",
+          "data": "orders",
+          "field": "amount",
+          "title": "Sales"
+        },
+        {
+          "kind": "total",
+          "data": "reservations",
+          "field": "people",
+          "title": "Guests booked"
+        },
+        {
+          "kind": "list",
+          "data": "orders",
+          "shows": [
+            "table",
+            "status",
+            "amount"
+          ],
+          "title": "Orders"
+        },
+        {
+          "kind": "ai",
+          "use": "summarise_orders"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "customer",
+      "title": "Customers, on their phone",
+      "for": "anyone",
+      "on": "web",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "staff_desk",
+      "title": "Staff, at the desk",
+      "for": "staff",
+      "on": "web",
+      "screens": [
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "staff_glasses",
+      "title": "Staff, on glasses",
+      "for": "staff",
+      "on": "glasses_meta",
+      "screens": [
+        "desk"
+      ]
+    },
+    {
+      "id": "owner_web",
+      "title": "The owner, on a laptop or phone",
+      "for": "owner",
+      "on": "web",
+      "screens": [
+        "dashboard",
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "owner_glasses",
+      "title": "The owner, on glasses",
+      "for": "owner",
+      "on": "glasses_meta",
+      "screens": [
+        "dashboard"
+      ]
+    },
+    {
+      "id": "owner_holographic",
+      "title": "The owner, on a holographic display",
+      "for": "owner",
+      "on": "holographic",
+      "screens": [
+        "dashboard",
+        "desk"
+      ]
+    }
+  ],
+  "ai": [
+    {
+      "id": "summarise_orders",
+      "title": "How the service went",
+      "does": "summarise",
+      "over": "orders",
+      "for": [
+        "owner"
+      ],
+      "about": "Summarise the orders: how many, how they stand, and the busiest tables",
+      "person_checks": true
+    }
+  ],
+  "rules": {
+    "purpose": "To keep your table and to call you if we need to",
+    "consent": true,
+    "contact": "Ask at the front desk, or reply to any message from us"
+  },
+  "origin": {
+    "from": "json",
+    "file": "starters/restaurant.omnifrax",
+    "words": [
+      "Restaurant or cafe: Guests reserve a table and see the menu. Waiters take orders. The kitchen reads them on glasses. The owner sees the day's sales."
+    ],
+    "notes": [
+      {
+        "level": "check",
+        "text": "This is a starter. Read every screen and field, and change what doesn't fit your business"
+      },
+      {
+        "level": "check",
+        "text": "Put your own contact in the rules: it says only \"Ask at the front desk, or reply to any message from us\""
+      },
+      {
+        "level": "info",
+        "text": "Sign-in codes are made for each role the first time the app starts."
+      }
+    ]
+  }
+}

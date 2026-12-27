@@ -1,0 +1,376 @@
+{
+  "omnifrax": "0.1",
+  "app": {
+    "name": "real_estate",
+    "title": "Listings and viewings",
+    "about": "Buyers see the listings and ask for a viewing. Agents keep the diary. The owner sees the portfolio.",
+    "language": "en"
+  },
+  "targets": [
+    "web",
+    "glasses_meta",
+    "holographic"
+  ],
+  "roles": [
+    "staff",
+    "owner"
+  ],
+  "data": {
+    "listings": {
+      "title": "Listings",
+      "fields": {
+        "title": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Property",
+          "required": true
+        },
+        "area": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Area",
+          "required": true
+        },
+        "kind": {
+          "type": "choice",
+          "options": [
+            "Flat",
+            "House",
+            "Plot",
+            "Office",
+            "Shop"
+          ],
+          "label": "Kind",
+          "required": true
+        },
+        "bedrooms": {
+          "type": "whole",
+          "min": 0,
+          "max": 20,
+          "label": "Bedrooms"
+        },
+        "price": {
+          "type": "money",
+          "min": 0,
+          "label": "Price",
+          "required": true
+        },
+        "status": {
+          "type": "choice",
+          "options": [
+            "Available",
+            "Under offer",
+            "Sold"
+          ],
+          "label": "Status",
+          "required": true,
+          "default": "Available"
+        }
+      },
+      "can": {
+        "add": [
+          "staff",
+          "owner"
+        ],
+        "see": [
+          "anyone"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "owner"
+        ]
+      },
+      "start_with": [
+        {
+          "title": "Two-bedroom flat near the park",
+          "area": "Riverside",
+          "kind": "Flat",
+          "bedrooms": 2,
+          "price": 185000,
+          "status": "Available"
+        },
+        {
+          "title": "Family house with a garden",
+          "area": "Hillview",
+          "kind": "House",
+          "bedrooms": 4,
+          "price": 420000,
+          "status": "Under offer"
+        }
+      ]
+    },
+    "viewings": {
+      "title": "Viewings",
+      "fields": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "maxLength": 120,
+          "personal": true,
+          "label": "Your name"
+        },
+        "phone": {
+          "type": "phone",
+          "required": true,
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ],
+          "label": "Phone"
+        },
+        "property": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Which property",
+          "required": true
+        },
+        "date": {
+          "type": "date",
+          "label": "Day",
+          "required": true
+        },
+        "time": {
+          "type": "choice",
+          "options": [
+            "09:00",
+            "10:00",
+            "11:00",
+            "12:00",
+            "14:00",
+            "15:00",
+            "16:00",
+            "17:00"
+          ],
+          "label": "Time",
+          "required": true
+        }
+      },
+      "can": {
+        "add": [
+          "anyone"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "one_per": [
+        [
+          "property",
+          "date",
+          "time"
+        ]
+      ],
+      "keep_days": 180
+    }
+  },
+  "screens": [
+    {
+      "id": "home",
+      "title": "Find a home",
+      "show": [
+        {
+          "kind": "list",
+          "data": "listings",
+          "shows": [
+            "title",
+            "area",
+            "kind",
+            "bedrooms",
+            "price",
+            "status"
+          ],
+          "title": "For sale"
+        },
+        {
+          "kind": "form",
+          "data": "viewings",
+          "ask": [
+            "name",
+            "phone",
+            "property",
+            "date",
+            "time"
+          ],
+          "button": "Ask for a viewing",
+          "thanks": "Thank you. An agent will confirm."
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "title": "Diary",
+      "for": [
+        "staff",
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "list",
+          "data": "viewings",
+          "shows": [
+            "date",
+            "time",
+            "property",
+            "name",
+            "phone"
+          ],
+          "title": "Viewings"
+        },
+        {
+          "kind": "form",
+          "data": "listings",
+          "ask": [
+            "title",
+            "area",
+            "kind",
+            "bedrooms",
+            "price",
+            "status"
+          ],
+          "button": "Add the listing"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "for": [
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "total",
+          "data": "listings",
+          "field": "price",
+          "title": "Value of all listings"
+        },
+        {
+          "kind": "list",
+          "data": "listings",
+          "shows": [
+            "title",
+            "status",
+            "price"
+          ],
+          "title": "Portfolio"
+        },
+        {
+          "kind": "ai",
+          "use": "summarise_viewings"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "customer",
+      "title": "Customers, on their phone",
+      "for": "anyone",
+      "on": "web",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "staff_desk",
+      "title": "Staff, at the desk",
+      "for": "staff",
+      "on": "web",
+      "screens": [
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "staff_glasses",
+      "title": "Staff, on glasses",
+      "for": "staff",
+      "on": "glasses_meta",
+      "screens": [
+        "desk"
+      ]
+    },
+    {
+      "id": "owner_web",
+      "title": "The owner, on a laptop or phone",
+      "for": "owner",
+      "on": "web",
+      "screens": [
+        "dashboard",
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "owner_glasses",
+      "title": "The owner, on glasses",
+      "for": "owner",
+      "on": "glasses_meta",
+      "screens": [
+        "dashboard"
+      ]
+    },
+    {
+      "id": "owner_holographic",
+      "title": "The owner, on a holographic display",
+      "for": "owner",
+      "on": "holographic",
+      "screens": [
+        "dashboard",
+        "desk"
+      ]
+    }
+  ],
+  "ai": [
+    {
+      "id": "summarise_viewings",
+      "title": "Which homes people want to see",
+      "does": "summarise",
+      "over": "viewings",
+      "for": [
+        "owner"
+      ],
+      "about": "Summarise which properties get the most viewing requests",
+      "person_checks": true
+    }
+  ],
+  "rules": {
+    "purpose": "To arrange your viewing and to tell you about the property",
+    "consent": true,
+    "contact": "Ask at the front desk, or reply to any message from us"
+  },
+  "origin": {
+    "from": "json",
+    "file": "starters/real_estate.omnifrax",
+    "words": [
+      "Real estate agency: Buyers see the listings and ask for a viewing. Agents keep the diary. The owner sees the portfolio."
+    ],
+    "notes": [
+      {
+        "level": "check",
+        "text": "This is a starter. Read every screen and field, and change what doesn't fit your business"
+      },
+      {
+        "level": "check",
+        "text": "Put your own contact in the rules: it says only \"Ask at the front desk, or reply to any message from us\""
+      },
+      {
+        "level": "info",
+        "text": "Sign-in codes are made for each role the first time the app starts."
+      }
+    ]
+  }
+}

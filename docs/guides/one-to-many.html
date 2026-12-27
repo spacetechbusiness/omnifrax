@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>One Omnifrax to many languages · Omnifrax</title>
+  <meta name="description" content="One approved JSON can be written out in several languages. In the studio, open Take it with you. In a terminal:">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<h1 id="one-omnifrax-to-many-languages">One Omnifrax to many languages</h1>
+<p>One approved JSON can be written out in several languages. In the studio, open <strong>Take it with you</strong>. In a terminal:</p>
+<pre class="code" tabindex="0"><code>node bin/omnifrax.js to python app.json -o program.py</code></pre>
+<div class="table"><table><thead><tr><th scope="col">Language</th><th scope="col">What it gets</th><th scope="col">Runs with</th></tr></thead><tbody>
+<tr><td>Omnifrax</td><td>Everything</td><td>The studio, or <code>omnifrax run</code></td></tr>
+<tr><td>JavaScript</td><td>The logic</td><td>Node 20 or newer</td></tr>
+<tr><td>Python</td><td>The logic</td><td>Python 3</td></tr>
+<tr><td>Java</td><td>The logic, as one file</td><td><code>java Program.java</code>, Java 17 or newer (tested with 21)</td></tr>
+<tr><td>HTML</td><td>The screens and forms, as one page</td><td>Any browser. The forms need a server</td></tr>
+<tr><td>SQL</td><td>The data, with sizes, choices and first records</td><td>Tested with SQLite</td></tr>
+</tbody></table></div>
+<p>Nothing is written before the JSON is approved.</p>
+<p>What a language has no place for is listed beside the code: SQL has no screens, and Python here has no forms. The four hybrid DSA words work only in Omnifrax itself. For the whole app, with screens, server and data, use <strong>Download the app as a zip</strong>.</p>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#many-into-one-one-into-many">Many into one, one into many</a></li><li><a href="#how-it-was-checked">How it was checked</a></li><li><a href="#what-the-code-looks-like">What the code looks like</a></li><li><a href="#add-a-language">Add a language</a></li></ol></nav>
+<h2 id="many-into-one-one-into-many">Many into one, one into many</h2>
+<p>Because every old language becomes the same JSON, a COBOL program can come in and leave as Python:</p>
+<pre class="code" tabindex="0"><code>node bin/omnifrax.js migrate payroll.cob -o payroll.json
+node bin/omnifrax.js approve payroll.json --by &quot;Your name&quot;
+node bin/omnifrax.js to python payroll.json -o payroll.py</code></pre>
+<p><code>payroll.py</code> writes the same eight lines as the COBOL program did.</p>
+<h2 id="how-it-was-checked">How it was checked</h2>
+<ul>
+<li>The seven sample programs were written out in JavaScript, Python and Java, and run. Every output was the same as in Omnifrax.</li>
+<li>A program that uses nearly every built-in word gives the same 40 lines in all four.</li>
+<li>Text with quotes, <code>${}</code> and <code>&lt;/script&gt;</code> in it stays text, and can't break out into code.</li>
+</ul>
+<h2 id="what-the-code-looks-like">What the code looks like</h2>
+<p>It keeps your names and your order. Small helpers named <code>of_…</code> come along where the languages differ, so that <code>7 / 2</code> is 3.5 and whole numbers stay exact everywhere. That makes the code a little longer than what a person would write.</p>
+<h2 id="add-a-language">Add a language</h2>
+<p>Write a class like <code>PY</code> in <code>src/build/languages.js</code>, with a way to write each step and each value, and its helpers in <code>src/build/helpers.js</code>. Add it to <code>TARGET_LANGUAGES</code>. Then add its command to <code>COMMANDS</code> in <code>tests/migrate.test.js</code>, and the same checks run for it.</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/one-to-many.md">guides/one-to-many.md</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/one-to-many.html" aria-current="page">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

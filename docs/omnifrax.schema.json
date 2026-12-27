@@ -45,7 +45,7 @@
       },
       "minItems": 1,
       "uniqueItems": true,
-      "description": "Where the app should appear. holographic is planned and has no renderer yet."
+      "description": "Where the app should appear. web covers phones and computers; holographic draws the screens as floating 3D panels for headsets and holographic displays."
     },
     "roles": {
       "type": "array",

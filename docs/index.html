@@ -2,20 +2,407 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com; base-uri 'none'; form-action 'none'">
-  <title>Omnifrax studio</title>
-  <meta name="description" content="Omnifrax is an open-source human-machine programming language. Say what you want, read it as JSON, approve it, and it becomes an app.">
-  <link rel="stylesheet" href="studio.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Omnifrax: build the app your business runs on, in plain words</title>
+  <meta name="description" content="Omnifrax is an open-source human-machine programming language. Say what your business needs, read it back in plain words, approve it, and it becomes an app for phones, the web, smart glasses and headsets.">
+  <meta name="theme-color" content="#0b6156">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Omnifrax: build the app your business runs on, in plain words">
+  <meta property="og:description" content="Say it. Read it. Approve it. Use it on phones, the web, smart glasses and headsets. Open source.">
+  <meta property="og:url" content="https://spacetechbusiness.github.io/omnifrax/">
+  <meta property="og:image" content="https://spacetechbusiness.github.io/omnifrax/media/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <header class="top">
-    <h1>Omnifrax</h1>
-    <p>Say it. Read it. Approve it. Use it.</p>
-    <p class="links"><a href="glasses.html">Glasses demo</a> <a href="omnifrax.schema.json">JSON schema</a></p>
+  <a class="skip" href="#main">Skip to the content</a>
+  <header class="bar">
+    <a class="brand" href="./"><img src="icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="On this page">
+      <a href="#how">How it works</a> <a href="#starters">Starters</a> <a href="#devices">Devices</a> <a href="#libraries">Libraries</a> <a href="#files">Files</a> <a href="#speed">Speed</a> <a href="guides/index.html">Guides</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="studio.html">Open the studio</a>
   </header>
-  <div id="studio"><p>Opening the studio</p></div>
-  <noscript><p>The studio needs JavaScript.</p></noscript>
-  <script type="module" src="studio.js"></script>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">Open source · Apache-2.0 · version 0.2.0</p>
+        <h1 id="hero-title">Build the app your business runs on, in plain words.</h1>
+        <p class="lead">Say what you need. Omnifrax writes it down as one JSON document and reads it back to you in plain words. Nothing is built until you approve it. Then it becomes a working app: for your customers' phones, your staff's desk, and your own smart glasses or headset.</p>
+        <p class="actions"><a class="button" href="#starters">Start from your kind of business</a> <a class="button quiet" href="studio.html">Open the studio</a></p>
+        <p class="soft small">It runs in your browser, with no sign-up. What you type stays on your device.</p>
+      </div>
+      <figure class="shot "><a class="full" href="media/starter.gif" title="Open the picture at full size"><picture><source srcset="media/starter-still.png" media="(prefers-reduced-motion: reduce)"><img src="media/starter.gif" alt="The Omnifrax studio. A salon owner picks the salon starter, and the studio shows the whole app in plain words: what customers book, what staff see, and the owner's dashboard." width="1000" height="640" decoding="async"></picture></a><figcaption>Pick your kind of business, and the whole app is there to read and change.</figcaption></figure>
+    </section>
+
+    <section id="how" aria-labelledby="how-title">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-title">Say it. Read it. Approve it. Use it.</h2>
+      <ol class="steps">
+        <li><div><h3><span class="n" aria-hidden="true">1</span> Say it</h3><p>Write or speak it the way you would tell a person, start from a business starter, build it with hand gestures, or bring old code. A small search engine, not an AI model, matches your words to the pieces it knows and tells you what it didn't understand.</p></div>
+          <figure class="shot "><a class="full" href="media/say.gif" title="Open the picture at full size"><picture><source srcset="media/say-still.png" media="(prefers-reduced-motion: reduce)"><img src="media/say.gif" alt="Someone types &quot;Make a booking app for my dentist clinic where people give their name and phone and pick a free time&quot; and the studio lists what it understood and shows the app in plain words." width="1000" height="680" loading="lazy" decoding="async"></picture></a></figure></li>
+        <li><div><h3><span class="n" aria-hidden="true">2</span> Read it, then approve it</h3><p>Read what it understood in plain words, with checks for consent, purpose and how long data is kept. Change the JSON if you like. When it is right, type your name: the approval keeps a fingerprint (SHA-256) of the exact JSON, so if one letter changes, it needs approving again.</p></div>
+          <figure class="shot "><a class="full" href="media/check.gif" title="Open the picture at full size"><picture><source srcset="media/check-still.png" media="(prefers-reduced-motion: reduce)"><img src="media/check.gif" alt="The check page: the app in plain words, the checks, the JSON, and the owner typing their name to approve it." width="1000" height="680" loading="lazy" decoding="async"></picture></a></figure></li>
+        <li><div><h3><span class="n" aria-hidden="true">3</span> Use it, with two people at once</h3><p>The approved app runs right there in the page. One person books on a phone; another sees it at once on their own device, with only what their role may see.</p></div>
+          <figure class="shot "><a class="full" href="media/use.gif" title="Open the picture at full size"><picture><source srcset="media/use-still.png" media="(prefers-reduced-motion: reduce)"><img src="media/use.gif" alt="Two people use the same app: on the left a customer books on the web; on the right staff on display glasses see the new booking." width="1000" height="680" loading="lazy" decoding="async"></picture></a></figure></li>
+        <li><div><h3><span class="n" aria-hidden="true">4</span> Take it with you</h3><p>Download the whole app as a zip: an Express server, a web page that installs on phones, a glasses page and floating panels. Or keep the app as <code>.omnifrax</code> JSON, <code>.of</code> Omnifrax code or <code>.md</code> plain words, or write it in JavaScript, Python, Java, HTML or SQL.</p></div>
+          <figure class="shot "><a class="full" href="media/take.png" title="Open the picture at full size"><img src="media/take.png" alt="The take-it-with-you page: download the app as a zip, as .omnifrax, .of or .md files, or see it written in another programming language." width="1000" height="680" loading="lazy" decoding="async"></a></figure></li>
+      </ol>
+    </section>
+
+    <section id="starters" aria-labelledby="starters-title">
+      <p class="eyebrow">For business owners and founders</p>
+      <h2 id="starters-title">13 starters, one for your kind of business</h2>
+      <p class="intro">Each starter is a whole app. Customers book or order on their phone. Staff work from a desk view. You, the owner, see totals and a short summary on a dashboard, on your glasses or as floating panels. Personal details are kept only with consent, only for a stated purpose, and only for a stated number of days. Change anything before you approve it.</p>
+      <ul class="cards">
+        <li><article class="starter">
+      <h3>Clinic or practice</h3><p>Patients book a visit on their phone. The front desk sees the day. The owner sees how busy it is.</p><p class="soft">For dentists, doctors, physiotherapists, vets</p>
+      <p class="go"><a class="button small" href="studio.html?starter=clinic">Open it in the studio</a> <a href="starters/clinic.html">Read it</a> <a href="starters/clinic.omnifrax" download>JSON</a></p>
+    </article></li>
+        <li><article class="starter">
+      <h3>Salon, barber or spa</h3><p>Clients pick a service and a stylist. Staff see the day and record what was paid. The owner sees the takings.</p><p class="soft">For hair and beauty salons, barbers, spas, nail studios</p>
+      <p class="go"><a class="button small" href="studio.html?starter=salon">Open it in the studio</a> <a href="starters/salon.html">Read it</a> <a href="starters/salon.omnifrax" download>JSON</a></p>
+    </article></li>
+        <li><article class="starter">
+      <h3>Restaurant or cafe</h3><p>Guests reserve a table and see the menu. Waiters take orders. The kitchen reads them on glasses. The owner sees the day's sales.</p><p class="soft">For restaurants, cafes, bakeries, food trucks</p>
+      <p class="go"><a class="button small" href="studio.html?starter=restaurant">Open it in the studio</a> <a href="starters/restaurant.html">Read it</a> <a href="starters/restaurant.omnifrax" download>JSON</a></p>
+    </article></li>
+        <li><article class="starter">
+      <h3>Shop or online store</h3><p>Customers see what is in stock and order it. Staff confirm and deliver. The owner sees sales and stock.</p><p class="soft">For shops, online sellers, home businesses</p>
+      <p class="go"><a class="button small" href="studio.html?starter=shop">Open it in the studio</a> <a href="starters/shop.html">Read it</a> <a href="starters/shop.omnifrax" download>JSON</a></p>
+    </article></li>
+        <li><article class="starter">
+      <h3>School, tutor or training centre</h3><p>Parents ask for a place. Teachers mark attendance. The owner sees fees and numbers.</p><p class="soft">For schools, tuition centres, coaching classes, music teachers</p>
+      <p class="go"><a class="button small" href="studio.html?starter=school">Open it in the studio</a> <a href="starters/school.html">Read it</a> <a href="starters/school.omnifrax" download>JSON</a></p>
+    </article></li>
+        <li><article class="starter">
+      <h3>Gym or fitness studio</h3><p>People book a class. Staff keep the members and their plans. The owner sees fees and full classes.</p><p class="soft">For gyms, yoga studios, dance and martial-arts schools</p>
+      <p class="go"><a class="button small" href="studio.html?starter=gym">Open it in the studio</a> <a href="starters/gym.html">Read it</a> <a href="starters/gym.omnifrax" download>JSON</a></p>
+    </article></li>
+        <li><article class="starter">
+      <h3>Real estate agency</h3><p>Buyers see the listings and ask for a viewing. Agents keep the diary. The owner sees the portfolio.</p><p class="soft">For estate agents, property managers, builders</p>
+      <p class="go"><a class="button small" href="studio.html?starter=real_estate">Open it in the studio</a> <a href="starters/real_estate.html">Read it</a> <a href="starters/real_estate.omnifrax" download>JSON</a></p>
+    </article></li>
+        <li><article class="starter">
+      <h3>Repairs and home services</h3><p>Customers ask for a visit. Staff plan the jobs. Technicians read them on glasses, hands free. The owner sees the work and the money.</p><p class="soft">For plumbers, electricians, cleaners, appliance repair</p>
+      <p class="go"><a class="button small" href="studio.html?starter=repairs">Open it in the studio</a> <a href="starters/repairs.html">Read it</a> <a href="starters/repairs.omnifrax" download>JSON</a></p>
+    </article></li>
+        <li><article class="starter">
+      <h3>Events and tickets</h3><p>Guests sign up. Staff check them in at the door on glasses. The owner sees how many are coming.</p><p class="soft">For conferences, weddings, workshops, concerts, meetups</p>
+      <p class="go"><a class="button small" href="studio.html?starter=events">Open it in the studio</a> <a href="starters/events.html">Read it</a> <a href="starters/events.omnifrax" download>JSON</a></p>
+    </article></li>
+        <li><article class="starter">
+      <h3>Hotel, guest house or homestay</h3><p>Guests ask for a room. Reception confirms. Housekeeping sees which rooms need work. The owner sees nights sold.</p><p class="soft">For hotels, B&amp;Bs, homestays, hostels</p>
+      <p class="go"><a class="button small" href="studio.html?starter=hotel">Open it in the studio</a> <a href="starters/hotel.html">Read it</a> <a href="starters/hotel.omnifrax" download>JSON</a></p>
+    </article></li>
+        <li><article class="starter">
+      <h3>Agency or consultancy</h3><p>New clients write in. The team turns leads into projects. The owner sees the pipeline.</p><p class="soft">For agencies, consultants, freelancers, studios</p>
+      <p class="go"><a class="button small" href="studio.html?starter=agency">Open it in the studio</a> <a href="starters/agency.html">Read it</a> <a href="starters/agency.omnifrax" download>JSON</a></p>
+    </article></li>
+        <li><article class="starter">
+      <h3>Charity or community group</h3><p>People offer to help. The team records gifts. Trustees see what came in.</p><p class="soft">For charities, clubs, places of worship, residents' groups</p>
+      <p class="go"><a class="button small" href="studio.html?starter=charity">Open it in the studio</a> <a href="starters/charity.html">Read it</a> <a href="starters/charity.omnifrax" download>JSON</a></p>
+    </article></li>
+        <li><article class="starter">
+      <h3>Delivery and logistics</h3><p>Customers ask for a pickup. Dispatch plans the routes. Drivers see the next drop on glasses. The owner sees the day.</p><p class="soft">For couriers, movers, grocery and parcel delivery</p>
+      <p class="go"><a class="button small" href="studio.html?starter=delivery">Open it in the studio</a> <a href="starters/delivery.html">Read it</a> <a href="starters/delivery.omnifrax" download>JSON</a></p>
+    </article></li>
+      </ul>
+    </section>
+
+    <section id="owners" aria-labelledby="owners-title">
+      <h2 id="owners-title">What you can count on</h2>
+      <ul class="points">
+        <li><h3>You stay in charge</h3><p>Nothing is built or changed without a person's approval. Every change is written to an audit trail in which each line seals the one before, so an edited line shows.</p></li>
+        <li><h3>Your customers' data is respected</h3><p>Personal details need consent. Each list says why it keeps data and for how long. Staff see only what their role allows. Visitors never see other people's details.</p></li>
+        <li><h3>One app, every screen</h3><p>Phones and the web, Meta's display glasses, headsets and holographic displays, all from the same document. Customers add it to their home screen like an app, and it opens without a connection.</p></li>
+        <li><h3>Yours to keep</h3><p>Apache-2.0, with no account and no lock-in. Keep the app as JSON, as Omnifrax code or as plain words, or write it in JavaScript, Python, Java, HTML and SQL.</p></li>
+        <li><h3>AI where it helps, checked by a person</h3><p>The owner's summary works without any AI model: Omnifrax counts and totals the records itself. Connect your own model if you want, and a person still checks each answer.</p></li>
+        <li><h3>Bring what you already have</h3><p>Old programs in COBOL, BASIC, C, Java, Python, PHP, JavaScript, SQL and HTML move to Omnifrax, and the studio runs the new one to check it writes the same.</p></li>
+      </ul>
+    </section>
+
+    <section id="devices" aria-labelledby="devices-title">
+      <p class="eyebrow">Devices</p>
+      <h2 id="devices-title">Web, phones, glasses, headsets and holographic displays</h2>
+      <div class="devices">
+        <article><h3>Web and phones</h3><p><strong>Ready.</strong> Android and iPhone: it installs from the browser (Install app, or Share then Add to Home Screen) and opens offline. Big touch targets, safe areas, dark mode, larger text and screen readers.</p><figure class="shot tall"><a class="full" href="media/phone.png" title="Open the picture at full size"><img src="media/phone.png" alt="A clinic booking app on a phone: a form asking for name, phone and a free time." width="780" height="1328" loading="lazy" decoding="async"></a></figure></article>
+        <article><h3>Smart glasses</h3><p><strong>Ready for Meta's display glasses</strong>: one thing at a time, in large type, moved with the arrow keys or the wristband. <strong>Google's display glasses: a preview.</strong> The glasses view runs in their browser, and an Android XR starter is written for you, but we have not built it or tried it on a device yet.</p><figure class="shot "><a class="full" href="media/glasses.gif" title="Open the picture at full size"><picture><source srcset="media/glasses-still.png" media="(prefers-reduced-motion: reduce)"><img src="media/glasses.gif" alt="The glasses view: dark, large text, one card at a time, moved with up, down, enter and back." width="600" height="600" loading="lazy" decoding="async"></picture></a></figure><p><a href="glasses.html">Try the glasses view</a></p></article>
+        <article><h3>Headsets and holographic displays</h3><p><strong>Ready in the browser</strong>: each screen is a panel in an arc around you, turned with arrows, swipes or dots. On headsets that offer WebXR with AR, such as the Quest browser, "Open in the room" places the panels around you; elsewhere they float in the page.</p><figure class="shot "><a class="full" href="media/holo.gif" title="Open the picture at full size"><picture><source srcset="media/holo-still.png" media="(prefers-reduced-motion: reduce)"><img src="media/holo.gif" alt="Floating panels in an arc: the owner's dashboard in the middle and other screens at the sides, turning one by one." width="1000" height="640" loading="lazy" decoding="async"></picture></a></figure><p><a href="holo.html">Try the floating panels</a></p></article>
+      </div>
+      <p class="soft">Works in Chrome, Edge and Samsung Internet 98 or later, Safari on iPhone, iPad and Mac 15.4 or later, and Firefox 103 or later. An older browser shows a plain message instead of a broken page. <a href="studio.html#test">Test your own device</a>.</p>
+    </section>
+
+    <section id="libraries" aria-labelledby="libraries-title">
+      <p class="eyebrow">For developers</p>
+      <h2 id="libraries-title">Four open-source JavaScript libraries</h2>
+      <p class="intro">Each is a single ES module file that runs in modern browsers, and the backend and data store also run in Node 20 or later. The studio uses all four, and so does every app it makes.</p>
+      <article class="lib" id="lib-frontend">
+      <div><h3><code>omnifrax_frontend.js</code></h3><p class="soft">Draws an approved app, 82 KB gzipped</p>
+      <p>Draws the same document as a web page, as cards for display glasses, or as floating panels for headsets, and picks the right one for the device it is on. React 19 is inside.</p><p>It talks to the backend over HTTP, or to a backend running in the same page.</p>
+      <pre class="code" tabindex="0" aria-label="How to use omnifrax_frontend.js"><code>import { mount, detectTarget } from './omnifrax_frontend.js';
+
+// Talks to /api on the same server, and draws for the device it is on.
+mount(document.getElementById('app'), { target: detectTarget() });</code></pre>
+      <p><a href="omnifrax_frontend.js" download>Download omnifrax_frontend.js</a> <span class="soft">(264 KB, one file, no other downloads)</span></p></div>
+      <figure class="shot "><a class="full" href="media/frontend.gif" title="Open the picture at full size"><picture><source srcset="media/frontend-still.png" media="(prefers-reduced-motion: reduce)"><img src="media/frontend.gif" alt="The same restaurant app, seen by its owner three ways: as a web page with a dashboard, as one card at a time on display glasses, and as floating panels." width="1000" height="640" loading="lazy" decoding="async"></picture></a></figure>
+    </article>
+      <article class="lib" id="lib-backend">
+      <div><h3><code>omnifrax_backend.js</code></h3><p class="soft">Runs the app for many people, 40 KB gzipped</p>
+      <p>Sign-in codes for each role, permissions on every list and field, consent, rate limits, receipts for visitors, live updates, and a sealed audit trail. It answers HTTP through Express or Node, or runs inside a page.</p><p>It keeps its data with the data store below, in a file, in the browser or in memory.</p>
+      <pre class="code" tabindex="0" aria-label="How to use omnifrax_backend.js"><code>import express from 'express';
+import * as fs from 'node:fs/promises';
+import { createBackend, createExpressApp, fileAdapter } from './omnifrax_backend.js';
+
+const doc = JSON.parse(await fs.readFile('app.omnifrax', 'utf8')); // approved
+const backend = await createBackend(doc, { adapter: fileAdapter(fs, 'data/app.json') });
+createExpressApp(express, backend, { publicFolder: 'public' }).listen(3000);</code></pre>
+      <p><a href="omnifrax_backend.js" download>Download omnifrax_backend.js</a> <span class="soft">(112 KB, one file, no other downloads)</span></p></div>
+      <figure class="shot "><img src="media/backend.svg" alt="How a request goes through the backend: sign-in, role, permission, consent and checks, then the data store and the sealed audit trail, then live updates to everyone allowed to see it." width="760" height="470" loading="lazy" decoding="async"></figure>
+    </article>
+      <article class="lib" id="lib-nosql">
+      <div><h3><code>omnifrax_nosql.js</code></h3><p class="soft">Keeps the records, 17 KB gzipped</p>
+      <p>A small document store. It checks every record against its list, keeps "one per" promises, and keeps each number field as a hybrid column: runs of evenly spaced values are stored as a start and a step, so totals, ranks and counts don't go through every record.</p><p>It saves to a file with safe replace and grouped writes, to the browser, or to memory.</p>
+      <pre class="code" tabindex="0" aria-label="How to use omnifrax_nosql.js"><code>import { createStore, memoryAdapter } from './omnifrax_nosql.js';
+
+const store = await createStore({
+  data: { orders: { fields: { item: { type: 'text', required: true }, amount: { type: 'money', min: 0 } } } },
+  adapter: memoryAdapter(), // or fileAdapter(fs, 'data.json'), or browserAdapter('my-app')
+});
+const orders = store.collection('orders');
+await orders.insert({ item: 'Coffee', amount: 3.5 });
+orders.total('amount');                // 3.5
+orders.column('amount').footprint();   // how many numbers it really keeps</code></pre>
+      <p><a href="omnifrax_nosql.js" download>Download omnifrax_nosql.js</a> <span class="soft">(46 KB, one file, no other downloads)</span></p></div>
+      <figure class="shot "><img src="media/nosql.svg" alt="Inside the data store: records by id, indexes for &quot;one per&quot; promises, and number columns kept as runs with a start and a step, plus the few values that break a run." width="760" height="470" loading="lazy" decoding="async"></figure>
+    </article>
+      <article class="lib" id="lib-studio">
+      <div><h3><code>omnifrax_studio.js</code></h3><p class="soft">Makes, checks and moves apps, 186 KB gzipped</p>
+      <p>Turns words, gestures and old code into JSON, checks it against the schema and the rules, approves it, writes Omnifrax code, plain words, JavaScript, Python, Java, HTML and SQL, and packs the whole app as a zip.</p><p>It is the library behind the studio page and the command line.</p>
+      <pre class="code" tabindex="0" aria-label="How to use omnifrax_studio.js"><code>import { understand, approve, writeDocument } from './omnifrax_studio.js';
+
+const { doc, notes } = understand('A booking app for my salon. Clients pick a service and a time.');
+const approved = await approve(doc, { by: 'Asha', acceptGaps: true });
+const code = await writeDocument(approved, 'of');   // Omnifrax code
+const words = await writeDocument(approved, 'md');  // plain words</code></pre>
+      <p><a href="omnifrax_studio.js" download>Download omnifrax_studio.js</a> <span class="soft">(583 KB, one file, no other downloads)</span></p></div>
+      <figure class="shot "><a class="full" href="media/old-code.gif" title="Open the picture at full size"><picture><source srcset="media/old-code-still.png" media="(prefers-reduced-motion: reduce)"><img src="media/old-code.gif" alt="Old code coming in: a COBOL payroll program becomes JSON, the studio lists what it converted, runs the new program and shows it writes the same lines." width="1000" height="640" loading="lazy" decoding="async"></picture></a></figure>
+    </article>
+    </section>
+
+    <section id="files" aria-labelledby="files-title">
+      <p class="eyebrow">File formats</p>
+      <h2 id="files-title">One app, three ways to read it</h2>
+      <p class="intro">The same small expenses app, as each of the three files Omnifrax reads and writes. Open any of them in the studio, or turn one into another with <code>omnifrax convert</code>.</p>
+      <div class="formats">
+        <figure><figcaption><strong><code>.omnifrax</code></strong>, the JSON document: for machines, AI and JSON Schema tools. It keeps the approval. <a href="omnifrax.schema.json">The schema</a></figcaption><pre class="code" tabindex="0" aria-label="The expenses app as .omnifrax JSON"><code>{
+  &quot;omnifrax&quot;: &quot;0.1&quot;,
+  &quot;app&quot;: {
+    &quot;name&quot;: &quot;expenses&quot;,
+    &quot;title&quot;: &quot;Expenses&quot;,
+    &quot;language&quot;: &quot;en&quot;
+  },
+  &quot;targets&quot;: [
+    &quot;web&quot;
+  ],
+  &quot;screens&quot;: [
+    {
+      &quot;id&quot;: &quot;home&quot;,
+      &quot;title&quot;: &quot;Add&quot;,
+      &quot;for&quot;: [
+        &quot;owner&quot;
+      ],
+      &quot;show&quot;: [
+        {
+          &quot;kind&quot;: &quot;form&quot;,
+          &quot;data&quot;: &quot;expenses&quot;,
+          &quot;ask&quot;: [
+            &quot;item&quot;,
+            &quot;amount&quot;,
+            &quot;date&quot;
+          ],
+          &quot;button&quot;: &quot;Add expense&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;expenses&quot;,
+      &quot;title&quot;: &quot;Expenses&quot;,
+      &quot;for&quot;: [
+        &quot;owner&quot;
+      ],
+      &quot;show&quot;: [
+        {
+          &quot;kind&quot;: &quot;list&quot;,
+          &quot;data&quot;: &quot;expenses&quot;,
+          &quot;shows&quot;: [
+            &quot;item&quot;,
+            &quot;amount&quot;,
+            &quot;date&quot;
+          ]
+        },
+        {
+          &quot;kind&quot;: &quot;total&quot;,
+          &quot;data&quot;: &quot;expenses&quot;,
+          &quot;field&quot;: &quot;amount&quot;
+        }
+      ]
+    }
+  ],
+  &quot;origin&quot;: {
+    &quot;from&quot;: &quot;sentence&quot;,
+    &quot;words&quot;: [
+      &quot;I want to track my expenses with item, amount and date&quot;
+    ],
+    &quot;notes&quot;: []
+  },
+  &quot;roles&quot;: [
+    &quot;owner&quot;
+  ],
+  &quot;data&quot;: {
+    &quot;expenses&quot;: {
+      &quot;title&quot;: &quot;Expenses&quot;,
+      &quot;fields&quot;: {
+        &quot;item&quot;: {
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;maxLength&quot;: 200
+        },
+        &quot;amount&quot;: {
+          &quot;type&quot;: &quot;money&quot;,
+          &quot;min&quot;: 0
+        },
+        &quot;date&quot;: {
+          &quot;type&quot;: &quot;date&quot;
+        }
+      },
+      &quot;can&quot;: {
+        &quot;add&quot;: [
+          &quot;owner&quot;
+        ],
+        &quot;see&quot;: [
+          &quot;owner&quot;
+        ],
+        &quot;change&quot;: [
+          &quot;owner&quot;
+        ],
+        &quot;remove&quot;: [
+          &quot;owner&quot;
+        ]
+      }
+    }
+  },
+  &quot;approval&quot;: {
+    &quot;by&quot;: &quot;The Omnifrax examples&quot;,
+    &quot;at&quot;: &quot;2026-12-26T12:00:00.000Z&quot;,
+    &quot;fingerprint&quot;: &quot;883d65cb8cc10ee116a3f03dfcccd0ef5d1702ee3c00672bb13ec5c8d0575224&quot;
+  }
+}
+</code></pre></figure>
+        <figure><figcaption><strong><code>.of</code></strong>, Omnifrax code: for people who read code. Made only from an approved document.</figcaption><pre class="code" tabindex="0" aria-label="The expenses app as .of Omnifrax code"><code># Made from sentence
+app &quot;Expenses&quot;
+  name expenses
+  for web
+  language en
+end
+
+roles owner
+
+data expenses &quot;Expenses&quot;
+  field item: text; at most 200 letters
+  field amount: money; from 0
+  field date: date
+  owner can add
+  owner can see
+  owner can change
+  owner can remove
+end
+
+screen home &quot;Add&quot;
+  for owner
+  form expenses asks item, amount, date button &quot;Add expense&quot;
+end
+
+screen expenses &quot;Expenses&quot;
+  for owner
+  list expenses shows item, amount, date
+  total expenses of amount
+end
+</code></pre></figure>
+        <figure><figcaption><strong><code>.md</code></strong>, plain words: for anyone, such as a partner, an accountant or a lawyer.</figcaption><pre class="code" tabindex="0" aria-label="The expenses app as .md plain words"><code># Expenses
+
+- Made for: Web and phones
+- People who sign in: owner
+- Approved by The Omnifrax examples on 2026-12-26
+- Made from plain words
+
+## The app
+
+- It's called Expenses.
+- It's made for the web.
+- It has 2 screens: Add (only owner) and Expenses (only owner).
+- Owner sign in with a code.
+
+## Expenses
+
+- It keeps item (optional), amount (optional) and date (optional).
+- Owner can add. Owner can see. Owner can change. Owner can remove.
+
+## What each list keeps
+
+### Expenses
+
+| Field | Kind | Needed | Who can see it |
+| --- | --- | --- | --- |
+| item | text | no | everyone who can see the list |
+| amount | amount of money | no | everyone who can see the list |
+| date | date | no | everyone who can see the list |
+
+---
+
+Made with [Omnifrax](https://spacetechbusiness.github.io/omnifrax/). The same app is kept as JSON (`.omnifrax`) and as Omnifrax code (`.of`).
+</code></pre></figure>
+      </div>
+      <p class="soft">Files from version 0.1, <code>.omni</code> and <code>.omnifrax.json</code>, still open. The editor support in <a href="https://github.com/spacetechbusiness/omnifrax/tree/main/editors/vscode-omnifrax">editors/vscode-omnifrax</a> colours <code>.of</code> code and checks <code>.omnifrax</code> files against the schema as you type.</p>
+    </section>
+
+    <section id="speed" aria-labelledby="speed-title">
+      <p class="eyebrow">Speed</p>
+      <h2 id="speed-title">Faster where it matters</h2>
+      <p class="intro">Version 0.2.0 against 0.1.0, on the same computer, the same Node and the same work. Times are medians on one laptop (13th Gen Intel Core i3-1305U, 6 cores, 15.7 GB, Windows 11, Node 24.18.1), the two versions taking turns.</p>
+      <figure class="shot chart"><picture><source srcset="media/speed-narrow.svg" media="(max-width: 700px)"><img src="media/speed.svg" alt="A chart with one line per task, from its time in 0.1.0 to its time in 0.2.0, on a scale where each step is ten times longer. The table below gives the same numbers." width="760" height="608" loading="lazy" decoding="async"></picture></figure>
+      <div class="table"><table>
+        <thead><tr><th scope="col">Work</th><th scope="col">0.1.0</th><th scope="col">0.2.0</th><th scope="col">Faster</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Find a ticket number by its rank, among a million</th><td class="num">143 µs</td><td class="num">27.5 ns</td><td class="num"><strong>5,185×</strong></td></tr>
+          <tr><th scope="row">A new list of a million meter readings: its first 3 rank questions</th><td class="num">368 ms</td><td class="num">5.58 ms</td><td class="num"><strong>66×</strong></td></tr>
+          <tr><th scope="row">Add a price, then show the new total: 200 times, among 10,000</th><td class="num">1.83 s</td><td class="num">107 µs</td><td class="num"><strong>17,055×</strong></td></tr>
+          <tr><th scope="row">Save 3,000 records</th><td class="num">14.2 s</td><td class="num">62.1 ms</td><td class="num"><strong>230×</strong></td></tr>
+          <tr><th scope="row">1,000 people send a form to the server</th><td class="num">2.79 s</td><td class="num">15.3 ms</td><td class="num"><strong>183×</strong></td></tr>
+          <tr><th scope="row">A live dashboard: 500 new records, each shown at once</th><td class="num">1.44 s</td><td class="num">9.27 ms</td><td class="num"><strong>155×</strong></td></tr>
+          <tr><th scope="row">The server adds up 1,000 records</th><td class="num">479 µs</td><td class="num">2.14 µs</td><td class="num"><strong>224×</strong></td></tr>
+          <tr><th scope="row">Find one record by its id, among 10,000</th><td class="num">116 µs</td><td class="num">958 ns</td><td class="num"><strong>121×</strong></td></tr>
+          <tr><th scope="row">Move 87 lines of Python into Omnifrax</th><td class="num">28.2 ms</td><td class="num">5.2 ms</td><td class="num"><strong>5.4×</strong></td></tr>
+          <tr><th scope="row">Write that program out again as Java</th><td class="num">20.3 ms</td><td class="num">1.76 ms</td><td class="num"><strong>12×</strong></td></tr>
+        </tbody>
+      </table></div>
+      <p><a href="guides/benchmarks.html">Every measurement, how it was made, and where the plain way is still faster</a></p>
+    </section>
+
+    <section id="test" class="band" aria-labelledby="test-title">
+      <div><h2 id="test-title">Will it work on your device?</h2><p>The studio can check, in your own browser, that you and Omnifrax can make apps together there: from words and starters, from old code, into other forms, and drawn on every kind of screen. Nothing is sent anywhere.</p>
+      <p><a class="button" href="studio.html#test">Test this device</a></p></div>
+      <figure class="shot "><a class="full" href="media/test.png" title="Open the picture at full size"><img src="media/test.png" alt="The device test: a table of checks, each passed, with how long it took." width="1000" height="1303" loading="lazy" decoding="async"></a></figure>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="guides/index.html">Guides</a> <a href="guides/how-it-is-built.html">How it is built</a> <a href="guides/changelog.html">What changed</a> <a href="guides/security.html">Security</a> <a href="studio.html">Studio</a> <a href="holo.html">Floating panels</a> <a href="glasses.html">Glasses</a> <a href="omnifrax.schema.json">JSON schema</a></p>
+  </footer>
 </body>
 </html>

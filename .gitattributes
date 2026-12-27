@@ -17,12 +17,25 @@
 *.of text eol=lf linguist-detectable=false
 *.omni text eol=lf linguist-detectable=false
 
-# The single-file libraries in docs/ are made by npm run build. Don't count them as hand-written.
+# Made by npm run build, npm run media or the benchmark report. Don't count them as hand-written.
 docs/omnifrax_*.js linguist-generated=true
 docs/studio.js linguist-generated=true
 docs/glasses.js linguist-generated=true
 docs/holo.js linguist-generated=true
 docs/sw.js linguist-generated=true
+docs/index.html linguist-generated=true
+docs/manifest.webmanifest linguist-generated=true
 docs/samples.json linguist-generated=true
+docs/demo.json linguist-generated=true
+docs/holo-demo.json linguist-generated=true
 docs/omnifrax.schema.json linguist-generated=true
+docs/guides/** linguist-generated=true
+docs/starters/** linguist-generated=true
+docs/examples/** linguist-generated=true
+docs/media/speed.svg linguist-generated=true
+docs/media/speed-narrow.svg linguist-generated=true
+bench/summary.json linguist-generated=true
+bench/results/*.json linguist-generated=true
+editors/vscode-omnifrax/schemas/omnifrax.schema.json linguist-generated=true
+schema/omnifrax.schema.json linguist-generated=true
 src/core/schema-data.js linguist-generated=true

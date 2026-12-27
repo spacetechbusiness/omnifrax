@@ -1,0 +1,272 @@
+{
+  "omnifrax": "0.1",
+  "app": {
+    "name": "events",
+    "title": "Event sign-up",
+    "about": "Guests sign up. Staff check them in at the door on glasses. The owner sees how many are coming.",
+    "language": "en"
+  },
+  "targets": [
+    "web",
+    "glasses_meta",
+    "holographic"
+  ],
+  "roles": [
+    "staff",
+    "owner"
+  ],
+  "data": {
+    "guests": {
+      "title": "Guests",
+      "fields": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "maxLength": 120,
+          "personal": true,
+          "label": "Your name"
+        },
+        "email": {
+          "type": "email",
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ],
+          "label": "Email",
+          "required": true
+        },
+        "ticket": {
+          "type": "choice",
+          "options": [
+            "Standard",
+            "VIP",
+            "Student",
+            "Speaker"
+          ],
+          "label": "Ticket",
+          "required": true
+        },
+        "people": {
+          "type": "whole",
+          "min": 1,
+          "max": 10,
+          "label": "How many people",
+          "required": true,
+          "default": 1
+        },
+        "needs": {
+          "type": "long_text",
+          "maxLength": 2000,
+          "label": "Food or access needs",
+          "sensitive": true,
+          "only": [
+            "staff",
+            "owner"
+          ]
+        },
+        "checked_in": {
+          "type": "yes_no",
+          "label": "Checked in"
+        }
+      },
+      "can": {
+        "add": [
+          "anyone"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "one_per": [
+        [
+          "email"
+        ]
+      ],
+      "keep_days": 120
+    }
+  },
+  "screens": [
+    {
+      "id": "home",
+      "title": "Sign up",
+      "show": [
+        {
+          "kind": "text",
+          "text": "Save your place. You will get a code to change or cancel it later."
+        },
+        {
+          "kind": "form",
+          "data": "guests",
+          "ask": [
+            "name",
+            "email",
+            "ticket",
+            "people",
+            "needs"
+          ],
+          "button": "Save my place",
+          "thanks": "You are on the list."
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "title": "The door",
+      "for": [
+        "staff",
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "list",
+          "data": "guests",
+          "shows": [
+            "name",
+            "ticket",
+            "people",
+            "checked_in"
+          ],
+          "title": "Guests"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "for": [
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "total",
+          "data": "guests",
+          "field": "people",
+          "title": "People coming"
+        },
+        {
+          "kind": "list",
+          "data": "guests",
+          "shows": [
+            "ticket",
+            "people",
+            "checked_in"
+          ],
+          "title": "Tickets"
+        },
+        {
+          "kind": "ai",
+          "use": "summarise_guests"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "customer",
+      "title": "Customers, on their phone",
+      "for": "anyone",
+      "on": "web",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "staff_desk",
+      "title": "Staff, at the desk",
+      "for": "staff",
+      "on": "web",
+      "screens": [
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "staff_glasses",
+      "title": "Staff, on glasses",
+      "for": "staff",
+      "on": "glasses_meta",
+      "screens": [
+        "desk"
+      ]
+    },
+    {
+      "id": "owner_web",
+      "title": "The owner, on a laptop or phone",
+      "for": "owner",
+      "on": "web",
+      "screens": [
+        "dashboard",
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "owner_glasses",
+      "title": "The owner, on glasses",
+      "for": "owner",
+      "on": "glasses_meta",
+      "screens": [
+        "dashboard"
+      ]
+    },
+    {
+      "id": "owner_holographic",
+      "title": "The owner, on a holographic display",
+      "for": "owner",
+      "on": "holographic",
+      "screens": [
+        "dashboard",
+        "desk"
+      ]
+    }
+  ],
+  "ai": [
+    {
+      "id": "summarise_guests",
+      "title": "Who is coming",
+      "does": "summarise",
+      "over": "guests",
+      "for": [
+        "owner"
+      ],
+      "about": "Summarise the guests by ticket and how many have checked in",
+      "person_checks": true
+    }
+  ],
+  "rules": {
+    "purpose": "To keep your place and to send you event news",
+    "consent": true,
+    "contact": "Ask at the front desk, or reply to any message from us"
+  },
+  "origin": {
+    "from": "json",
+    "file": "starters/events.omnifrax",
+    "words": [
+      "Events and tickets: Guests sign up. Staff check them in at the door on glasses. The owner sees how many are coming."
+    ],
+    "notes": [
+      {
+        "level": "check",
+        "text": "This is a starter. Read every screen and field, and change what doesn't fit your business"
+      },
+      {
+        "level": "check",
+        "text": "Put your own contact in the rules: it says only \"Ask at the front desk, or reply to any message from us\""
+      },
+      {
+        "level": "info",
+        "text": "Sign-in codes are made for each role the first time the app starts."
+      }
+    ]
+  }
+}

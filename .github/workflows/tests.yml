@@ -1,0 +1,45 @@
+# Runs the tests on Linux, macOS and Windows, and on every Node version Omnifrax supports: from
+# Node 20, the oldest the libraries run on, to 26. The studio tests in a simulated browser need
+# Node 22 or newer, and are skipped on 20. On Linux the old-code tests also run each sample program
+# in its own language: Java, C, PHP and Python are on the runner already, and COBOL and BASIC are
+# installed first.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}, Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [24]
+        include:
+          - os: ubuntu-latest
+            node: 20
+          - os: ubuntu-latest
+            node: 22
+          - os: ubuntu-latest
+            node: 26
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: Install COBOL and BASIC, to run the old sample programs
+        if: runner.os == 'Linux' && matrix.node == 24
+        continue-on-error: true
+        run: sudo apt-get update && sudo apt-get install -y gnucobol bwbasic
+      - run: npm ci
+      - run: npm test

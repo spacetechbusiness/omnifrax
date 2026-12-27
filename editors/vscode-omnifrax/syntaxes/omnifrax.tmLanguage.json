@@ -1,0 +1,205 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Omnifrax",
+  "scopeName": "source.omnifrax",
+  "fileTypes": [
+    "of",
+    "omni"
+  ],
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#string"
+    },
+    {
+      "include": "#definition"
+    },
+    {
+      "include": "#structure"
+    },
+    {
+      "include": "#field"
+    },
+    {
+      "include": "#control"
+    },
+    {
+      "include": "#constant"
+    },
+    {
+      "include": "#number"
+    },
+    {
+      "include": "#builtin"
+    },
+    {
+      "include": "#operator"
+    },
+    {
+      "include": "#call"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "match": "^\\s*(#).*$",
+      "name": "comment.line.number-sign.omnifrax",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.comment.omnifrax"
+        }
+      }
+    },
+    "string": {
+      "name": "string.quoted.double.omnifrax",
+      "begin": "\"",
+      "end": "\"",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.omnifrax"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.omnifrax"
+        }
+      },
+      "patterns": [
+        {
+          "match": "\\\\.",
+          "name": "constant.character.escape.omnifrax"
+        }
+      ]
+    },
+    "definition": {
+      "patterns": [
+        {
+          "match": "^\\s*(to)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.function.omnifrax"
+            },
+            "2": {
+              "name": "entity.name.function.omnifrax"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(kind)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.class.omnifrax"
+            },
+            "2": {
+              "name": "entity.name.type.class.omnifrax"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(app|data|screen|view)\\b(?:\\s+([A-Za-z_][A-Za-z0-9_]*))?",
+          "captures": {
+            "1": {
+              "name": "storage.type.omnifrax"
+            },
+            "2": {
+              "name": "entity.name.section.omnifrax"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(when)\\s+(started|created)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.control.omnifrax"
+            },
+            "2": {
+              "name": "keyword.control.omnifrax"
+            }
+          }
+        }
+      ]
+    },
+    "structure": {
+      "patterns": [
+        {
+          "match": "^\\s*(end|roles|about|for|language|heading|text|form|list|total|keep|one per|before adding run|start with|rules|purpose|consent|contact|ai|input|label|help|default)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.other.omnifrax"
+            }
+          }
+        },
+        {
+          "match": "\\b(asks|shows|button|thanks|anyone|only|can|days)\\b",
+          "name": "keyword.other.omnifrax"
+        }
+      ]
+    },
+    "field": {
+      "patterns": [
+        {
+          "match": "^\\s*(field)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(:)\\s*(text|long_text|number|whole|money|yes_no|date|time|date_time|email|phone|link|choice|rating)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.other.omnifrax"
+            },
+            "2": {
+              "name": "variable.other.property.omnifrax"
+            },
+            "3": {
+              "name": "punctuation.separator.omnifrax"
+            },
+            "4": {
+              "name": "support.type.omnifrax"
+            }
+          }
+        },
+        {
+          "match": "\\b(required|personal|sensitive|at most|letters|from|up to)\\b",
+          "name": "storage.modifier.omnifrax"
+        }
+      ]
+    },
+    "control": {
+      "match": "\\b(if it fails as|if|otherwise if|otherwise|for each|in|repeat once, then while|repeat while|repeat|while|after each turn|stop loop|next turn|give back|stop here|stop program|try|fail with|share|set|show|write|do|new|my|with|given|to)\\b",
+      "name": "keyword.control.omnifrax"
+    },
+    "constant": {
+      "patterns": [
+        {
+          "match": "\\b(true|false|nothing)\\b",
+          "name": "constant.language.omnifrax"
+        },
+        {
+          "match": "\\b(web|glasses_meta|glasses_google|holographic)\\b",
+          "name": "constant.other.target.omnifrax"
+        }
+      ]
+    },
+    "number": {
+      "match": "(?<![A-Za-z_])-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b",
+      "name": "constant.numeric.omnifrax"
+    },
+    "builtin": {
+      "match": "\\b(upper|lower|capital|title_case|trim|trim_start|trim_end|split|join|replace|replace_first|contains|starts_with|ends_with|position|last_position|part|letters|repeat_text|pad_left|pad_right|pad_center|code_of|letter_of|is_digits|is_letters|is_letters_or_digits|is_spaces|is_capitals|is_small_letters|to_text|as_decimal|decimals|decimals_even|decimals_written|with_commas|format|to_number|to_whole|is_number|round|round_even|round_written|round_half_up|floor|ceiling|whole|abs|sign|square_root|log|log10|exp|sine|cosine|tangent|arc_tangent|divide_whole|divide_floor|remainder|modulo|smallest|largest|sum|random|random_whole|bits_and|bits_or|bits_xor|length|range|add|add_all|insert_at|remove_at|remove_first|remove_last|remove_value|empty|copy|fill|repeat_list|sorted|sort|sort_with|reverse|reversed|map|filter|reduce|find|any|all|count_of|unique|numbered|pairs|to_list|keys|values|entries|has_key|value_or|remove_key|merge|omni_total|omni_rules|omni_kth|omni_count_up_to|kind_of|ask|today|now)(?=\\s*\\()",
+      "name": "support.function.builtin.omnifrax"
+    },
+    "operator": {
+      "patterns": [
+        {
+          "match": "\\b(is not|is|and|or|not)\\b",
+          "name": "keyword.operator.logical.omnifrax"
+        },
+        {
+          "match": "<=|>=|<|>|\\+|-|\\*|/|\\^|=",
+          "name": "keyword.operator.omnifrax"
+        }
+      ]
+    },
+    "call": {
+      "match": "\\b([A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\()",
+      "name": "entity.name.function.call.omnifrax"
+    }
+  }
+}

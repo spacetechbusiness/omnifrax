@@ -1,0 +1,341 @@
+{
+  "omnifrax": "0.1",
+  "app": {
+    "name": "clinic",
+    "title": "Clinic appointments",
+    "about": "Patients book a visit on their phone. The front desk sees the day. The owner sees how busy it is.",
+    "language": "en"
+  },
+  "targets": [
+    "web",
+    "glasses_meta",
+    "holographic"
+  ],
+  "roles": [
+    "staff",
+    "owner"
+  ],
+  "data": {
+    "appointments": {
+      "title": "Appointments",
+      "fields": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "maxLength": 120,
+          "personal": true,
+          "label": "Your name"
+        },
+        "phone": {
+          "type": "phone",
+          "required": true,
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ],
+          "label": "Phone"
+        },
+        "date": {
+          "type": "date",
+          "label": "Day",
+          "required": true
+        },
+        "time": {
+          "type": "choice",
+          "options": [
+            "09:00",
+            "10:00",
+            "11:00",
+            "12:00",
+            "14:00",
+            "15:00",
+            "16:00",
+            "17:00"
+          ],
+          "label": "Time",
+          "required": true
+        },
+        "reason": {
+          "type": "long_text",
+          "maxLength": 2000,
+          "label": "Reason for the visit",
+          "sensitive": true,
+          "only": [
+            "staff",
+            "owner"
+          ]
+        },
+        "arrived": {
+          "type": "yes_no",
+          "label": "Arrived"
+        }
+      },
+      "can": {
+        "add": [
+          "anyone"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "one_per": [
+        [
+          "date",
+          "time"
+        ]
+      ],
+      "keep_days": 180
+    },
+    "payments": {
+      "title": "Payments",
+      "fields": {
+        "patient": {
+          "type": "text",
+          "required": true,
+          "maxLength": 120,
+          "personal": true,
+          "label": "Patient"
+        },
+        "amount": {
+          "type": "money",
+          "min": 0,
+          "label": "Amount",
+          "required": true
+        },
+        "method": {
+          "type": "choice",
+          "options": [
+            "Cash",
+            "Card",
+            "UPI",
+            "Insurance"
+          ],
+          "label": "Paid by",
+          "required": true
+        }
+      },
+      "can": {
+        "add": [
+          "staff",
+          "owner"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "owner"
+        ],
+        "remove": [
+          "owner"
+        ]
+      },
+      "keep_days": 2555
+    }
+  },
+  "screens": [
+    {
+      "id": "home",
+      "title": "Book a visit",
+      "show": [
+        {
+          "kind": "text",
+          "text": "Choose a day and a time. We will call you if anything changes."
+        },
+        {
+          "kind": "form",
+          "data": "appointments",
+          "ask": [
+            "name",
+            "phone",
+            "date",
+            "time",
+            "reason"
+          ],
+          "button": "Book",
+          "thanks": "Thank you. Your appointment is saved."
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "title": "Today",
+      "for": [
+        "staff",
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "list",
+          "data": "appointments",
+          "shows": [
+            "date",
+            "time",
+            "name",
+            "phone",
+            "arrived"
+          ],
+          "title": "Appointments"
+        },
+        {
+          "kind": "form",
+          "data": "payments",
+          "ask": [
+            "patient",
+            "amount",
+            "method"
+          ],
+          "button": "Save the payment"
+        },
+        {
+          "kind": "list",
+          "data": "payments",
+          "shows": [
+            "patient",
+            "amount",
+            "method"
+          ],
+          "title": "Payments"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "for": [
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "total",
+          "data": "payments",
+          "field": "amount",
+          "title": "Money taken"
+        },
+        {
+          "kind": "list",
+          "data": "appointments",
+          "shows": [
+            "date",
+            "time",
+            "arrived"
+          ],
+          "title": "Visits"
+        },
+        {
+          "kind": "ai",
+          "use": "summarise_appointments"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "customer",
+      "title": "Customers, on their phone",
+      "for": "anyone",
+      "on": "web",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "staff_desk",
+      "title": "Staff, at the desk",
+      "for": "staff",
+      "on": "web",
+      "screens": [
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "staff_glasses",
+      "title": "Staff, on glasses",
+      "for": "staff",
+      "on": "glasses_meta",
+      "screens": [
+        "desk"
+      ]
+    },
+    {
+      "id": "owner_web",
+      "title": "The owner, on a laptop or phone",
+      "for": "owner",
+      "on": "web",
+      "screens": [
+        "dashboard",
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "owner_glasses",
+      "title": "The owner, on glasses",
+      "for": "owner",
+      "on": "glasses_meta",
+      "screens": [
+        "dashboard"
+      ]
+    },
+    {
+      "id": "owner_holographic",
+      "title": "The owner, on a holographic display",
+      "for": "owner",
+      "on": "holographic",
+      "screens": [
+        "dashboard",
+        "desk"
+      ]
+    }
+  ],
+  "ai": [
+    {
+      "id": "summarise_appointments",
+      "title": "How busy we are",
+      "does": "summarise",
+      "over": "appointments",
+      "for": [
+        "owner"
+      ],
+      "about": "Summarise which days and times are busiest and how many people arrived",
+      "person_checks": true
+    }
+  ],
+  "rules": {
+    "purpose": "To arrange your appointment and to contact you about it",
+    "consent": true,
+    "contact": "Ask at the front desk, or reply to any message from us"
+  },
+  "origin": {
+    "from": "json",
+    "file": "starters/clinic.omnifrax",
+    "words": [
+      "Clinic or practice: Patients book a visit on their phone. The front desk sees the day. The owner sees how busy it is."
+    ],
+    "notes": [
+      {
+        "level": "check",
+        "text": "This is a starter. Read every screen and field, and change what doesn't fit your business"
+      },
+      {
+        "level": "check",
+        "text": "Put your own contact in the rules: it says only \"Ask at the front desk, or reply to any message from us\""
+      },
+      {
+        "level": "info",
+        "text": "Sign-in codes are made for each role the first time the app starts."
+      }
+    ]
+  }
+}

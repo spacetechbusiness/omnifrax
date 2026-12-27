@@ -1,0 +1,93 @@
+[
+ {
+  "id": "clinic",
+  "kind": "Clinic or practice",
+  "for": "Dentists, doctors, physiotherapists, vets",
+  "title": "Clinic appointments",
+  "about": "Patients book a visit on their phone. The front desk sees the day. The owner sees how busy it is."
+ },
+ {
+  "id": "salon",
+  "kind": "Salon, barber or spa",
+  "for": "Hair and beauty salons, barbers, spas, nail studios",
+  "title": "Salon bookings",
+  "about": "Clients pick a service and a stylist. Staff see the day and record what was paid. The owner sees the takings."
+ },
+ {
+  "id": "restaurant",
+  "kind": "Restaurant or cafe",
+  "for": "Restaurants, cafes, bakeries, food trucks",
+  "title": "Tables and orders",
+  "about": "Guests reserve a table and see the menu. Waiters take orders. The kitchen reads them on glasses. The owner sees the day's sales."
+ },
+ {
+  "id": "shop",
+  "kind": "Shop or online store",
+  "for": "Shops, online sellers, home businesses",
+  "title": "Shop orders",
+  "about": "Customers see what is in stock and order it. Staff confirm and deliver. The owner sees sales and stock."
+ },
+ {
+  "id": "school",
+  "kind": "School, tutor or training centre",
+  "for": "Schools, tuition centres, coaching classes, music teachers",
+  "title": "Admissions and fees",
+  "about": "Parents ask for a place. Teachers mark attendance. The owner sees fees and numbers."
+ },
+ {
+  "id": "gym",
+  "kind": "Gym or fitness studio",
+  "for": "Gyms, yoga studios, dance and martial-arts schools",
+  "title": "Members and classes",
+  "about": "People book a class. Staff keep the members and their plans. The owner sees fees and full classes."
+ },
+ {
+  "id": "real_estate",
+  "kind": "Real estate agency",
+  "for": "Estate agents, property managers, builders",
+  "title": "Listings and viewings",
+  "about": "Buyers see the listings and ask for a viewing. Agents keep the diary. The owner sees the portfolio."
+ },
+ {
+  "id": "repairs",
+  "kind": "Repairs and home services",
+  "for": "Plumbers, electricians, cleaners, appliance repair",
+  "title": "Service requests",
+  "about": "Customers ask for a visit. Staff plan the jobs. Technicians read them on glasses, hands free. The owner sees the work and the money."
+ },
+ {
+  "id": "events",
+  "kind": "Events and tickets",
+  "for": "Conferences, weddings, workshops, concerts, meetups",
+  "title": "Event sign-up",
+  "about": "Guests sign up. Staff check them in at the door on glasses. The owner sees how many are coming."
+ },
+ {
+  "id": "hotel",
+  "kind": "Hotel, guest house or homestay",
+  "for": "Hotels, B&Bs, homestays, hostels",
+  "title": "Rooms and stays",
+  "about": "Guests ask for a room. Reception confirms. Housekeeping sees which rooms need work. The owner sees nights sold."
+ },
+ {
+  "id": "agency",
+  "kind": "Agency or consultancy",
+  "for": "Agencies, consultants, freelancers, studios",
+  "title": "Leads and projects",
+  "about": "New clients write in. The team turns leads into projects. The owner sees the pipeline."
+ },
+ {
+  "id": "charity",
+  "kind": "Charity or community group",
+  "for": "Charities, clubs, places of worship, residents' groups",
+  "title": "Volunteers and donations",
+  "about": "People offer to help. The team records gifts. Trustees see what came in."
+ },
+ {
+  "id": "delivery",
+  "kind": "Delivery and logistics",
+  "for": "Couriers, movers, grocery and parcel delivery",
+  "title": "Deliveries",
+  "about": "Customers ask for a pickup. Dispatch plans the routes. Drivers see the next drop on glasses. The owner sees the day."
+ }
+]

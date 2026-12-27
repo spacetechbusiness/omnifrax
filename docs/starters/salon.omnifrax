@@ -1,0 +1,426 @@
+{
+  "omnifrax": "0.1",
+  "app": {
+    "name": "salon",
+    "title": "Salon bookings",
+    "about": "Clients pick a service and a stylist. Staff see the day and record what was paid. The owner sees the takings.",
+    "language": "en"
+  },
+  "targets": [
+    "web",
+    "glasses_meta",
+    "holographic"
+  ],
+  "roles": [
+    "staff",
+    "owner"
+  ],
+  "data": {
+    "bookings": {
+      "title": "Bookings",
+      "fields": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "maxLength": 120,
+          "personal": true,
+          "label": "Your name"
+        },
+        "phone": {
+          "type": "phone",
+          "required": true,
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ],
+          "label": "Phone"
+        },
+        "service": {
+          "type": "choice",
+          "options": [
+            "Haircut",
+            "Colour",
+            "Beard trim",
+            "Manicure",
+            "Massage",
+            "Facial"
+          ],
+          "label": "Service",
+          "required": true
+        },
+        "stylist": {
+          "type": "choice",
+          "options": [
+            "Anyone",
+            "Priya",
+            "Sam",
+            "Lee"
+          ],
+          "label": "With",
+          "required": true,
+          "default": "Anyone"
+        },
+        "date": {
+          "type": "date",
+          "label": "Day",
+          "required": true
+        },
+        "time": {
+          "type": "choice",
+          "options": [
+            "09:00",
+            "10:00",
+            "11:00",
+            "12:00",
+            "14:00",
+            "15:00",
+            "16:00",
+            "17:00"
+          ],
+          "label": "Time",
+          "required": true
+        }
+      },
+      "can": {
+        "add": [
+          "anyone"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "one_per": [
+        [
+          "stylist",
+          "date",
+          "time"
+        ]
+      ],
+      "keep_days": 120
+    },
+    "services": {
+      "title": "Prices",
+      "fields": {
+        "service": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Service",
+          "required": true
+        },
+        "price": {
+          "type": "money",
+          "min": 0,
+          "label": "Price",
+          "required": true
+        },
+        "minutes": {
+          "type": "whole",
+          "min": 5,
+          "max": 480,
+          "label": "Minutes"
+        }
+      },
+      "can": {
+        "add": [
+          "owner"
+        ],
+        "see": [
+          "anyone"
+        ],
+        "change": [
+          "owner"
+        ],
+        "remove": [
+          "owner"
+        ]
+      },
+      "start_with": [
+        {
+          "service": "Haircut",
+          "price": 25,
+          "minutes": 45
+        },
+        {
+          "service": "Colour",
+          "price": 60,
+          "minutes": 90
+        },
+        {
+          "service": "Beard trim",
+          "price": 12,
+          "minutes": 20
+        },
+        {
+          "service": "Manicure",
+          "price": 20,
+          "minutes": 40
+        },
+        {
+          "service": "Massage",
+          "price": 45,
+          "minutes": 60
+        },
+        {
+          "service": "Facial",
+          "price": 35,
+          "minutes": 50
+        }
+      ]
+    },
+    "sales": {
+      "title": "Takings",
+      "fields": {
+        "client": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Client",
+          "required": true,
+          "personal": true
+        },
+        "service": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Service",
+          "required": true
+        },
+        "amount": {
+          "type": "money",
+          "min": 0,
+          "label": "Paid",
+          "required": true
+        },
+        "tip": {
+          "type": "money",
+          "min": 0,
+          "label": "Tip"
+        }
+      },
+      "can": {
+        "add": [
+          "staff",
+          "owner"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "owner"
+        ],
+        "remove": [
+          "owner"
+        ]
+      },
+      "keep_days": 2555
+    }
+  },
+  "screens": [
+    {
+      "id": "home",
+      "title": "Book",
+      "show": [
+        {
+          "kind": "list",
+          "data": "services",
+          "shows": [
+            "service",
+            "price",
+            "minutes"
+          ],
+          "title": "Our prices"
+        },
+        {
+          "kind": "form",
+          "data": "bookings",
+          "ask": [
+            "name",
+            "phone",
+            "service",
+            "stylist",
+            "date",
+            "time"
+          ],
+          "button": "Book",
+          "thanks": "Booked. See you soon."
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "title": "The day",
+      "for": [
+        "staff",
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "list",
+          "data": "bookings",
+          "shows": [
+            "date",
+            "time",
+            "name",
+            "service",
+            "stylist"
+          ],
+          "title": "Bookings"
+        },
+        {
+          "kind": "form",
+          "data": "sales",
+          "ask": [
+            "client",
+            "service",
+            "amount",
+            "tip"
+          ],
+          "button": "Save the sale"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "for": [
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "total",
+          "data": "sales",
+          "field": "amount",
+          "title": "Takings"
+        },
+        {
+          "kind": "total",
+          "data": "sales",
+          "field": "tip",
+          "title": "Tips"
+        },
+        {
+          "kind": "list",
+          "data": "sales",
+          "shows": [
+            "service",
+            "amount",
+            "tip"
+          ],
+          "title": "Sales"
+        },
+        {
+          "kind": "ai",
+          "use": "summarise_bookings"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "customer",
+      "title": "Customers, on their phone",
+      "for": "anyone",
+      "on": "web",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "staff_desk",
+      "title": "Staff, at the desk",
+      "for": "staff",
+      "on": "web",
+      "screens": [
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "staff_glasses",
+      "title": "Staff, on glasses",
+      "for": "staff",
+      "on": "glasses_meta",
+      "screens": [
+        "desk"
+      ]
+    },
+    {
+      "id": "owner_web",
+      "title": "The owner, on a laptop or phone",
+      "for": "owner",
+      "on": "web",
+      "screens": [
+        "dashboard",
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "owner_glasses",
+      "title": "The owner, on glasses",
+      "for": "owner",
+      "on": "glasses_meta",
+      "screens": [
+        "dashboard"
+      ]
+    },
+    {
+      "id": "owner_holographic",
+      "title": "The owner, on a holographic display",
+      "for": "owner",
+      "on": "holographic",
+      "screens": [
+        "dashboard",
+        "desk"
+      ]
+    }
+  ],
+  "ai": [
+    {
+      "id": "summarise_bookings",
+      "title": "Busy times and favourite services",
+      "does": "summarise",
+      "over": "bookings",
+      "for": [
+        "owner"
+      ],
+      "about": "Summarise which services and times are most asked for",
+      "person_checks": true
+    }
+  ],
+  "rules": {
+    "purpose": "To book your appointment and remind you of it",
+    "consent": true,
+    "contact": "Ask at the front desk, or reply to any message from us"
+  },
+  "origin": {
+    "from": "json",
+    "file": "starters/salon.omnifrax",
+    "words": [
+      "Salon, barber or spa: Clients pick a service and a stylist. Staff see the day and record what was paid. The owner sees the takings."
+    ],
+    "notes": [
+      {
+        "level": "check",
+        "text": "This is a starter. Read every screen and field, and change what doesn't fit your business"
+      },
+      {
+        "level": "check",
+        "text": "Put your own contact in the rules: it says only \"Ask at the front desk, or reply to any message from us\""
+      },
+      {
+        "level": "info",
+        "text": "Sign-in codes are made for each role the first time the app starts."
+      }
+    ]
+  }
+}

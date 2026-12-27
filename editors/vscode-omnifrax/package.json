@@ -1,0 +1,70 @@
+{
+  "name": "omnifrax",
+  "displayName": "Omnifrax",
+  "version": "0.2.0",
+  "publisher": "spacetechbusiness",
+  "description": "Colours Omnifrax code (.of) and checks Omnifrax documents (.omnifrax) against the Omnifrax JSON Schema as you type.",
+  "license": "Apache-2.0",
+  "icon": "images/omnifrax.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/spacetechbusiness/omnifrax.git",
+    "directory": "editors/vscode-omnifrax"
+  },
+  "homepage": "https://spacetechbusiness.github.io/omnifrax/",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "omnifrax",
+    ".of",
+    ".omnifrax",
+    "json schema",
+    "human-machine"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "omnifrax",
+        "aliases": [
+          "Omnifrax",
+          "omnifrax"
+        ],
+        "extensions": [
+          ".of",
+          ".omni"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./images/omnifrax.svg",
+          "dark": "./images/omnifrax.svg"
+        }
+      },
+      {
+        "id": "json",
+        "extensions": [
+          ".omnifrax"
+        ]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "omnifrax",
+        "scopeName": "source.omnifrax",
+        "path": "./syntaxes/omnifrax.tmLanguage.json"
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": [
+          "*.omnifrax",
+          "*.omnifrax.json"
+        ],
+        "url": "./schemas/omnifrax.schema.json"
+      }
+    ]
+  }
+}

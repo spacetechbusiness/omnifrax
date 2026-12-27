@@ -73,6 +73,11 @@ const CANT = [
   [/\b(?:predict\w*|forecast\w*)\b/i, 'predict things'],
 ];
 const ROLE = `(?:my |our |the )?(${ROLES.join('|')}|[a-z]+s?)`;
+/** Words for headsets and holographic displays. All of them choose the floating panels. */
+const XR = 'holo(?:gram|graphic|lens)\\w*|(?:vr |ar |xr |mixed reality |mixed-reality )?headsets?|(?:apple )?vision ?pro|(?:meta |oculus )quest(?: ?[23]| ?pro)?|quest ?(?:[23]|pro)|pico ?\\d?|(?:mixed|virtual|augmented|extended)[- ]reality|vr|xr|webxr|spatial (?:computing|computers?|displays?)|3d (?:displays?|screens?)';
+const XR_WORD = new RegExp(XR, 'i');
+/** "staff see it on glasses and the owner uses it in VR": each person, and the device they use. */
+const EACH_VIEW = new RegExp(`(?:^|[,;]|\\b(?:and|while|but)\\b)\\s*(?:the |my |our |only )?([a-z]+?)s? (?:(?:can|will|should) )?(?:(?:see|use|get|open|work)s? )?(?:it |the app |this |the (?:list|bookings|orders) )?(?:on|with|through|in) (?:the |a |an |my |their |smart )*((?:google |meta |ray-?ban )?(?:glasses|web|phone|computer|laptop|${XR}))`, 'gi');
 const SEE = '(?:can |may |should |must |will )?(?:be able to )?(?:see|view|read|look at)';
 /** Each rule: a pattern, and what to do. `did` is what the person is told. Return false when it doesn't fit after all. */
 const RULES = [
@@ -110,10 +115,10 @@ const RULES = [
   [/\b(?:ai|artificial intelligence|assistant)\b|\bsummar(?:y|ies|i[sz]e)\b/i, (x, m, s) => { if (!x.c) return false; const does = /summar/i.test(s) ? 'summarise' : /suggest|recommend/i.test(s) ? 'suggest' : /translat/i.test(s) ? 'translate' : /sort|group|categori/i.test(s) ? 'sort' : 'answer'; const roles = x.doc.roles?.length ? [x.doc.roles[0]] : [addRole(x.doc, 'staff')]; const id = `${does}_${x.id}`.slice(0, 50); if ((x.doc.ai || []).some((a) => a.id === id)) return 'The AI feature is there already';
     (x.doc.ai ||= []).push({ id, title: { summarise: 'Summary', suggest: 'Suggestions', answer: 'Ask about the records', sort: 'Sort into groups', translate: 'Translate' }[does], does, over: x.id, for: roles, about: s.slice(0, 500), ...(/\b(decide|approve|reject|hire|choose who|loan)\b/i.test(s) && { decides_about_people: true, person_checks: true }) });
     const last = x.doc.screens.at(-1); last.show.push({ kind: 'ai', use: id }); return `An AI feature that can ${does}, for ${roles[0]} only`; }],
-  [/\b(?:see|sees|use|uses|get|gets|open|opens|work|works) (?:it |the app |this |the (?:list|bookings|orders) )?(?:on|with|through) (?:the |a |my |their |smart |google |meta |ray-?ban )*(?:glasses|web|phone|computer|laptop|hologram)/i, (x, m, s) => {
+  [new RegExp(`\\b(?:see|sees|use|uses|get|gets|open|opens|work|works) (?:it |the app |this |the (?:list|bookings|orders) )?(?:on|with|through|in) (?:the |a |an |my |their |smart |google |meta |ray-?ban )*(?:glasses|web|phone|computer|laptop|${XR})`, 'i'), (x, m, s) => {
     const views = []; let last = null;
-    for (const p of s.matchAll(/(?:^|[,;]|\b(?:and|while|but)\b)\s*(?:the |my |our |only )?([a-z]+?)s? (?:(?:can|will|should) )?(?:(?:see|use|get|open|work)s? )?(?:it |the app |this |the (?:list|bookings|orders) )?(?:on|with|through) (?:the |a |my |their |smart )*((?:google |meta |ray-?ban )?(?:glasses|web|phone|computer|laptop|hologram))/gi)) {
-      const who = one(p[1]), on = /holo/i.test(p[2]) ? 'holographic' : /google/i.test(p[2]) ? 'glasses_google' : /glasses/i.test(p[2]) ? 'glasses_meta' : 'web'; last = who;
+    for (const p of s.matchAll(EACH_VIEW)) {
+      const who = one(p[1]), on = XR_WORD.test(p[2]) ? 'holographic' : /google/i.test(p[2]) ? 'glasses_google' : /glasses/i.test(p[2]) ? 'glasses_meta' : 'web'; last = who;
       views.push([(x.doc.roles || []).includes(who) || ROLES.includes(who) ? addRole(x.doc, who) : 'anyone', on]);
     }
     if (views.length < 2) return false;
@@ -121,7 +126,7 @@ const RULES = [
     x.doc.views = views.filter((v, i) => views.findIndex((w) => w[0] === v[0] && w[1] === v[1]) === i).map(([r, on]) => ({ id: `${r}_${on}`, for: r, on, screens: x.doc.screens.filter((q) => r === 'anyone' ? !q.for : !q.for || q.for.includes(r)).map((q) => q.id) })).filter((v) => v.screens.length);
     return `Its own view for ${x.doc.views.map((v) => `${v.for} on ${v.on.replace('_', ' ')}`).join(', ')}, live at the same moment`; }],
   [/\b(?:smart ?|ai ?|google|meta|ray-?ban)?\s*(?:glasses|eyewear)\b/i, (x, m, s) => { const all = !/google|meta|ray-?ban/i.test(s); x.doc.targets = [...new Set([...x.doc.targets, ...(all || /meta|ray-?ban/i.test(s) ? ['glasses_meta'] : []), ...(all || /google/i.test(s) ? ['glasses_google'] : [])])]; return 'Also made for glasses'; }],
-  [/\bholo(?:gram|graphic|lens)\w*\b/i, (x) => { x.doc.targets = [...new Set([...x.doc.targets, 'holographic'])]; x.note('check', 'Holographic displays are planned. The app opens as a web page there for now'); return 'Holographic is noted for later'; }],
+  [new RegExp(`\\b(?:${XR})\\b`, 'i'), (x) => { x.doc.targets = [...new Set([...x.doc.targets, 'holographic'])]; return 'Also made for headsets and holographic displays, as panels floating in space'; }],
   [/\b(?:hand )?gestures?\b/i, (x) => { x.doc.input = { ...x.doc.input, gestures: { point: 'next', peace: 'back', pinch: 'choose', thumbs_up: 'yes', thumbs_down: 'no' } }; return 'Works with hand gestures'; }],
   [/\b(?:voice|by speaking|speech)\b/i, (x) => { x.doc.input = { ...x.doc.input, voice: true }; return 'Works with voice'; }],
   [/\b(?:kids|children|child|minors|pupils)\b/i, (x) => { x.doc.rules = { ...x.doc.rules, children: true }; return 'The rules for children apply'; }, true],

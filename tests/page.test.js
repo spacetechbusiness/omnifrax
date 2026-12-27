@@ -3,13 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
-let JSDOM; try { ({ JSDOM } = await import('jsdom')); } catch { /* skipped below */ }
+// The simulated browser (jsdom 31) is made for Node 22 and newer, though the libraries themselves run in Node 20.
+let JSDOM; if (Number(process.versions.node.split('.')[0]) >= 22) try { ({ JSDOM } = await import('jsdom')); } catch { /* skipped below */ }
 const docs = new URL('../docs/', import.meta.url), skip = !JSDOM ? 'jsdom needs a newer Node' : !existsSync(new URL('studio.js', docs)) && 'run npm run build first';
 const wait = async (f, what) => { for (let i = 0; i < 300; i++) { const v = f(); if (v) return v; await new Promise((r) => setTimeout(r, 10)); } throw new Error(`Never happened: ${what}\n${document.body.textContent.slice(0, 1500)}`); };
 let F, B, S;
 const errors = [];
 if (!skip) {
-  const w = new JSDOM(readFileSync(new URL('index.html', docs), 'utf8'), { url: 'http://localhost/', pretendToBeVisual: true }).window; w.scrollTo = () => {};
+  const w = new JSDOM(readFileSync(new URL('studio.html', docs), 'utf8'), { url: 'http://localhost/', pretendToBeVisual: true }).window; w.scrollTo = () => {};
   for (const k of ['window', 'document', 'location', 'history', 'HTMLElement', 'HTMLInputElement', 'HTMLTextAreaElement', 'HTMLSelectElement', 'HTMLIFrameElement', 'Element', 'Node', 'Event', 'KeyboardEvent', 'MouseEvent', 'MutationObserver', 'getComputedStyle', 'localStorage', 'requestAnimationFrame', 'cancelAnimationFrame', 'scrollTo', 'addEventListener', 'removeEventListener', 'navigator']) Object.defineProperty(globalThis, k, { value: k === 'window' ? w : ['requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'addEventListener', 'removeEventListener'].includes(k) ? w[k].bind(w) : w[k], configurable: true, writable: true });
   const real = globalThis.fetch; globalThis.fetch = async (u, ...r) => String(u).startsWith('./') ? new Response(readFileSync(new URL(u, docs))) : real(u, ...r);
   const say = console.error; console.error = (...a) => { errors.push(a.join(' ')); say(...a); };
@@ -58,4 +59,7 @@ test('the studio page: the lessons run, and hands build', { skip }, async () => 
   button('Learn').click(); await wait(() => $('#lesson'), 'lessons'); button('Run').click(); await wait(() => /Hello from Omnifrax/.test($('.code').textContent), 'the output'); all('nav button')[0].click(); await wait(() => $('.gestures'), 'gestures'); button('Start again').click(); await wait(() => /Kind of app/.test($('.hands').textContent), 'the tray'); all('.gestures button').find((b) => /Pinch/.test(b.textContent)).click(); await wait(() => /Piece to add/.test($('.hands').textContent), 'an app from a pinch'); assert.match($('.hands .code').textContent, /"gesture":"pinch"/);
 });
 test('nothing on the way was reported as an error', { skip }, () => { assert.deepEqual(errors, []); });
-test('the pages load nothing from other places until the camera is turned on', () => { for (const f of ['index.html', 'glasses.html']) assert.ok(!/(src|href)="https?:/.test(readFileSync(new URL(f, docs), 'utf8'))); });
+test('the pages load nothing from other places until the camera is turned on', () => {
+  // A plain link to another site loads nothing until someone follows it; scripts, styles, pictures and frames would.
+  for (const f of ['index.html', 'studio.html', 'glasses.html', 'holo.html']) { const page = readFileSync(new URL(f, docs), 'utf8'); assert.doesNotMatch(page, /<(script|link|img|iframe|video|audio|source|object|embed)\b[^>]*\b(src|href|srcset|data)="(https?:)?\/\//i, f); assert.match(page, /default-src 'none'/, f); }
+});

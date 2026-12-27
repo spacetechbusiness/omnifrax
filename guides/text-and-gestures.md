@@ -19,6 +19,7 @@ It understands sentences like these:
 - *The status can be new, paid or sent.*
 - *The email is required. Remove the address. Rename item to product.*
 - *Staff see it on glasses and customers see it on the web.*
+- *Customers use it on their phone and the owner sees it on a headset.* Headset, HoloLens, Vision Pro, Meta Quest, VR, mixed reality and holographic display all mean the floating panels.
 - *Ask AI to summarise the bookings for staff.*
 - *The purpose is to plan the wedding. Contact asha@example.com.*
 

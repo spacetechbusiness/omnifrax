@@ -1,0 +1,326 @@
+{
+  "omnifrax": "0.1",
+  "app": {
+    "name": "charity",
+    "title": "Volunteers and donations",
+    "about": "People offer to help. The team records gifts. Trustees see what came in.",
+    "language": "en"
+  },
+  "targets": [
+    "web",
+    "glasses_meta",
+    "holographic"
+  ],
+  "roles": [
+    "staff",
+    "owner"
+  ],
+  "data": {
+    "volunteers": {
+      "title": "Volunteers",
+      "fields": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "maxLength": 120,
+          "personal": true,
+          "label": "Your name"
+        },
+        "phone": {
+          "type": "phone",
+          "required": true,
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ],
+          "label": "Phone"
+        },
+        "help": {
+          "type": "choice",
+          "options": [
+            "Events",
+            "Driving",
+            "Cooking",
+            "Teaching",
+            "Office work",
+            "Anything"
+          ],
+          "label": "I can help with",
+          "required": true
+        },
+        "when": {
+          "type": "choice",
+          "options": [
+            "Weekday mornings",
+            "Weekday evenings",
+            "Weekends"
+          ],
+          "label": "When",
+          "required": true
+        }
+      },
+      "can": {
+        "add": [
+          "anyone"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "keep_days": 730
+    },
+    "donations": {
+      "title": "Donations",
+      "fields": {
+        "donor": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Donor",
+          "required": true,
+          "personal": true
+        },
+        "amount": {
+          "type": "money",
+          "min": 0,
+          "label": "Amount",
+          "required": true
+        },
+        "method": {
+          "type": "choice",
+          "options": [
+            "Cash",
+            "Bank transfer",
+            "Card",
+            "Cheque"
+          ],
+          "label": "Given by",
+          "required": true
+        },
+        "gift_aid": {
+          "type": "yes_no",
+          "label": "Tax relief claimed"
+        }
+      },
+      "can": {
+        "add": [
+          "staff",
+          "owner"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "owner"
+        ],
+        "remove": [
+          "owner"
+        ]
+      },
+      "keep_days": 2555
+    }
+  },
+  "screens": [
+    {
+      "id": "home",
+      "title": "Help us",
+      "show": [
+        {
+          "kind": "text",
+          "text": "Thank you for offering your time."
+        },
+        {
+          "kind": "form",
+          "data": "volunteers",
+          "ask": [
+            "name",
+            "phone",
+            "help",
+            "when"
+          ],
+          "button": "Offer to help",
+          "thanks": "Thank you. We will call you."
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "title": "The team",
+      "for": [
+        "staff",
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "list",
+          "data": "volunteers",
+          "shows": [
+            "name",
+            "phone",
+            "help",
+            "when"
+          ],
+          "title": "Volunteers"
+        },
+        {
+          "kind": "form",
+          "data": "donations",
+          "ask": [
+            "donor",
+            "amount",
+            "method",
+            "gift_aid"
+          ],
+          "button": "Record the gift"
+        },
+        {
+          "kind": "list",
+          "data": "donations",
+          "shows": [
+            "donor",
+            "amount",
+            "method"
+          ],
+          "title": "Donations"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "for": [
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "total",
+          "data": "donations",
+          "field": "amount",
+          "title": "Donations"
+        },
+        {
+          "kind": "list",
+          "data": "donations",
+          "shows": [
+            "method",
+            "amount"
+          ],
+          "title": "Gifts"
+        },
+        {
+          "kind": "ai",
+          "use": "summarise_volunteers"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "customer",
+      "title": "Customers, on their phone",
+      "for": "anyone",
+      "on": "web",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "staff_desk",
+      "title": "Staff, at the desk",
+      "for": "staff",
+      "on": "web",
+      "screens": [
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "staff_glasses",
+      "title": "Staff, on glasses",
+      "for": "staff",
+      "on": "glasses_meta",
+      "screens": [
+        "desk"
+      ]
+    },
+    {
+      "id": "owner_web",
+      "title": "The owner, on a laptop or phone",
+      "for": "owner",
+      "on": "web",
+      "screens": [
+        "dashboard",
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "owner_glasses",
+      "title": "The owner, on glasses",
+      "for": "owner",
+      "on": "glasses_meta",
+      "screens": [
+        "dashboard"
+      ]
+    },
+    {
+      "id": "owner_holographic",
+      "title": "The owner, on a holographic display",
+      "for": "owner",
+      "on": "holographic",
+      "screens": [
+        "dashboard",
+        "desk"
+      ]
+    }
+  ],
+  "ai": [
+    {
+      "id": "summarise_volunteers",
+      "title": "Who can help, and when",
+      "does": "summarise",
+      "over": "volunteers",
+      "for": [
+        "owner"
+      ],
+      "about": "Summarise the volunteers by what they offer and when they are free",
+      "person_checks": true
+    }
+  ],
+  "rules": {
+    "purpose": "To organise volunteers and to thank donors",
+    "consent": true,
+    "contact": "Ask at the front desk, or reply to any message from us"
+  },
+  "origin": {
+    "from": "json",
+    "file": "starters/charity.omnifrax",
+    "words": [
+      "Charity or community group: People offer to help. The team records gifts. Trustees see what came in."
+    ],
+    "notes": [
+      {
+        "level": "check",
+        "text": "This is a starter. Read every screen and field, and change what doesn't fit your business"
+      },
+      {
+        "level": "check",
+        "text": "Put your own contact in the rules: it says only \"Ask at the front desk, or reply to any message from us\""
+      },
+      {
+        "level": "info",
+        "text": "Sign-in codes are made for each role the first time the app starts."
+      }
+    ]
+  }
+}

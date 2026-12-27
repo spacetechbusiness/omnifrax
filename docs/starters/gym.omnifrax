@@ -1,0 +1,340 @@
+{
+  "omnifrax": "0.1",
+  "app": {
+    "name": "gym",
+    "title": "Members and classes",
+    "about": "People book a class. Staff keep the members and their plans. The owner sees fees and full classes.",
+    "language": "en"
+  },
+  "targets": [
+    "web",
+    "glasses_meta",
+    "holographic"
+  ],
+  "roles": [
+    "staff",
+    "owner"
+  ],
+  "data": {
+    "classes": {
+      "title": "Class bookings",
+      "fields": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "maxLength": 120,
+          "personal": true,
+          "label": "Your name"
+        },
+        "phone": {
+          "type": "phone",
+          "required": true,
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ],
+          "label": "Phone"
+        },
+        "class": {
+          "type": "choice",
+          "options": [
+            "Yoga 07:00",
+            "Strength 08:00",
+            "Spin 12:30",
+            "HIIT 18:00",
+            "Pilates 19:00"
+          ],
+          "label": "Class",
+          "required": true
+        },
+        "date": {
+          "type": "date",
+          "label": "Day",
+          "required": true
+        }
+      },
+      "can": {
+        "add": [
+          "anyone"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "one_per": [
+        [
+          "name",
+          "class",
+          "date"
+        ]
+      ],
+      "keep_days": 90
+    },
+    "members": {
+      "title": "Members",
+      "fields": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "maxLength": 120,
+          "personal": true,
+          "label": "Member"
+        },
+        "phone": {
+          "type": "phone",
+          "required": true,
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ],
+          "label": "Phone"
+        },
+        "plan": {
+          "type": "choice",
+          "options": [
+            "Monthly",
+            "Quarterly",
+            "Yearly"
+          ],
+          "label": "Plan",
+          "required": true
+        },
+        "fee": {
+          "type": "money",
+          "min": 0,
+          "label": "Fee",
+          "required": true
+        },
+        "joined": {
+          "type": "date",
+          "label": "Joined"
+        }
+      },
+      "can": {
+        "add": [
+          "staff",
+          "owner"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "keep_days": 1095
+    }
+  },
+  "screens": [
+    {
+      "id": "home",
+      "title": "Book a class",
+      "show": [
+        {
+          "kind": "text",
+          "text": "Classes are open to members and guests."
+        },
+        {
+          "kind": "form",
+          "data": "classes",
+          "ask": [
+            "name",
+            "phone",
+            "class",
+            "date"
+          ],
+          "button": "Book my place",
+          "thanks": "You are booked in."
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "title": "Front desk",
+      "for": [
+        "staff",
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "list",
+          "data": "classes",
+          "shows": [
+            "date",
+            "class",
+            "name"
+          ],
+          "title": "Bookings"
+        },
+        {
+          "kind": "form",
+          "data": "members",
+          "ask": [
+            "name",
+            "phone",
+            "plan",
+            "fee",
+            "joined"
+          ],
+          "button": "Add the member"
+        },
+        {
+          "kind": "list",
+          "data": "members",
+          "shows": [
+            "name",
+            "plan",
+            "fee",
+            "joined"
+          ],
+          "title": "Members"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "for": [
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "total",
+          "data": "members",
+          "field": "fee",
+          "title": "Membership fees"
+        },
+        {
+          "kind": "list",
+          "data": "members",
+          "shows": [
+            "plan",
+            "fee",
+            "joined"
+          ],
+          "title": "Plans"
+        },
+        {
+          "kind": "ai",
+          "use": "summarise_classes"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "customer",
+      "title": "Customers, on their phone",
+      "for": "anyone",
+      "on": "web",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "staff_desk",
+      "title": "Staff, at the desk",
+      "for": "staff",
+      "on": "web",
+      "screens": [
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "staff_glasses",
+      "title": "Staff, on glasses",
+      "for": "staff",
+      "on": "glasses_meta",
+      "screens": [
+        "desk"
+      ]
+    },
+    {
+      "id": "owner_web",
+      "title": "The owner, on a laptop or phone",
+      "for": "owner",
+      "on": "web",
+      "screens": [
+        "dashboard",
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "owner_glasses",
+      "title": "The owner, on glasses",
+      "for": "owner",
+      "on": "glasses_meta",
+      "screens": [
+        "dashboard"
+      ]
+    },
+    {
+      "id": "owner_holographic",
+      "title": "The owner, on a holographic display",
+      "for": "owner",
+      "on": "holographic",
+      "screens": [
+        "dashboard",
+        "desk"
+      ]
+    }
+  ],
+  "ai": [
+    {
+      "id": "summarise_classes",
+      "title": "Which classes fill up",
+      "does": "summarise",
+      "over": "classes",
+      "for": [
+        "owner"
+      ],
+      "about": "Summarise which classes and days are most booked",
+      "person_checks": true
+    }
+  ],
+  "rules": {
+    "purpose": "To keep your place in a class and your membership",
+    "consent": true,
+    "contact": "Ask at the front desk, or reply to any message from us"
+  },
+  "origin": {
+    "from": "json",
+    "file": "starters/gym.omnifrax",
+    "words": [
+      "Gym or fitness studio: People book a class. Staff keep the members and their plans. The owner sees fees and full classes."
+    ],
+    "notes": [
+      {
+        "level": "check",
+        "text": "This is a starter. Read every screen and field, and change what doesn't fit your business"
+      },
+      {
+        "level": "check",
+        "text": "Put your own contact in the rules: it says only \"Ask at the front desk, or reply to any message from us\""
+      },
+      {
+        "level": "info",
+        "text": "Sign-in codes are made for each role the first time the app starts."
+      }
+    ]
+  }
+}

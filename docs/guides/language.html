@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>The language · Omnifrax</title>
+  <meta name="description" content="Omnifrax code and the JSON say exactly the same. You can turn one into the other without losing anything. Most people never need to write the code: it is there so that a person can read it.">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<h1 id="the-language">The language</h1>
+<p>Omnifrax code and the JSON say exactly the same. You can turn one into the other without losing anything. Most people never need to write the code: it is there so that a person can read it.</p>
+<p>A line that starts with <code>#</code> is a remark. Every block ends with <code>end</code>.</p>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#an-app">An app</a></li><li><a href="#data">Data</a></li><li><a href="#screens-and-views">Screens and views</a></li><li><a href="#logic">Logic</a></li><li><a href="#kinds-of-things">Kinds of things</a></li><li><a href="#words-that-are-built-in">Words that are built in</a></li></ol></nav>
+<h2 id="an-app">An app</h2>
+<pre class="code" tabindex="0"><code>app &quot;Green Leaf Clinic&quot;
+  about &quot;Bookings for a small clinic&quot;
+  for web, glasses_meta
+  language en
+end
+
+roles staff</code></pre>
+<p><code>for</code> names the displays: <code>web</code> (phones and computers), <code>glasses_meta</code>, <code>glasses_google</code>, and <code>holographic</code> (floating panels for headsets and holographic displays).</p>
+<h2 id="data">Data</h2>
+<pre class="code" tabindex="0"><code>data bookings &quot;Bookings&quot;
+  field name: text; required; personal; at most 120 letters
+  field phone: phone; personal; only staff
+  field time: choice of &quot;10:00&quot;, &quot;11:00&quot;; required
+  one per time
+  anyone can add
+  staff can see, change, remove
+  keep 90 days
+  before adding run check_booking
+  start with {&quot;name&quot;:&quot;Asha&quot;,&quot;time&quot;:&quot;10:00&quot;}
+end</code></pre>
+<p>Types: <code>text</code>, <code>long_text</code>, <code>number</code>, <code>whole</code>, <code>money</code>, <code>yes_no</code>, <code>date</code>, <code>time</code>, <code>date_time</code>, <code>email</code>, <code>phone</code>, <code>link</code>, <code>choice</code>, <code>rating</code>.</p>
+<ul>
+<li><code>personal</code> marks a detail about a person. <code>sensitive</code> marks health, belief, money trouble and the like.</li>
+<li><code>only staff</code> means that nobody else ever gets this field from the server.</li>
+<li><code>one per time</code> refuses a second record with the same time.</li>
+<li><code>before adding run</code> names a function of yours. If it gives back a text, the record is refused with that text.</li>
+</ul>
+<h2 id="screens-and-views">Screens and views</h2>
+<pre class="code" tabindex="0"><code>screen home &quot;Book&quot;
+  heading &quot;Welcome&quot;
+  text &quot;Pick a time that suits you.&quot;
+  form bookings asks name, phone, time button &quot;Book&quot; thanks &quot;Thank you.&quot;
+end
+
+screen desk &quot;Bookings&quot;
+  for staff
+  list bookings shows name, phone, time
+end
+
+view visitor for anyone on web shows home
+view dentist for staff on glasses_meta shows desk</code></pre>
+<p>Views are how two people see the same app differently at the same moment. Without views, everyone gets the screens their role allows.</p>
+<h2 id="logic">Logic</h2>
+<pre class="code" tabindex="0"><code>to grade with mark
+  if mark &gt;= 80
+    give back &quot;very good&quot;
+  otherwise if mark &gt;= 40
+    give back &quot;passed&quot;
+  otherwise
+    give back &quot;try again&quot;
+  end
+end
+
+when started
+  set marks to {Asha: 91, Ravi: 35}
+  for each name in keys(marks)
+    show name, grade(marks[name])
+  end
+end</code></pre>
+<div class="table"><table><thead><tr><th scope="col">Write</th><th scope="col">It does</th></tr></thead><tbody>
+<tr><td><code>set x to 5</code></td><td>Keeps a value. <code>set a, b to [1, 2]</code> fills two names</td></tr>
+<tr><td><code>show x, y</code></td><td>Writes a line, with a space between</td></tr>
+<tr><td><code>write x</code></td><td>Writes without a new line</td></tr>
+<tr><td><code>if</code> … <code>otherwise if</code> … <code>otherwise</code> … <code>end</code></td><td>Chooses</td></tr>
+<tr><td><code>for each x in list</code> … <code>end</code></td><td>Goes through a list, the letters of a text or the keys of a record</td></tr>
+<tr><td><code>repeat while test</code> … <code>end</code></td><td>Repeats. <code>after each turn</code> steps run at the end of every turn</td></tr>
+<tr><td><code>repeat once, then while test</code> … <code>end</code></td><td>Runs once before the test</td></tr>
+<tr><td><code>stop loop</code>, <code>next turn</code></td><td>Leaves the loop, or goes to its next turn</td></tr>
+<tr><td><code>give back x</code>, <code>stop here</code></td><td>Leaves a function</td></tr>
+<tr><td><code>do add(list, 5)</code></td><td>Runs something for its effect</td></tr>
+<tr><td><code>try</code> … <code>if it fails as problem</code> … <code>end</code></td><td>Carries on after an error</td></tr>
+<tr><td><code>fail with &quot;text&quot;</code></td><td>Makes an error</td></tr>
+<tr><td><code>share total</code></td><td>Lets a function change a name that lives outside it</td></tr>
+<tr><td><code>stop program</code></td><td>Ends everything</td></tr>
+</tbody></table></div>
+<p>Values: <code>5</code>, <code>2.5</code>, <code>&quot;text&quot;</code>, <code>true</code>, <code>false</code>, <code>nothing</code>, <code>[1, 2]</code>, <code>{name: &quot;Asha&quot;, age: 30}</code>.</p>
+<p>Sums: <code>+ - * / ^</code>. Tests: <code>is</code>, <code>is not</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>in</code>, <code>and</code>, <code>or</code>, <code>not</code>. Whole numbers stay exact, however large.</p>
+<p>Short forms: <code>(1 if ready otherwise 0)</code> and <code>(given x: x * 2)</code>, a little function to hand over, as in <code>map(list, (given x: x * 2))</code>.</p>
+<h2 id="kinds-of-things">Kinds of things</h2>
+<pre class="code" tabindex="0"><code>kind Account
+  when created with owner, start = 0
+    set my.owner to owner
+    set my.total to start
+  end
+  to add with amount
+    set my.total to my.total + amount
+    give back my.total
+  end
+end
+
+when started
+  set a to new Account(&quot;Asha&quot;, 10)
+  show a.add(5), a.owner
+end</code></pre>
+<h2 id="words-that-are-built-in">Words that are built in</h2>
+<p>Counting places starts at 0. A place of -1 is the last one.</p>
+<p><strong>Text:</strong> upper, lower, capital, title_case, trim, trim_start, trim_end, split, join, replace, replace_first, contains, starts_with, ends_with, position, last_position, part, letters, repeat_text, pad_left, pad_right, pad_center, code_of, letter_of, is_digits, is_letters, is_letters_or_digits, is_spaces, is_capitals, is_small_letters, to_text, with_commas, format</p>
+<p><strong>Numbers:</strong> to_number, to_whole, is_number, round, round_even, round_half_up, round_written, decimals, decimals_even, decimals_written, as_decimal, floor, ceiling, whole, abs, sign, square_root, log, log10, exp, sine, cosine, tangent, arc_tangent, divide_whole, divide_floor, remainder, modulo, smallest, largest, sum, random, random_whole, bits_and, bits_or, bits_xor</p>
+<p><strong>Lists:</strong> length, range, add, add_all, insert_at, remove_at, remove_first, remove_last, remove_value, empty, copy, fill, repeat_list, sort, sorted, sort_with, reverse, reversed, map, filter, reduce, find, any, all, count_of, unique, numbered, pairs, to_list</p>
+<p><strong>Records:</strong> keys, values, entries, has_key, value_or, remove_key, merge</p>
+<p><strong>Hybrid DSA:</strong> omni_total, omni_kth, omni_count_up_to, omni_rules. See <a href="hybrid-dsa.html">Hybrid DSA</a>.</p>
+<p><strong>Other:</strong> kind_of, ask, today, now</p>
+<p>Words that start with <code>js_</code>, <code>php_</code>, <code>old_</code>, <code>basic_</code> or <code>cobol_</code> copy a habit of an old language. The migration tool uses them, so that the output stays the same.</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/language.md">guides/language.md</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html" aria-current="page">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

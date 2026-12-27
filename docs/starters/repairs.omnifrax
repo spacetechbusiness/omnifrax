@@ -1,0 +1,357 @@
+{
+  "omnifrax": "0.1",
+  "app": {
+    "name": "repairs",
+    "title": "Service requests",
+    "about": "Customers ask for a visit. Staff plan the jobs. Technicians read them on glasses, hands free. The owner sees the work and the money.",
+    "language": "en"
+  },
+  "targets": [
+    "web",
+    "glasses_meta",
+    "holographic"
+  ],
+  "roles": [
+    "staff",
+    "owner"
+  ],
+  "data": {
+    "requests": {
+      "title": "Requests",
+      "fields": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "maxLength": 120,
+          "personal": true,
+          "label": "Your name"
+        },
+        "phone": {
+          "type": "phone",
+          "required": true,
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ],
+          "label": "Phone"
+        },
+        "address": {
+          "type": "long_text",
+          "maxLength": 2000,
+          "label": "Address",
+          "required": true,
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ]
+        },
+        "job": {
+          "type": "choice",
+          "options": [
+            "Plumbing",
+            "Electrical",
+            "Appliance",
+            "Carpentry",
+            "Cleaning",
+            "Something else"
+          ],
+          "label": "What needs doing",
+          "required": true
+        },
+        "details": {
+          "type": "long_text",
+          "maxLength": 2000,
+          "label": "Tell us more"
+        },
+        "day": {
+          "type": "date",
+          "label": "Best day"
+        }
+      },
+      "can": {
+        "add": [
+          "anyone"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "keep_days": 365
+    },
+    "jobs": {
+      "title": "Jobs",
+      "fields": {
+        "customer": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Customer",
+          "required": true,
+          "personal": true
+        },
+        "job": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Job",
+          "required": true
+        },
+        "technician": {
+          "type": "choice",
+          "options": [
+            "Ana",
+            "Ravi",
+            "Tom"
+          ],
+          "label": "Technician",
+          "required": true
+        },
+        "status": {
+          "type": "choice",
+          "options": [
+            "Planned",
+            "On the way",
+            "Done",
+            "Paid"
+          ],
+          "label": "Status",
+          "required": true,
+          "default": "Planned"
+        },
+        "charge": {
+          "type": "money",
+          "min": 0,
+          "label": "Charge"
+        }
+      },
+      "can": {
+        "add": [
+          "staff",
+          "owner"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "keep_days": 2555
+    }
+  },
+  "screens": [
+    {
+      "id": "home",
+      "title": "Book a visit",
+      "show": [
+        {
+          "kind": "text",
+          "text": "Tell us what needs doing. We will call to agree a time."
+        },
+        {
+          "kind": "form",
+          "data": "requests",
+          "ask": [
+            "name",
+            "phone",
+            "address",
+            "job",
+            "details",
+            "day"
+          ],
+          "button": "Send the request",
+          "thanks": "Thank you. We will call you today."
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "title": "Jobs",
+      "for": [
+        "staff",
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "list",
+          "data": "jobs",
+          "shows": [
+            "technician",
+            "customer",
+            "job",
+            "status",
+            "charge"
+          ],
+          "title": "Jobs"
+        },
+        {
+          "kind": "form",
+          "data": "jobs",
+          "ask": [
+            "customer",
+            "job",
+            "technician",
+            "status",
+            "charge"
+          ],
+          "button": "Plan the job"
+        },
+        {
+          "kind": "list",
+          "data": "requests",
+          "shows": [
+            "job",
+            "name",
+            "phone",
+            "address",
+            "day"
+          ],
+          "title": "New requests"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "for": [
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "total",
+          "data": "jobs",
+          "field": "charge",
+          "title": "Charged"
+        },
+        {
+          "kind": "list",
+          "data": "jobs",
+          "shows": [
+            "technician",
+            "status",
+            "charge"
+          ],
+          "title": "Work"
+        },
+        {
+          "kind": "ai",
+          "use": "summarise_jobs"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "customer",
+      "title": "Customers, on their phone",
+      "for": "anyone",
+      "on": "web",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "staff_desk",
+      "title": "Staff, at the desk",
+      "for": "staff",
+      "on": "web",
+      "screens": [
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "staff_glasses",
+      "title": "Staff, on glasses",
+      "for": "staff",
+      "on": "glasses_meta",
+      "screens": [
+        "desk"
+      ]
+    },
+    {
+      "id": "owner_web",
+      "title": "The owner, on a laptop or phone",
+      "for": "owner",
+      "on": "web",
+      "screens": [
+        "dashboard",
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "owner_glasses",
+      "title": "The owner, on glasses",
+      "for": "owner",
+      "on": "glasses_meta",
+      "screens": [
+        "dashboard"
+      ]
+    },
+    {
+      "id": "owner_holographic",
+      "title": "The owner, on a holographic display",
+      "for": "owner",
+      "on": "holographic",
+      "screens": [
+        "dashboard",
+        "desk"
+      ]
+    }
+  ],
+  "ai": [
+    {
+      "id": "summarise_jobs",
+      "title": "How the work stands",
+      "does": "summarise",
+      "over": "jobs",
+      "for": [
+        "owner"
+      ],
+      "about": "Summarise the jobs by status and technician",
+      "person_checks": true
+    }
+  ],
+  "rules": {
+    "purpose": "To come to you, do the job and send you the bill",
+    "consent": true,
+    "contact": "Ask at the front desk, or reply to any message from us"
+  },
+  "origin": {
+    "from": "json",
+    "file": "starters/repairs.omnifrax",
+    "words": [
+      "Repairs and home services: Customers ask for a visit. Staff plan the jobs. Technicians read them on glasses, hands free. The owner sees the work and the money."
+    ],
+    "notes": [
+      {
+        "level": "check",
+        "text": "This is a starter. Read every screen and field, and change what doesn't fit your business"
+      },
+      {
+        "level": "check",
+        "text": "Put your own contact in the rules: it says only \"Ask at the front desk, or reply to any message from us\""
+      },
+      {
+        "level": "info",
+        "text": "Sign-in codes are made for each role the first time the app starts."
+      }
+    ]
+  }
+}

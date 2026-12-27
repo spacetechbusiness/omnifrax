@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="608" viewBox="0 0 760 608" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title id="title">How long each task takes in Omnifrax 0.1.0 and 0.2.0</title>
+<desc id="desc">Find a ticket number by its rank, among a million: 143 µs in 0.1.0, 27.5 ns in 0.2.0, 5,185× faster. A new list of a million meter readings: its first 3 rank questions: 368 ms in 0.1.0, 5.58 ms in 0.2.0, 66× faster. Add a price, then show the new total: 200 times, among 10,000: 1.83 s in 0.1.0, 107 µs in 0.2.0, 17,055× faster. Save 3,000 records: 14.2 s in 0.1.0, 62.1 ms in 0.2.0, 230× faster. 1,000 people send a form to the server: 2.79 s in 0.1.0, 15.3 ms in 0.2.0, 183× faster. A live dashboard: 500 new records, each shown at once: 1.44 s in 0.1.0, 9.27 ms in 0.2.0, 155× faster. The server adds up 1,000 records: 479 µs in 0.1.0, 2.14 µs in 0.2.0, 224× faster. Find one record by its id, among 10,000: 116 µs in 0.1.0, 958 ns in 0.2.0, 121× faster. Move 87 lines of Python into Omnifrax: 28.2 ms in 0.1.0, 5.2 ms in 0.2.0, 5.4× faster. Write that program out again as Java: 20.3 ms in 0.1.0, 1.76 ms in 0.2.0, 12× faster.</desc>
+<style>
+.bg{fill:#ffffff}.t1{fill:#191919}.t2{fill:#666666}.grid{stroke:#e7e7e7}.axis,.link{stroke:#c2c2c2}.before{fill:#84b9f3}.after{fill:#1757ac}.ring{stroke:#ffffff}
+@media (prefers-color-scheme:dark){.bg{fill:#191919}.t1{fill:#efefef}.t2{fill:#9c9c9c}.grid{stroke:#303030}.axis,.link{stroke:#474747}.before{fill:#1757ac}.after{fill:#6aabf1}.ring{stroke:#191919}}
+text{font-size:13px}.small{font-size:12px}.title{font-size:17px;font-weight:600}.gain{font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+<rect class="bg" width="760" height="608" rx="12"/>
+<text class="t1 title" x="24" y="34">How long each task takes</text>
+<text class="t2" x="24" y="56">Omnifrax 0.1.0 and 0.2.0 on the same laptop. Further left is faster.</text>
+<text class="t2" x="24" y="74">Each gridline is ten times longer than the one before.</text>
+<circle class="before ring" cx="620" cy="30" r="5" stroke-width="2"/><text class="t2" x="630" y="34">0.1.0</text>
+<circle class="after ring" cx="684" cy="30" r="5" stroke-width="2"/><text class="t2" x="694" y="34">0.2.0</text>
+<line class="grid" x1="336.0" x2="336.0" y1="90" y2="556" stroke-width="1"/>
+<text class="t2 small" x="336.0" y="576" text-anchor="middle">10 ns</text>
+<line class="grid" x1="365.6" x2="365.6" y1="90" y2="556" stroke-width="1"/>
+<line class="grid" x1="395.2" x2="395.2" y1="90" y2="556" stroke-width="1"/>
+<text class="t2 small" x="395.2" y="576" text-anchor="middle">1 µs</text>
+<line class="grid" x1="424.8" x2="424.8" y1="90" y2="556" stroke-width="1"/>
+<line class="grid" x1="454.4" x2="454.4" y1="90" y2="556" stroke-width="1"/>
+<text class="t2 small" x="454.4" y="576" text-anchor="middle">100 µs</text>
+<line class="grid" x1="484.0" x2="484.0" y1="90" y2="556" stroke-width="1"/>
+<line class="grid" x1="513.6" x2="513.6" y1="90" y2="556" stroke-width="1"/>
+<text class="t2 small" x="513.6" y="576" text-anchor="middle">10 ms</text>
+<line class="grid" x1="543.2" x2="543.2" y1="90" y2="556" stroke-width="1"/>
+<line class="grid" x1="572.8" x2="572.8" y1="90" y2="556" stroke-width="1"/>
+<text class="t2 small" x="572.8" y="576" text-anchor="middle">1 s</text>
+<line class="grid" x1="602.4" x2="602.4" y1="90" y2="556" stroke-width="1"/>
+<line class="grid" x1="632.0" x2="632.0" y1="90" y2="556" stroke-width="1"/>
+<text class="t2 small" x="632.0" y="576" text-anchor="middle">100 s</text>
+<line class="axis" x1="336" x2="632" y1="556" y2="556" stroke-width="1"/>
+<text class="t2 small" x="736" y="86" text-anchor="end">Faster</text>
+<text class="t1"><tspan x="24" y="113.5">Find a ticket number by its rank,</tspan><tspan x="24" y="129.5">among a million</tspan></text>
+<line class="link" x1="349.0" x2="459.0" y1="117" y2="117" stroke-width="2" stroke-linecap="round"/>
+<circle class="before ring" cx="459.0" cy="117" r="5" stroke-width="2"/>
+<circle class="after ring" cx="349.0" cy="117" r="5" stroke-width="2"/>
+<text class="t1 gain" x="736" y="121.5" text-anchor="end">5,185×</text>
+<text class="t1"><tspan x="24" y="159.5">A new list of a million meter readings:</tspan><tspan x="24" y="175.5">its first 3 rank questions</tspan></text>
+<line class="link" x1="506.1" x2="559.9" y1="163" y2="163" stroke-width="2" stroke-linecap="round"/>
+<circle class="before ring" cx="559.9" cy="163" r="5" stroke-width="2"/>
+<circle class="after ring" cx="506.1" cy="163" r="5" stroke-width="2"/>
+<text class="t1 gain" x="736" y="167.5" text-anchor="end">66×</text>
+<text class="t1"><tspan x="24" y="205.5">Add a price, then show the new total:</tspan><tspan x="24" y="221.5">200 times, among 10,000</tspan></text>
+<line class="link" x1="455.3" x2="580.6" y1="209" y2="209" stroke-width="2" stroke-linecap="round"/>
+<circle class="before ring" cx="580.6" cy="209" r="5" stroke-width="2"/>
+<circle class="after ring" cx="455.3" cy="209" r="5" stroke-width="2"/>
+<text class="t1 gain" x="736" y="213.5" text-anchor="end">17,055×</text>
+<text class="t1"><tspan x="24" y="259.5">Save 3,000 records</tspan></text>
+<line class="link" x1="537.1" x2="607.0" y1="255" y2="255" stroke-width="2" stroke-linecap="round"/>
+<circle class="before ring" cx="607.0" cy="255" r="5" stroke-width="2"/>
+<circle class="after ring" cx="537.1" cy="255" r="5" stroke-width="2"/>
+<text class="t1 gain" x="736" y="259.5" text-anchor="end">230×</text>
+<text class="t1"><tspan x="24" y="305.5">1,000 people send a form to the server</tspan></text>
+<line class="link" x1="519.0" x2="586.0" y1="301" y2="301" stroke-width="2" stroke-linecap="round"/>
+<circle class="before ring" cx="586.0" cy="301" r="5" stroke-width="2"/>
+<circle class="after ring" cx="519.0" cy="301" r="5" stroke-width="2"/>
+<text class="t1 gain" x="736" y="305.5" text-anchor="end">183×</text>
+<text class="t1"><tspan x="24" y="343.5">A live dashboard: 500 new records,</tspan><tspan x="24" y="359.5">each shown at once</tspan></text>
+<line class="link" x1="512.6" x2="577.5" y1="347" y2="347" stroke-width="2" stroke-linecap="round"/>
+<circle class="before ring" cx="577.5" cy="347" r="5" stroke-width="2"/>
+<circle class="after ring" cx="512.6" cy="347" r="5" stroke-width="2"/>
+<text class="t1 gain" x="736" y="351.5" text-anchor="end">155×</text>
+<text class="t1"><tspan x="24" y="397.5">The server adds up 1,000 records</tspan></text>
+<line class="link" x1="405.0" x2="474.5" y1="393" y2="393" stroke-width="2" stroke-linecap="round"/>
+<circle class="before ring" cx="474.5" cy="393" r="5" stroke-width="2"/>
+<circle class="after ring" cx="405.0" cy="393" r="5" stroke-width="2"/>
+<text class="t1 gain" x="736" y="397.5" text-anchor="end">224×</text>
+<text class="t1"><tspan x="24" y="443.5">Find one record by its id, among 10,000</tspan></text>
+<line class="link" x1="394.6" x2="456.3" y1="439" y2="439" stroke-width="2" stroke-linecap="round"/>
+<circle class="before ring" cx="456.3" cy="439" r="5" stroke-width="2"/>
+<circle class="after ring" cx="394.6" cy="439" r="5" stroke-width="2"/>
+<text class="t1 gain" x="736" y="443.5" text-anchor="end">121×</text>
+<text class="t1"><tspan x="24" y="489.5">Move 87 lines of Python into Omnifrax</tspan></text>
+<line class="link" x1="505.2" x2="526.9" y1="485" y2="485" stroke-width="2" stroke-linecap="round"/>
+<circle class="before ring" cx="526.9" cy="485" r="5" stroke-width="2"/>
+<circle class="after ring" cx="505.2" cy="485" r="5" stroke-width="2"/>
+<text class="t1 gain" x="736" y="489.5" text-anchor="end">5.4×</text>
+<text class="t1"><tspan x="24" y="535.5">Write that program out again as Java</tspan></text>
+<line class="link" x1="491.3" x2="522.7" y1="531" y2="531" stroke-width="2" stroke-linecap="round"/>
+<circle class="before ring" cx="522.7" cy="531" r="5" stroke-width="2"/>
+<circle class="after ring" cx="491.3" cy="531" r="5" stroke-width="2"/>
+<text class="t1 gain" x="736" y="535.5" text-anchor="end">12×</text>
+</svg>

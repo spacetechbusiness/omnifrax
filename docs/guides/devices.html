@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Devices · Omnifrax</title>
+  <meta name="description" content="One approved app is drawn for each kind of screen. The JSON says what people see, never where on a screen, so each device can draw it its own way: a page, one card at a time on glasses, or panels…">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<h1 id="devices">Devices</h1>
+<p>One approved app is drawn for each kind of screen. The JSON says <em>what</em> people see, never <em>where on a screen</em>, so each device can draw it its own way: a page, one card at a time on glasses, or panels floating in space.</p>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#at-a-glance">At a glance</a></li><li><a href="#browsers">Browsers</a></li><li><a href="#phones-an-app-without-an-app-store">Phones: an app without an app store</a></li><li><a href="#glasses">Glasses</a></li><li><a href="#headsets-and-holographic-displays">Headsets and holographic displays</a></li><li><a href="#everyone">Everyone</a></li></ol></nav>
+<h2 id="at-a-glance">At a glance</h2>
+<div class="table"><table><thead><tr><th scope="col">Device</th><th scope="col">How the app reaches it</th><th scope="col">Status</th><th scope="col">How it was tested for 0.2.0</th></tr></thead><tbody>
+<tr><td>Computers: Windows, macOS, Linux, ChromeOS</td><td>Any current browser</td><td>Ready</td><td>Microsoft Edge on Windows 11, by the end-to-end tests</td></tr>
+<tr><td>Android phones and tablets</td><td>The browser. It installs as an app (<strong>Install app</strong>) and opens offline</td><td>Ready</td><td>Edge pretending to be a Pixel 7: its screen size, touch and browser name</td></tr>
+<tr><td>iPhone and iPad</td><td>Safari. <strong>Share</strong>, then <strong>Add to Home Screen</strong></td><td>Ready</td><td>Edge pretending to be an iPhone 13. That is Chrome's engine, not Safari's</td></tr>
+<tr><td>Meta Ray-Ban Display</td><td>A web app added in the Meta AI app, at <code>/glasses.html</code></td><td>Ready, as a web page</td><td>A 600 by 600 window, with only the arrow keys, Enter and Escape</td></tr>
+<tr><td>Google's display glasses</td><td>An Android app from the Kotlin starting point in the zip</td><td>Preview</td><td>Never compiled. It needs Android Studio and Google's preview tools</td></tr>
+<tr><td>Headsets with a browser: Meta Quest, Pico and others</td><td>Floating panels. <strong>Open in the room</strong> where the headset offers WebXR with AR</td><td>Ready in the browser</td><td>Edge with a Quest browser's name. Not on a headset</td></tr>
+<tr><td>Holographic and 3D displays</td><td>Floating panels in a browser</td><td>Panels only</td><td>Not on a device</td></tr>
+</tbody></table></div>
+<p><strong>Nothing in this release was tried on a physical phone, glasses or headset.</strong> The tests emulate each one in a real browser: the screen size, touch, the browser's name and the keys. Please try your app on the devices your customers use before you rely on it, and open <a href="https://spacetechbusiness.github.io/omnifrax/studio.html#test">Test this device</a> on each one.</p>
+<h2 id="browsers">Browsers</h2>
+<p>The apps and the studio need a browser from 2022 or later:</p>
+<div class="table"><table><thead><tr><th scope="col">Browser</th><th scope="col">Version</th></tr></thead><tbody>
+<tr><td>Chrome, Edge, Samsung Internet, Opera</td><td>98 or later</td></tr>
+<tr><td>Safari on iPhone, iPad and Mac</td><td>15.4 or later</td></tr>
+<tr><td>Firefox</td><td>103 or later</td></tr>
+</tbody></table></div>
+<p>An older browser shows a short message that says what to update, instead of a blank page. A few finishing touches need a browser from 2023 or later, and are simply left out before that: the black edge around the glasses page, and side panels that can't be reached by mistake.</p>
+<h2 id="phones-an-app-without-an-app-store">Phones: an app without an app store</h2>
+<p>Every page Omnifrax makes is a progressive web app. It has a name, an icon, a colour and a small service worker, so phones can install it:</p>
+<ul>
+<li><strong>Android:</strong> Chrome shows <strong>Install app</strong>, or it is in the menu.</li>
+<li><strong>iPhone and iPad:</strong> in Safari, <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</li>
+</ul>
+<p>It then opens full screen, like an app. Pages already seen open without a connection. Data always comes fresh from the server and is never kept in the offline copy.</p>
+<p>To put the app in Google Play or the App Store, wrap the same web app: Google's Bubblewrap makes a Trusted Web Activity for Play, and Capacitor makes a project for both stores. Omnifrax doesn't do this for you yet, and the stores have their own review rules.</p>
+<h2 id="glasses">Glasses</h2>
+<p><strong>Meta Ray-Ban Display</strong> runs web apps. Each app Omnifrax builds has a page for it, <code>glasses.html</code>: 600 by 600, one card at a time, large type, black (which is see-through on that display), and moved with four directions, one press and Back, the way the wristband sends them. See <a href="glasses.html">Glasses</a> for how to add it to the glasses.</p>
+<p><strong>Google's display glasses</strong> run Android apps. When an app names <code>glasses_google</code>, the zip has an <code>android/</code> folder with a starting point in Kotlin. It was written from Google's public guides and has not been compiled.</p>
+<h2 id="headsets-and-holographic-displays">Headsets and holographic displays</h2>
+<p>Name <code>holographic</code> as a target, or say it in words, such as <em>the owner sees it on a headset</em>, <em>also on Vision Pro</em> or <em>it should work in mixed reality</em>. The app then draws each screen as a panel in an arc around the person:</p>
+<ul>
+<li>The front panel is the one in use. The side panels lean away and can't be reached by mistake.</li>
+<li>Left and right arrows, Page Up and Page Down, a swipe, a click on a side panel, or the buttons below turn them.</li>
+<li>A headset's browser gets the panels without being asked. Others can ask with <code>?on=holographic</code> in the address.</li>
+<li>Where the headset's browser offers WebXR with AR and a DOM overlay, <strong>Open in the room</strong> places the panels in the person's real room. Elsewhere they float in the page.</li>
+<li>With less motion asked for in the system settings, they turn without animation.</li>
+</ul>
+<p>On a flat screen the panels are drawn in perspective. Holographic displays that need several views of the same picture at once, such as light-field displays, aren't supported yet.</p>
+<p>Try it: <a href="https://spacetechbusiness.github.io/omnifrax/holo.html">floating panels demo</a>.</p>
+<h2 id="everyone">Everyone</h2>
+<p>On every device the apps use real buttons and form fields, labels that screen readers say, focus that can be seen, large touch targets, and the system's dark mode, larger text and high-contrast colours. The studio's <strong>Test this device</strong> lists what a device offers: storage, voice, the camera, AR, touch and installing.</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/devices.md">guides/devices.md</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html" aria-current="page">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

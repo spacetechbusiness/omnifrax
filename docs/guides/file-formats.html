@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>File formats · Omnifrax</title>
+  <meta name="description" content="One Omnifrax app can be kept in three files. They say the same thing to three kinds of readers.">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<h1 id="file-formats">File formats</h1>
+<p>One Omnifrax app can be kept in three files. They say the same thing to three kinds of readers.</p>
+<div class="table"><table><thead><tr><th scope="col">Ending</th><th scope="col">What it is</th><th scope="col">Who it is for</th><th scope="col">Media type</th></tr></thead><tbody>
+<tr><td><code>.omnifrax</code></td><td>The JSON document</td><td>Machines, AI models, JSON Schema tools and the server. It keeps the approval</td><td><code>application/vnd.omnifrax+json</code></td></tr>
+<tr><td><code>.of</code></td><td>Omnifrax code</td><td>People who read code</td><td><code>text/vnd.omnifrax</code></td></tr>
+<tr><td><code>.md</code></td><td>Plain words, in Markdown</td><td>Anyone: a partner, an accountant, a lawyer</td><td><code>text/markdown</code></td></tr>
+</tbody></table></div>
+<p>Files from version 0.1 still open: <code>.omnifrax.json</code> and <code>.json</code> are documents, and <code>.omni</code> is Omnifrax code.</p>
+<p>The two media types are names Omnifrax uses for itself. They aren't registered with IANA. The studio server sends them. An app that Omnifrax builds never serves its own <code>app.omnifrax</code>, <code>app.of</code> or <code>app.md</code> to visitors.</p>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-json-document-omnifrax">The JSON document: .omnifrax</a></li><li><a href="#omnifrax-code-of">Omnifrax code: .of</a></li><li><a href="#plain-words-md">Plain words: .md</a></li><li><a href="#turning-one-into-another">Turning one into another</a></li><li><a href="#in-your-editor">In your editor</a></li><li><a href="#in-git">In git</a></li></ol></nav>
+<h2 id="the-json-document-omnifrax">The JSON document: <code>.omnifrax</code></h2>
+<p>This is the app. Everything else is made from it.</p>
+<pre class="code" tabindex="0"><code class="language-json">{
+  &quot;omnifrax&quot;: &quot;0.1&quot;,
+  &quot;app&quot;: { &quot;name&quot;: &quot;expenses&quot;, &quot;title&quot;: &quot;Expenses&quot;, &quot;language&quot;: &quot;en&quot; },
+  &quot;targets&quot;: [&quot;web&quot;],
+  &quot;roles&quot;: [&quot;owner&quot;],
+  &quot;data&quot;: { &quot;expenses&quot;: { &quot;title&quot;: &quot;Expenses&quot;, &quot;fields&quot;: { &quot;item&quot;: { &quot;type&quot;: &quot;text&quot;, &quot;maxLength&quot;: 200 }, &quot;amount&quot;: { &quot;type&quot;: &quot;money&quot;, &quot;min&quot;: 0 } } } },
+  &quot;screens&quot;: [{ &quot;id&quot;: &quot;home&quot;, &quot;title&quot;: &quot;Add&quot;, &quot;for&quot;: [&quot;owner&quot;], &quot;show&quot;: [{ &quot;kind&quot;: &quot;form&quot;, &quot;data&quot;: &quot;expenses&quot;, &quot;ask&quot;: [&quot;item&quot;, &quot;amount&quot;] }] }],
+  &quot;approval&quot;: { &quot;by&quot;: &quot;Asha&quot;, &quot;at&quot;: &quot;2026-12-26T12:00:00.000Z&quot;, &quot;fingerprint&quot;: &quot;…&quot; }
+}</code></pre>
+<ul>
+<li><code>&quot;omnifrax&quot;: &quot;0.1&quot;</code> is the version of the format. Omnifrax 0.2.0 reads and writes the same format.</li>
+<li>The layout is a JSON Schema (2020-12): <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/schema/omnifrax.schema.json"><code>schema/omnifrax.schema.json</code></a>, also at <a href="https://spacetechbusiness.github.io/omnifrax/omnifrax.schema.json">https://spacetechbusiness.github.io/omnifrax/omnifrax.schema.json</a>. Any JSON Schema tool can check a file against it. See <a href="json-schema.html">The JSON layout</a>.</li>
+<li><code>approval</code> holds who approved it, when, and a SHA-256 fingerprint of the rest of the document, with its keys sorted. Change anything and the fingerprint no longer matches, so the server refuses to start until a person approves it again.</li>
+</ul>
+<h3 id="made-by-an-ai-model">Made by an AI model</h3>
+<p>An AI model can write a <code>.omnifrax</code> file: give it the schema, and check what it writes against the schema. Then a person reads it, with <code>omnifrax check app.omnifrax</code> or in the studio, and approves it. A model can't approve: approval needs a person's name, and the studio and command line ask for it.</p>
+<h2 id="omnifrax-code-of">Omnifrax code: <code>.of</code></h2>
+<p>The same app as the JSON above, as text that a person can read top to bottom. This is exactly what Omnifrax writes for it.</p>
+<pre class="code" tabindex="0"><code>app &quot;Expenses&quot;
+  name expenses
+  for web
+  language en
+end
+
+roles owner
+
+data expenses &quot;Expenses&quot;
+  field item: text; at most 200 letters
+  field amount: money; from 0
+end
+
+screen home &quot;Add&quot;
+  for owner
+  form expenses asks item, amount
+end</code></pre>
+<ul>
+<li>It is written only from an approved document, so code that people pass around was read by someone first.</li>
+<li>It turns back into JSON with nothing lost, except the order of the keys.</li>
+<li>It doesn't hold the approval. A document read back from <code>.of</code> code has to be approved again.</li>
+<li><a href="language.html">The language</a> describes every line.</li>
+</ul>
+<h2 id="plain-words-md">Plain words: <code>.md</code></h2>
+<p>A page that says what the app does, who can see what, and what each list keeps, with a table per list. It is for reading only: Omnifrax doesn't read <code>.md</code> back.</p>
+<h2 id="turning-one-into-another">Turning one into another</h2>
+<pre class="code" tabindex="0"><code>omnifrax convert clinic.omnifrax clinic.of       # Omnifrax code; needs an approval
+omnifrax convert clinic.of clinic.omnifrax       # back to JSON, to approve again
+omnifrax convert clinic.omnifrax clinic.md       # plain words
+omnifrax convert payroll.cob payroll.omnifrax    # old code in
+omnifrax convert clinic.omnifrax clinic.sql      # out to .mjs, .py, .java, .html or .sql</code></pre>
+<p>In the studio, <strong>Take it with you</strong> downloads all three, and <strong>Open a saved app</strong> opens <code>.omnifrax</code> and <code>.of</code> files. When the studio is installed as an app on a computer with Chrome or Edge, it offers to open those files from the file manager too.</p>
+<p>In JavaScript:</p>
+<pre class="code" tabindex="0"><code class="language-js">import { readDocument, writeDocument, formatOf, fileName } from './omnifrax_studio.js';
+
+const doc = readDocument(text, 'clinic.of');   // .omnifrax, .of, or a file from 0.1
+formatOf('clinic.of');                          // 'of'
+await writeDocument(approvedDoc, 'md');         // 'omnifrax', 'of' or 'md'
+fileName(approvedDoc, 'of');                    // 'clinic.of'</code></pre>
+<h2 id="in-your-editor">In your editor</h2>
+<p><a href="https://github.com/spacetechbusiness/omnifrax/tree/main/editors/vscode-omnifrax"><code>editors/vscode-omnifrax</code></a> is a Visual Studio Code extension. It colours <code>.of</code> code, and checks <code>.omnifrax</code> files against the schema as you type, without going online.</p>
+<h2 id="in-git">In git</h2>
+<p>The repository's <code>.gitattributes</code> keeps both kinds with LF line endings, shows <code>.omnifrax</code> as JSON on GitHub, and keeps <code>.of</code> out of GitHub's language count.</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/file-formats.md">guides/file-formats.md</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html" aria-current="page">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

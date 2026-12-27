@@ -4,7 +4,7 @@ import { looksPersonal } from './rules.js';
 const word = (r) => r === 'anyone' ? 'anyone' : r.replaceAll('_', ' ');
 const list = (a) => a.length < 2 ? a[0] || 'nobody' : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const DEVICE = { web: 'the web', glasses_meta: 'Meta\'s display glasses', glasses_google: 'Google\'s display glasses (preview)', holographic: 'holographic displays (planned)' };
+const DEVICE = { web: 'the web', glasses_meta: 'Meta\'s display glasses', glasses_google: 'Google\'s display glasses (preview)', holographic: 'headsets and holographic displays, as floating panels' };
 
 /** Gives [{ about, lines: [sentence] }]. */
 export function describe(doc) {

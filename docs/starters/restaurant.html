@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Tables and orders: Restaurant or cafe · Omnifrax</title>
+  <meta name="description" content="Guests reserve a table and see the menu. Waiters take orders. The kitchen reads them on glasses. The owner sees the day's sales.">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<p class="eyebrow">Business starter · Restaurant or cafe</p>
+<h1 id="tables-and-orders">Tables and orders</h1>
+<p>Guests reserve a table and see the menu. Waiters take orders. The kitchen reads them on glasses. The owner sees the day's sales.</p>
+<p class="actions"><a class="button" href="../studio.html?starter=restaurant">Open it in the studio</a> <a class="button quiet" href="restaurant.omnifrax" download>Download the JSON</a></p>
+<ul>
+<li>Made for: Web and phones, Meta display glasses, Holographic and 3D displays</li>
+<li>People who sign in: staff, owner</li>
+<li>Not approved yet. Nothing is built from it until a person approves it.</li>
+<li>Made from a JSON document (starters/restaurant.omnifrax)</li>
+</ul>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-app">The app</a></li><li><a href="#reservations">Reservations</a></li><li><a href="#orders">Orders</a></li><li><a href="#menu">Menu</a></li><li><a href="#views-at-the-same-moment">Views at the same moment</a></li><li><a href="#ai">AI</a></li><li><a href="#rules">Rules</a></li><li><a href="#what-each-list-keeps">What each list keeps</a></li><li><a href="#checks">Checks</a></li></ol></nav>
+<h2 id="the-app">The app</h2>
+<ul>
+<li>It's called Tables and orders.</li>
+<li>It's made for the web, Meta's display glasses and headsets and holographic displays, as floating panels.</li>
+<li>It has 3 screens: Reserve a table, Service (only staff and owner) and Dashboard (only owner).</li>
+<li>Staff and owner sign in with a code.</li>
+</ul>
+<h2 id="reservations">Reservations</h2>
+<ul>
+<li>It keeps Your name, Phone, Day, Time, How many people and Anything we should know (optional).</li>
+<li>Anyone can add. Staff and owner can see. Staff and owner can change. Staff and owner can remove.</li>
+<li>Only staff and owner can see Phone.</li>
+<li>Records are deleted after 60 days.</li>
+</ul>
+<h2 id="orders">Orders</h2>
+<ul>
+<li>It keeps Table, What they ordered, Bill (optional) and Status.</li>
+<li>Staff and owner can add. Staff and owner can see. Staff and owner can change. Staff and owner can remove.</li>
+<li>Records are deleted after 400 days.</li>
+</ul>
+<h2 id="menu">Menu</h2>
+<ul>
+<li>It keeps Dish, Price and Vegetarian (optional).</li>
+<li>Owner can add. Anyone can see. Owner can change. Owner can remove.</li>
+<li>It starts with 4 records.</li>
+</ul>
+<h2 id="views-at-the-same-moment">Views at the same moment</h2>
+<ul>
+<li>Anyone on the web: Reserve a table.</li>
+<li>Staff on the web: Service and Reserve a table.</li>
+<li>Staff on Meta's display glasses: Service.</li>
+<li>Owner on the web: Dashboard, Service and Reserve a table.</li>
+<li>Owner on Meta's display glasses: Dashboard.</li>
+<li>Owner on headsets and holographic displays, as floating panels: Dashboard and Service.</li>
+</ul>
+<h2 id="ai">AI</h2>
+<ul>
+<li>How the service went: summarise Orders, for owner. A person checks each answer.</li>
+</ul>
+<h2 id="rules">Rules</h2>
+<ul>
+<li>Details are collected to keep your table and to call you if we need to.</li>
+<li>People agree before their details are kept, and get a code to see or delete them.</li>
+<li>Questions go to Ask at the front desk, or reply to any message from us.</li>
+</ul>
+<h2 id="what-each-list-keeps">What each list keeps</h2>
+<h3 id="reservations-1">Reservations</h3>
+<div class="table"><table><thead><tr><th scope="col">Field</th><th scope="col">Kind</th><th scope="col">Needed</th><th scope="col">Who can see it</th></tr></thead><tbody>
+<tr><td>Your name</td><td>text</td><td>yes</td><td>everyone who can see the list</td></tr>
+<tr><td>Phone</td><td>phone number</td><td>yes</td><td>staff, owner</td></tr>
+<tr><td>Day</td><td>date</td><td>yes</td><td>everyone who can see the list</td></tr>
+<tr><td>Time</td><td>one of a list: 12:00, 13:00, 14:00, 19:00, 20:00, 21:00</td><td>yes</td><td>everyone who can see the list</td></tr>
+<tr><td>How many people</td><td>whole number</td><td>yes</td><td>everyone who can see the list</td></tr>
+<tr><td>Anything we should know</td><td>longer text</td><td>no</td><td>everyone who can see the list</td></tr>
+</tbody></table></div>
+<h3 id="orders-1">Orders</h3>
+<div class="table"><table><thead><tr><th scope="col">Field</th><th scope="col">Kind</th><th scope="col">Needed</th><th scope="col">Who can see it</th></tr></thead><tbody>
+<tr><td>Table</td><td>whole number</td><td>yes</td><td>everyone who can see the list</td></tr>
+<tr><td>What they ordered</td><td>longer text</td><td>yes</td><td>everyone who can see the list</td></tr>
+<tr><td>Bill</td><td>amount of money</td><td>no</td><td>everyone who can see the list</td></tr>
+<tr><td>Status</td><td>one of a list: New, Cooking, Served, Paid</td><td>yes</td><td>everyone who can see the list</td></tr>
+</tbody></table></div>
+<h3 id="menu-1">Menu</h3>
+<div class="table"><table><thead><tr><th scope="col">Field</th><th scope="col">Kind</th><th scope="col">Needed</th><th scope="col">Who can see it</th></tr></thead><tbody>
+<tr><td>Dish</td><td>text</td><td>yes</td><td>everyone who can see the list</td></tr>
+<tr><td>Price</td><td>amount of money</td><td>yes</td><td>everyone who can see the list</td></tr>
+<tr><td>Vegetarian</td><td>yes or no</td><td>no</td><td>everyone who can see the list</td></tr>
+</tbody></table></div>
+<h2 id="checks">Checks</h2>
+<ul>
+<li><strong>Please check</strong>: This is a starter. Read every screen and field, and change what doesn't fit your business</li>
+<li><strong>Please check</strong>: Put your own contact in the rules: it says only &quot;Ask at the front desk, or reply to any message from us&quot;</li>
+<li><strong>Note</strong>: Sign-in codes are made for each role the first time the app starts.</li>
+<li><strong>Good</strong>: Personal details are hidden from people who shouldn't see them</li>
+<li><strong>Good</strong>: How the service went always says that its answer was made by AI, or made without it (EU AI Act, Article 50)</li>
+</ul>
+<p>These checks help. They aren't legal advice.</p>
+<hr>
+<p>Made with <a href="https://spacetechbusiness.github.io/omnifrax/">Omnifrax</a>. The same app is kept as JSON (<code>.omnifrax</code>) and as Omnifrax code (<code>.of</code>).</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/src/understand/starters.js">src/understand/starters.js</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Business starters"><h2>Business starters</h2><ul><li><a href="../starters/clinic.html">Clinic or practice</a></li><li><a href="../starters/salon.html">Salon, barber or spa</a></li><li><a href="../starters/restaurant.html" aria-current="page">Restaurant or cafe</a></li><li><a href="../starters/shop.html">Shop or online store</a></li><li><a href="../starters/school.html">School, tutor or training centre</a></li><li><a href="../starters/gym.html">Gym or fitness studio</a></li><li><a href="../starters/real_estate.html">Real estate agency</a></li><li><a href="../starters/repairs.html">Repairs and home services</a></li><li><a href="../starters/events.html">Events and tickets</a></li><li><a href="../starters/hotel.html">Hotel, guest house or homestay</a></li><li><a href="../starters/agency.html">Agency or consultancy</a></li><li><a href="../starters/charity.html">Charity or community group</a></li><li><a href="../starters/delivery.html">Delivery and logistics</a></li></ul><h2>Guides</h2><ul><li><a href="../guides/index.html">All guides</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/file-formats.html">File formats</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

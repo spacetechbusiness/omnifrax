@@ -1,0 +1,102 @@
+{
+  "omnifrax": "0.1",
+  "app": {
+    "name": "expenses",
+    "title": "Expenses",
+    "language": "en"
+  },
+  "targets": [
+    "web"
+  ],
+  "screens": [
+    {
+      "id": "home",
+      "title": "Add",
+      "for": [
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "form",
+          "data": "expenses",
+          "ask": [
+            "item",
+            "amount",
+            "date"
+          ],
+          "button": "Add expense"
+        }
+      ]
+    },
+    {
+      "id": "expenses",
+      "title": "Expenses",
+      "for": [
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "list",
+          "data": "expenses",
+          "shows": [
+            "item",
+            "amount",
+            "date"
+          ]
+        },
+        {
+          "kind": "total",
+          "data": "expenses",
+          "field": "amount"
+        }
+      ]
+    }
+  ],
+  "origin": {
+    "from": "sentence",
+    "words": [
+      "I want to track my expenses with item, amount and date"
+    ],
+    "notes": []
+  },
+  "roles": [
+    "owner"
+  ],
+  "data": {
+    "expenses": {
+      "title": "Expenses",
+      "fields": {
+        "item": {
+          "type": "text",
+          "maxLength": 200
+        },
+        "amount": {
+          "type": "money",
+          "min": 0
+        },
+        "date": {
+          "type": "date"
+        }
+      },
+      "can": {
+        "add": [
+          "owner"
+        ],
+        "see": [
+          "owner"
+        ],
+        "change": [
+          "owner"
+        ],
+        "remove": [
+          "owner"
+        ]
+      }
+    }
+  },
+  "approval": {
+    "by": "The Omnifrax examples",
+    "at": "2026-12-26T12:00:00.000Z",
+    "fingerprint": "883d65cb8cc10ee116a3f03dfcccd0ef5d1702ee3c00672bb13ec5c8d0575224"
+  }
+}

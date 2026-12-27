@@ -1,0 +1,349 @@
+{
+  "omnifrax": "0.1",
+  "app": {
+    "name": "delivery",
+    "title": "Deliveries",
+    "about": "Customers ask for a pickup. Dispatch plans the routes. Drivers see the next drop on glasses. The owner sees the day.",
+    "language": "en"
+  },
+  "targets": [
+    "web",
+    "glasses_meta",
+    "holographic"
+  ],
+  "roles": [
+    "staff",
+    "owner"
+  ],
+  "data": {
+    "pickups": {
+      "title": "Pickups",
+      "fields": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "maxLength": 120,
+          "personal": true,
+          "label": "Your name"
+        },
+        "phone": {
+          "type": "phone",
+          "required": true,
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ],
+          "label": "Phone"
+        },
+        "from": {
+          "type": "long_text",
+          "maxLength": 2000,
+          "label": "Pick up from",
+          "required": true,
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ]
+        },
+        "to": {
+          "type": "long_text",
+          "maxLength": 2000,
+          "label": "Deliver to",
+          "required": true,
+          "personal": true,
+          "only": [
+            "staff",
+            "owner"
+          ]
+        },
+        "size": {
+          "type": "choice",
+          "options": [
+            "Envelope",
+            "Small box",
+            "Large box",
+            "Furniture"
+          ],
+          "label": "Size",
+          "required": true
+        },
+        "day": {
+          "type": "date",
+          "label": "Day",
+          "required": true
+        }
+      },
+      "can": {
+        "add": [
+          "anyone"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "keep_days": 180
+    },
+    "runs": {
+      "title": "Runs",
+      "fields": {
+        "driver": {
+          "type": "choice",
+          "options": [
+            "Driver 1",
+            "Driver 2",
+            "Driver 3"
+          ],
+          "label": "Driver",
+          "required": true
+        },
+        "stop": {
+          "type": "text",
+          "maxLength": 200,
+          "label": "Stop",
+          "required": true
+        },
+        "status": {
+          "type": "choice",
+          "options": [
+            "Waiting",
+            "On the way",
+            "Delivered",
+            "Failed"
+          ],
+          "label": "Status",
+          "required": true,
+          "default": "Waiting"
+        },
+        "charge": {
+          "type": "money",
+          "min": 0,
+          "label": "Charge"
+        }
+      },
+      "can": {
+        "add": [
+          "staff",
+          "owner"
+        ],
+        "see": [
+          "staff",
+          "owner"
+        ],
+        "change": [
+          "staff",
+          "owner"
+        ],
+        "remove": [
+          "staff",
+          "owner"
+        ]
+      },
+      "keep_days": 730
+    }
+  },
+  "screens": [
+    {
+      "id": "home",
+      "title": "Send a parcel",
+      "show": [
+        {
+          "kind": "form",
+          "data": "pickups",
+          "ask": [
+            "name",
+            "phone",
+            "from",
+            "to",
+            "size",
+            "day"
+          ],
+          "button": "Ask for a pickup",
+          "thanks": "Thank you. We will text you the time."
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "title": "Dispatch",
+      "for": [
+        "staff",
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "list",
+          "data": "runs",
+          "shows": [
+            "driver",
+            "stop",
+            "status"
+          ],
+          "title": "Runs"
+        },
+        {
+          "kind": "form",
+          "data": "runs",
+          "ask": [
+            "driver",
+            "stop",
+            "status",
+            "charge"
+          ],
+          "button": "Add a stop"
+        },
+        {
+          "kind": "list",
+          "data": "pickups",
+          "shows": [
+            "day",
+            "size",
+            "name",
+            "phone",
+            "from",
+            "to"
+          ],
+          "title": "Pickups"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "for": [
+        "owner"
+      ],
+      "show": [
+        {
+          "kind": "total",
+          "data": "runs",
+          "field": "charge",
+          "title": "Charged"
+        },
+        {
+          "kind": "list",
+          "data": "runs",
+          "shows": [
+            "driver",
+            "status",
+            "charge"
+          ],
+          "title": "The day"
+        },
+        {
+          "kind": "ai",
+          "use": "summarise_runs"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "customer",
+      "title": "Customers, on their phone",
+      "for": "anyone",
+      "on": "web",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "staff_desk",
+      "title": "Staff, at the desk",
+      "for": "staff",
+      "on": "web",
+      "screens": [
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "staff_glasses",
+      "title": "Staff, on glasses",
+      "for": "staff",
+      "on": "glasses_meta",
+      "screens": [
+        "desk"
+      ]
+    },
+    {
+      "id": "owner_web",
+      "title": "The owner, on a laptop or phone",
+      "for": "owner",
+      "on": "web",
+      "screens": [
+        "dashboard",
+        "desk",
+        "home"
+      ]
+    },
+    {
+      "id": "owner_glasses",
+      "title": "The owner, on glasses",
+      "for": "owner",
+      "on": "glasses_meta",
+      "screens": [
+        "dashboard"
+      ]
+    },
+    {
+      "id": "owner_holographic",
+      "title": "The owner, on a holographic display",
+      "for": "owner",
+      "on": "holographic",
+      "screens": [
+        "dashboard",
+        "desk"
+      ]
+    }
+  ],
+  "ai": [
+    {
+      "id": "summarise_runs",
+      "title": "How the day is going",
+      "does": "summarise",
+      "over": "runs",
+      "for": [
+        "owner"
+      ],
+      "about": "Summarise the runs by driver and status",
+      "person_checks": true
+    }
+  ],
+  "rules": {
+    "purpose": "To collect and deliver your parcel",
+    "consent": true,
+    "contact": "Ask at the front desk, or reply to any message from us"
+  },
+  "origin": {
+    "from": "json",
+    "file": "starters/delivery.omnifrax",
+    "words": [
+      "Delivery and logistics: Customers ask for a pickup. Dispatch plans the routes. Drivers see the next drop on glasses. The owner sees the day."
+    ],
+    "notes": [
+      {
+        "level": "check",
+        "text": "This is a starter. Read every screen and field, and change what doesn't fit your business"
+      },
+      {
+        "level": "check",
+        "text": "Put your own contact in the rules: it says only \"Ask at the front desk, or reply to any message from us\""
+      },
+      {
+        "level": "info",
+        "text": "Sign-in codes are made for each role the first time the app starts."
+      }
+    ]
+  }
+}

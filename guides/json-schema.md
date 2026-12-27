@@ -38,7 +38,7 @@ One JSON document describes a whole app: what people see, what the server does, 
 | Part | What it holds |
 | --- | --- |
 | `app` | Name, title, what it's about, its language |
-| `targets` | Displays: `web`, `glasses_meta`, `glasses_google`, `holographic` (planned) |
+| `targets` | Displays: `web` (phones and computers), `glasses_meta`, `glasses_google`, `holographic` (floating panels for headsets and holographic displays) |
 | `roles` | Kinds of people who sign in. `anyone` is always there |
 | `data` | What is stored: fields, who can do what, how long it's kept |
 | `screens` | What people see. Blocks: heading, text, bullets, table, image, link, form, list, total, run, go, ai |

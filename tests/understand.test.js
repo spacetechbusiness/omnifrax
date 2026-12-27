@@ -21,6 +21,19 @@ test('each person and device can have its own view', () => {
   const { doc } = understand('Make a booking app where people give their name and pick a time. Staff see it on glasses and customers see it on the web');
   assert.deepEqual(validate(doc), []); assert.ok(doc.views.length >= 2); assert.ok(doc.targets.includes('glasses_meta'));
 });
+test('headsets and holographic displays are understood by their everyday names', () => {
+  const start = 'Make a booking app where people give their name and pick a time. ';
+  for (const s of ['Also on a holographic display', 'The owner sees it on a headset', 'Staff see it on HoloLens', 'Also on my Vision Pro', 'It should work on a Meta Quest 3', 'It should work in mixed reality', 'Also on a 3D display']) {
+    const { doc, notes } = understand(start + s);
+    assert.deepEqual(validate(doc), [], s); assert.ok(doc.targets.includes('holographic'), s); assert.ok(doc.targets.includes('web'), s);
+    assert.ok(!notes.some((n) => /planned|for now|later/i.test(n.text) || n.level === 'gap'), s);
+  }
+  // Two people, two devices: the owner gets floating panels, everyone else the web.
+  const { doc } = understand(start + 'Customers use it on their phone and the owner sees it on a headset');
+  assert.deepEqual(validate(doc), []); assert.deepEqual(doc.views.map((v) => [v.for, v.on]), [['anyone', 'web'], ['owner', 'holographic']]);
+  // Words that only look alike change nothing.
+  for (const s of ['Make a quest log app where people give their name and a request', 'Make a booking app where people give their name. Also on AR glasses']) assert.ok(!understand(s).doc.targets.includes('holographic'), s);
+});
 test('the search engine finds pieces, joins word forms and forgives a wrong letter', () => {
   assert.equal(search('bookings', { kind: 'app' })[0].id, 'booking'); assert.equal(search('mobile number', { kind: 'field' })[0].id, 'phone'); assert.equal(search('expences', { kind: 'app' })[0].id, 'expenses'); assert.deepEqual(search('zzzz'), []);
 });

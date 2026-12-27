@@ -22,7 +22,7 @@ export const LANGUAGES = {
   cobol: { title: 'COBOL', files: ['cob', 'cbl', 'cpy'], read: code(Cobol) },
   html: { title: 'HTML', files: ['html', 'htm'], read: fromHtml },
   sql: { title: 'SQL', files: ['sql'], read: fromSql },
-  omnifrax: { title: 'Omnifrax', files: ['omni'], read: (src) => ({ doc: fromOmni(src), notes: [] }) },
+  omnifrax: { title: 'Omnifrax', files: ['of', 'omni'], read: (src) => ({ doc: fromOmni(src), notes: [] }) },
 };
 /** read(source) gives { doc, notes } or, for programs, { logic, notes }. */
 export function addLanguage(id, { title, files = [], read }) {

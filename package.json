@@ -1,22 +1,74 @@
 {
   "name": "omnifrax",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Omnifrax, a human-machine programming language: say what you want, read it as JSON, approve it, and it becomes an app.",
+  "keywords": [
+    "omnifrax",
+    "human-machine",
+    "programming-language",
+    "app-builder",
+    "no-code",
+    "business-apps",
+    "json-schema",
+    "pwa",
+    "smart-glasses",
+    "webxr",
+    "holographic",
+    "code-migration",
+    "cobol",
+    "react",
+    "express",
+    "nosql"
+  ],
+  "homepage": "https://spacetechbusiness.github.io/omnifrax/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/spacetechbusiness/omnifrax.git"
+  },
+  "bugs": {
+    "url": "https://github.com/spacetechbusiness/omnifrax/issues"
+  },
   "author": "Kumaran Kanniappan",
   "license": "Apache-2.0",
   "type": "module",
-  "engines": { "node": ">=20" },
-  "bin": { "omnifrax": "bin/omnifrax.js" },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "omnifrax": "bin/omnifrax.js"
+  },
   "exports": {
     "./frontend": "./src/omnifrax_frontend.js",
     "./backend": "./src/omnifrax_backend.js",
     "./nosql": "./src/omnifrax_nosql.js",
     "./studio": "./src/omnifrax_studio.js",
-    "./schema": "./schema/omnifrax.schema.json"
+    "./formats": "./src/core/formats.js",
+    "./starters": "./src/understand/starters.js",
+    "./sha256": "./src/core/sha256.js",
+    "./schema": "./schema/omnifrax.schema.json",
+    "./package.json": "./package.json"
   },
+  "files": [
+    "bin/",
+    "src/",
+    "schema/",
+    "vendor/",
+    "examples/",
+    "guides/",
+    "README.md",
+    "CHANGELOG.md",
+    "BENCHMARKS.md",
+    "SECURITY.md",
+    "LICENSE",
+    "NOTICE"
+  ],
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node --test tests/core.test.js tests/understand.test.js tests/migrate.test.js tests/server.test.js tests/page.test.js",
+    "test": "node --test tests/dsa.test.js tests/store.test.js tests/sha256.test.js tests/starters.test.js tests/core.test.js tests/understand.test.js tests/migrate.test.js tests/server.test.js tests/page.test.js tests/editor.test.js tests/docs.test.js tests/pages.test.js",
+    "test:e2e": "node --test tests/e2e/browser.test.js",
+    "test:all": "npm test && npm run test:e2e",
+    "media": "node scripts/make-media.js",
+    "bench": "node bench/run.js",
     "studio": "node bin/omnifrax.js studio"
   },
   "dependencies": {
@@ -29,6 +81,9 @@
   "devDependencies": {
     "ajv": "^8.17.1",
     "esbuild": "^0.28.2",
-    "jsdom": "^31.3.0"
+    "gifenc": "^1.0.3",
+    "jsdom": "^31.3.0",
+    "playwright-core": "^1.66.1",
+    "pngjs": "^7.0.0"
   }
 }

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Put it on GitHub and GitHub Pages · Omnifrax</title>
+  <meta name="description" content="On GitHub, press +, then New repository. Name it omnifrax and choose Public. Leave Add a README, .gitignore and license off, because they are already here.">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<h1 id="put-it-on-github-and-github-pages">Put it on GitHub and GitHub Pages</h1>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#1-make-the-repository">1. Make the repository</a></li><li><a href="#2-turn-on-github-pages">2. Turn on GitHub Pages</a></li><li><a href="#3-finish-the-page-on-github">3. Finish the page on GitHub</a></li><li><a href="#4-run-an-app-for-real">4. Run an app for real</a></li><li><a href="#5-after-a-change">5. After a change</a></li><li><a href="#publish-to-npm-optional">Publish to npm (optional)</a></li></ol></nav>
+<h2 id="1-make-the-repository">1. Make the repository</h2>
+<ol>
+<li>On GitHub, press <strong>+</strong>, then <strong>New repository</strong>. Name it <code>omnifrax</code> and choose <strong>Public</strong>. Leave <em>Add a README</em>, <em>.gitignore</em> and <em>license</em> off, because they are already here.</li>
+<li>Unzip the file on your computer.</li>
+</ol>
+<p><strong>With git:</strong></p>
+<pre class="code" tabindex="0"><code>cd omnifrax
+git init -b main
+git add .
+git commit -m &quot;Omnifrax 0.2.0&quot;
+git remote add origin https://github.com/YOUR-NAME/omnifrax.git
+git push -u origin main</code></pre>
+<p><strong>Without git:</strong> on the empty repository's page, choose <strong>uploading an existing file</strong>. Open the unzipped folder, select what is <em>inside</em> it, and drag it onto the page. Wait until all files are there, and press <strong>Commit changes</strong>. The browser takes up to 100 files at a time, and this project has about 200, so do it in three goes:</p>
+<ol>
+<li>the <code>docs</code> folder,</li>
+<li>the <code>src</code>, <code>tests</code> and <code>guides</code> folders,</li>
+<li>everything else.</li>
+</ol>
+<p>Files whose names start with a dot, such as <code>.gitignore</code>, can be hidden on your computer. If they are missed, add them later. The site works without them.</p>
+<p>Don't upload a <code>node_modules</code> folder.</p>
+<h2 id="2-turn-on-github-pages">2. Turn on GitHub Pages</h2>
+<ol>
+<li>In the repository, open <strong>Settings</strong>, then <strong>Pages</strong>.</li>
+<li>Under <strong>Build and deployment</strong>, choose <strong>Deploy from a branch</strong>.</li>
+<li>Choose the branch <code>main</code> and the folder <code>/docs</code>, and press <strong>Save</strong>.</li>
+</ol>
+<p>After a minute or two these addresses work:</p>
+<div class="table"><table><thead><tr><th scope="col">Address</th><th scope="col">What it is</th></tr></thead><tbody>
+<tr><td><code>https://YOUR-NAME.github.io/omnifrax/</code></td><td>The front page: what Omnifrax does, with pictures, the business starters and the speed figures</td></tr>
+<tr><td><code>…/studio.html</code></td><td>The studio: make an app from words, a starter or old code, approve it and download it</td></tr>
+<tr><td><code>…/glasses.html</code></td><td>An app as it looks on display glasses</td></tr>
+<tr><td><code>…/holo.html</code></td><td>An app as floating panels, for headsets and holographic displays</td></tr>
+<tr><td><code>…/starters/gym.omnifrax</code></td><td>Each business starter, as a file (<code>index.json</code> lists them all)</td></tr>
+<tr><td><code>…/omnifrax_frontend.js</code></td><td>The four libraries, ready to load: also <code>omnifrax_backend.js</code>, <code>omnifrax_nosql.js</code> and <code>omnifrax_studio.js</code></td></tr>
+<tr><td><code>…/omnifrax.schema.json</code></td><td>The JSON Schema for <code>.omnifrax</code> files</td></tr>
+</tbody></table></div>
+<p>GitHub Pages only serves files. The studio runs the backend inside the page, so everything on these pages works without a server. A real app with shared data needs one: see step 4.</p>
+<h3 id="your-address">Your address</h3>
+<p>GitHub gives a project the address <code>https://OWNER.github.io/REPOSITORY/</code>. For Omnifrax itself that is <strong>https://spacetechbusiness.github.io/omnifrax/</strong>, with the guides at <a href="https://spacetechbusiness.github.io/omnifrax/guides/">/omnifrax/guides/</a>.</p>
+<p>The shorter <code>https://NAME.github.io/</code> belongs only to the GitHub account or organization called NAME, and comes from a repository of its own named <code>NAME.github.io</code>. If you own that account:</p>
+<ol>
+<li>Signed in as it, make a public repository named <code>NAME.github.io</code>.</li>
+<li>Copy everything inside <code>docs/</code> into it, and turn on Pages for its <code>main</code> branch and the root folder. Or, to keep one copy, put a single <code>index.html</code> there that sends visitors on: <code>&lt;meta http-equiv=&quot;refresh&quot; content=&quot;0; url=https://OWNER.github.io/omnifrax/&quot;&gt;</code>.</li>
+</ol>
+<p>Your own domain, such as <code>omnifrax.example</code>, works too: in <strong>Settings</strong>, <strong>Pages</strong>, enter it under <strong>Custom domain</strong>, and add the DNS record GitHub shows you at your domain's provider.</p>
+<p>The studio can be installed from the browser's menu like an app. Once installed, it opens <code>.omnifrax</code> and <code>.of</code> files from the computer, on browsers that support opening files with an installed web app, such as Edge and Chrome on a computer.</p>
+<h2 id="3-finish-the-page-on-github">3. Finish the page on GitHub</h2>
+<ul>
+<li>Beside <strong>About</strong>, press the gear. Add a short description, the Pages address, and topics such as <code>programming-language</code>, <code>json-schema</code>, <code>code-migration</code>, <code>no-code</code>, <code>webxr</code>.</li>
+<li>In <strong>Settings</strong>, turn on private vulnerability reporting, so that <a href="security.html">SECURITY.md</a> works.</li>
+<li>When you're ready, make a release called <code>v0.2.0</code>, and copy its part of <a href="changelog.html">CHANGELOG.md</a> into it.</li>
+</ul>
+<h2 id="4-run-an-app-for-real">4. Run an app for real</h2>
+<p>Build one with <strong>Download the app as a zip</strong> in the studio. It is a normal Node app: <code>npm install</code>, then <code>npm start</code>. Hosts that run Node, such as Render, can run it. Choose one with a disk that stays, or the records are lost at every restart.</p>
+<h2 id="5-after-a-change">5. After a change</h2>
+<pre class="code" tabindex="0"><code>npm install
+npm run build
+npm test</code></pre>
+<p>Commit <code>docs/</code> too, because that is what GitHub Pages serves. If you changed the pages or the pictures, also run <code>npm run media</code> and then <code>npm run build</code> again. <a href="contributing.html">CONTRIBUTING.md</a> lists every command.</p>
+<h2 id="publish-to-npm-optional">Publish to npm (optional)</h2>
+<p>The package has no place on npm yet. Before you publish it there, the hybrid DSA library has to be on npm as well, because <code>package.json</code> points to the copy in <code>vendor/</code>.</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/publish-on-github.md">guides/publish-on-github.md</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html" aria-current="page">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

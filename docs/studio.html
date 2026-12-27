@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Omnifrax studio</title>
+  <meta name="description" content="Omnifrax is an open-source human-machine programming language. Say what you want, read it as JSON, approve it, and it becomes an app.">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Omnifrax">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <header class="top">
+    <h1><a href="./" class="home">Omnifrax</a></h1>
+    <p>Say it. Read it. Approve it. Use it.</p>
+    <p class="links"><a href="holo.html">Floating panels demo</a> <a href="glasses.html">Glasses demo</a> <a href="omnifrax.schema.json">JSON schema</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a></p>
+  </header>
+  <div id="studio"><p>Opening the studio</p></div>
+  <noscript><p>The studio needs JavaScript.</p></noscript>
+  <script type="module" src="studio.js"></script>
+</body>
+</html>

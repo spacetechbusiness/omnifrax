@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Hybrid DSA · Omnifrax</title>
+  <meta name="description" content="DSA means data structures and algorithms. Omnifrax has one built in: multiomniandrometocs, an open-source library by the maker of Omnifrax.">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<h1 id="hybrid-dsa">Hybrid DSA</h1>
+<p>DSA means data structures and algorithms. Omnifrax has one built in: <code>multiomniandrometocs</code>, an open-source library by the maker of Omnifrax.</p>
+<p>It looks for rules in a list of numbers. The list 5, 8, 11, 14, 17 can be kept as <em>start at 5, add 3, 5 values</em>. A list can have several such pieces, with odd values kept on the side. Every value comes back exactly.</p>
+<p>From those rules it can answer some questions without going through the whole list: any one value, the total of a stretch, the k-th smallest, and how many are up to a limit.</p>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#where-omnifrax-uses-it">Where Omnifrax uses it</a></li><li><a href="#how-it-answers">How it answers</a></li><li><a href="#when-it-helps">When it helps</a></li></ol></nav>
+<h2 id="where-omnifrax-uses-it">Where Omnifrax uses it</h2>
+<ul>
+<li><strong>In the data library.</strong> Number columns are <code>OmniColumn</code>s. <code>store.collection('spend').total('amount')</code> uses one. Money is counted in hundredths, so totals are exact.</li>
+<li><strong>In the language:</strong></li>
+</ul>
+<pre class="code" tabindex="0"><code>app &quot;Rules in numbers&quot;
+
+when started
+  set list to range(5, 3005, 3)
+  show omni_rules(list)
+  show omni_total(list), omni_kth(list, 10), omni_count_up_to(list, 100)
+end</code></pre>
+<ul>
+<li><strong>In your own code:</strong></li>
+</ul>
+<pre class="code" tabindex="0"><code class="language-js">import { OmniColumn } from './omnifrax_nosql.js';
+const c = new OmniColumn([5, 8, 11, 14, 17, 20, 23, 26]);
+c.value(3);        // 14, the value at place 3, counted from 0
+c.total(0, 4);     // 38, the total of places 0 to 3
+c.kthSmallest(2);  // 8, the 2nd smallest, counted from 1
+c.countUpTo(20);   // 6 values are 20 or less
+c.append(29);      // added in place: the rule grows by one
+c.footprint();     // { kind: 'rules', segments: 1, exceptions: 0, numbers: 4 }
+c.rules();         // ['start at 5, add 3, 9 values']</code></pre>
+<h2 id="how-it-answers">How it answers</h2>
+<ul>
+<li><strong>Totals.</strong> From the rules, exactly, without the values. The total of the whole column is kept and added to as values come in. A total too large for an ordinary JavaScript number comes back as a <code>BigInt</code>, so no digit is lost.</li>
+<li><strong>The k-th smallest and how many are up to x.</strong> When the rules are runs that climb, fall or stay level by a fixed step, up to 4,096 of them, the answer is worked out with a little arithmetic on each run: no value is written out and nothing is sorted. Other rules, up to 64 of them, are answered by the library from the rules. Anything else makes a sorted copy once and keeps it, except that values without a rule count their first <em>how many are up to x</em> directly. A column of runs that is asked very often also keeps a copy, once the questions have cost about as much as making it. A new value drops the copy.</li>
+<li><strong>Adding values.</strong> <code>append</code> adds in place. A value that continues the last rule makes it one longer; another one starts a new rule. When the rules stop being shorter than the values, the column keeps the values instead.</li>
+<li><strong>Exact.</strong> Every answer is exact for whole numbers, and each answer is checked against a plain sorted list in thousands of random tests (<code>tests/dsa.test.js</code>).</li>
+</ul>
+<p>0.1.0 counted k from 0 in <code>kthSmallest</code>, so it gave the next value up. 0.2.0 counts from 1, as this page always said.</p>
+<h2 id="when-it-helps">When it helps</h2>
+<p>It fits numbers that follow rules, such as steps, counters and regular readings. For numbers without a pattern it finds nothing to shorten, and Omnifrax then keeps the plain list. It isn't a general way to make every kind of data smaller.</p>
+<p>How fast each kind of column is, and where a plain JavaScript array is faster: <a href="performance.html">Performance</a> and <a href="benchmarks.html#hybrid-dsa">BENCHMARKS.md</a>.</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/hybrid-dsa.md">guides/hybrid-dsa.md</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html" aria-current="page">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

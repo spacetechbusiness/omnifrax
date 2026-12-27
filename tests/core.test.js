@@ -16,7 +16,7 @@ const plain = (x) => JSON.parse(JSON.stringify(x));
 
 test('the example files fit the layout, by our own check and by ajv, and are approved', async () => {
   const ajv = new Ajv({ strict: false }).compile(schema);
-  for (const f of ['clinic.omnifrax.json', 'expenses.omnifrax.json']) { const d = json(f); assert.deepEqual(validate(d), []); assert.ok(ajv(d), JSON.stringify(ajv.errors)); assert.ok(await isApproved(d), f); }
+  for (const f of ['clinic.omnifrax', 'expenses.omnifrax']) { const d = json(f); assert.deepEqual(validate(d), []); assert.ok(ajv(d), JSON.stringify(ajv.errors)); assert.ok(await isApproved(d), f); }
 });
 test('our check and ajv refuse the same broken documents', () => {
   const ajv = new Ajv({ strict: false }).compile(schema);
@@ -28,7 +28,7 @@ test('forms that point at data that isn\'t there are refused', () => {
   assert.ok(validate(tiny({ screens: [{ id: 'home', title: 'H', show: [{ kind: 'form', data: 'nothing', ask: ['a'] }] }] })).length);
 });
 test('examples keep their meaning as Omnifrax code and back', () => {
-  for (const f of ['clinic.omnifrax.json', 'expenses.omnifrax.json']) { const { origin, approval, ...d } = json(f); const { origin: o, approval: a, ...back } = fromOmni(toOmni(json(f))); assert.deepEqual(plain(back), d); }
+  for (const f of ['clinic.omnifrax', 'expenses.omnifrax']) { const { origin, approval, ...d } = json(f); const { origin: o, approval: a, ...back } = fromOmni(toOmni(json(f))); assert.deepEqual(plain(back), d); }
 });
 test('3000 random programs keep their meaning as Omnifrax code and back', () => {
   let seed = 7; const rnd = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
@@ -87,6 +87,6 @@ test('the rules stop unfair and unsafe apps', () => {
   assert.ok(blockers(tiny({ data: { users: { fields: { password: { type: 'text' } } } } })).length);
 });
 test('the plain words cover who can see what', () => {
-  const t = studio.describe(json('clinic.omnifrax.json')).flatMap((s) => s.lines).join(' ');
+  const t = studio.describe(json('clinic.omnifrax')).flatMap((s) => s.lines).join(' ');
   assert.match(t, /Only staff can see phone/); assert.match(t, /Anyone can add/); assert.match(t, /deleted after 90 days/);
 });

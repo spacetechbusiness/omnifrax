@@ -87,7 +87,7 @@ const schema = {
   ...obj({
     omnifrax: { const: '0.1' },
     app: obj({ name: ref('id'), title: text(120, { minLength: 1 }), about: text(2000), language: { type: 'string', pattern: '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$' } }, ['name', 'title']),
-    targets: list({ enum: ['web', 'glasses_meta', 'glasses_google', 'holographic'] }, { minItems: 1, uniqueItems: true, description: 'Where the app should appear. holographic is planned and has no renderer yet.' }),
+    targets: list({ enum: ['web', 'glasses_meta', 'glasses_google', 'holographic'] }, { minItems: 1, uniqueItems: true, description: 'Where the app should appear. web covers phones and computers; holographic draws the screens as floating 3D panels for headsets and holographic displays.' }),
     roles: list(ref('role'), { uniqueItems: true, description: 'Kinds of people who sign in. anyone is always there.' }),
     data: { type: 'object', propertyNames: ref('id'), additionalProperties: ref('collection'), maxProperties: 100 },
     screens: list(obj({ id: ref('id'), title: text(200), for: list(ref('role')), show: list(ref('block')) }, ['id', 'title', 'show']), { minItems: 1 }),

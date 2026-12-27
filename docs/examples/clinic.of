@@ -1,0 +1,47 @@
+# Made from sentence
+app "Green Leaf Clinic"
+  name green_leaf_clinic
+  for web, glasses_meta, glasses_google
+  language en
+end
+
+roles staff
+
+data bookings "Bookings"
+  field name: text; required; personal; at most 120 letters
+  field phone: phone; personal; only staff
+  field time: choice of "10:00", "11:00", "12:00", "14:00", "15:00", "16:00"; required
+  one per time
+  anyone can add
+  staff can see
+  staff can change
+  staff can remove
+  keep 90 days
+end
+
+screen home "Book"
+  form bookings asks name, phone, time button "Book" thanks "Thank you. Your booking is saved."
+end
+
+screen bookings "Bookings"
+  for staff
+  list bookings shows name, phone, time
+  ai summarise_bookings
+end
+
+view visitor_web "A visitor on the web" for anyone on web shows home
+view visitor_glasses "A visitor on glasses" for anyone on glasses_meta shows home
+view desk "The front desk" for staff on web shows bookings, home
+view dentist "The dentist, on glasses" for staff on glasses_meta shows bookings
+
+ai summarise_bookings "Summary"
+  does summarise over bookings
+  for staff
+  about "Ask AI to summarise the bookings for staff"
+end
+
+rules
+  purpose "To arrange your booking"
+  ask consent
+  contact "desk@greenleaf.example"
+end

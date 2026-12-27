@@ -12,8 +12,8 @@ What Google and Meta allow changes fast. This page was written from their own de
 | **Ray-Ban Meta and Oakley Meta** without a display | No. Apps on the phone can use them through Meta's Device Access Toolkit |
 | **Google's audio glasses** | No display. They work with Android apps on the phone |
 | **Google's display glasses** | Not as a web page. Their apps are Android apps made with Jetpack Compose Glimmer, a developer preview tested in an emulator |
-| **Headsets with a browser** | As a normal web page |
-| **Holographic displays** | Planned |
+| **Headsets with a browser** | Yes, as floating panels, or as a normal web page |
+| **Holographic and 3D displays** | Yes, as floating panels in their browser |
 
 ## Meta Ray-Ban Display
 
@@ -59,11 +59,20 @@ A visitor books on a phone. At once the front desk sees it on a computer and the
 
 Or say it: *Staff see it on glasses and customers see it on the web.*
 
-This is what "parallel reality" means in version 0.1: one shared truth, many views, live. It doesn't draw things into the room around you.
+This is what "parallel reality" means in version 0.2: one shared truth, many views, live. The floating panels below can stand in the room around you, but they show the same app, not a 3D scene.
 
-## Holographic displays
+## Holographic displays and headsets
 
-`holographic` can be named as a target today. It opens as a web page until there is a renderer. See the [roadmap](../ROADMAP.md).
+An app with `holographic` as a target draws each screen as a panel floating in space. The panel in front is the one you use. The others wait to the sides, turned towards you.
+
+- **Move between panels** with the arrow keys, a swipe, or the dots below them. Enter and the buttons work as on a page.
+- **In the room.** Where the browser offers WebXR with the page laid over the room, as headset browsers do, a button *Open in the room* places the panels around you. Where it doesn't, they float on the screen.
+- **Any browser.** The panels are drawn with CSS, so a phone or a computer shows them too. That is how they were tested: in Edge, as a 1280 by 720 headset with touch. They were not tried on a real headset yet.
+- **Calm.** With *reduce motion* turned on, the panels move without the slide. With *forced colours*, each panel gets a clear border.
+
+Every app with this target has `holo.html`. The demo is [holo.html](https://spacetechbusiness.github.io/omnifrax/holo.html) on the Omnifrax site: a restaurant, with the floor's dashboard as panels.
+
+Say it: *Also on a holographic display*, or *The owner sees it on a headset*.
 
 ## Write a renderer
 

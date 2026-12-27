@@ -1,14 +1,13 @@
 // Old code to JSON to Omnifrax, and out again to other languages. Outputs are compared line by line.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from './sqlite.js';
 import { migrate, runProgram, compareOutput, approve, toOmni, fromOmni, toLanguage, addLanguage, LANGUAGES, detectLanguage } from '../src/omnifrax_studio.js';
 import { validate } from '../src/core/validate.js';
-import { folder, outputs, RUNNERS, has } from './old-programs.js';
+import { folder, outputs, RUNNERS, WRITTEN } from './old-programs.js';
 import more from './more-old-code.js';
 
 const read = (f) => readFileSync(join(folder, f), 'utf8'), old = outputs();
@@ -21,22 +20,21 @@ for (const f of Object.keys(RUNNERS)) {
     const doc = await approve(r.doc, { by: 'A tester' }), back = fromOmni(await toOmni(doc)), out = runProgram(back); // through Omnifrax code, not only JSON
     assert.equal(out.error, null); sameAs(old[f], out.output, f);
   });
-  test(`${f}: the stored old output is what the real language writes`, { skip: !has(...RUNNERS[f].needs) && `${RUNNERS[f].needs[0]} isn't installed` }, () => { assert.equal(RUNNERS[f].run(join(folder, f)), old[f]); });
+  test(`${f}: the stored old output is what the real language writes`, { skip: !RUNNERS[f].ready && `${RUNNERS[f].needs} isn't installed` }, () => { assert.equal(RUNNERS[f].run(join(folder, f)), old[f]); });
 }
-const COMMANDS = { javascript: [process.execPath, ['--version']], python: ['python3', ['--version']], java: ['java', ['--version']] };
-for (const [language, [command, ask]] of Object.entries(COMMANDS)) test(`all seven programs run the same after they are written in ${language}`, { skip: !has(command, ask) && `${command} isn't installed` }, async () => {
-  for (const f of Object.keys(RUNNERS)) {
-    const doc = await approved(f), r = await toLanguage(doc, language), at = join(mkdtempSync(join(tmpdir(), 'omnifrax-')), r.file); writeFileSync(at, r.code);
-    assert.equal(execFileSync(command, [at], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }), runProgram(doc).output, `${f} in ${language}`);
-  }
+/** Writes the approved JSON in a language and runs what was written. */
+const runWritten = async (doc, language) => { const r = await toLanguage(doc, language), at = join(mkdtempSync(join(tmpdir(), 'omnifrax-')), r.file); writeFileSync(at, r.code); return WRITTEN[language].run(at); };
+const skipUnless = (language) => !WRITTEN[language].ready && `${WRITTEN[language].needs} isn't installed`;
+for (const language of Object.keys(WRITTEN)) test(`all seven programs run the same after they are written in ${language}`, { skip: skipUnless(language) }, async () => {
+  for (const f of Object.keys(RUNNERS)) { const doc = await approved(f); assert.equal(await runWritten(doc, language), runProgram(doc).output, `${f} in ${language}`); }
 });
-for (const [file, code, want] of more) test(`${file}: converted with nothing left out, with the same output, also in the languages it is written to`, async () => {
+for (const [file, code, want] of more) test(`${file}: converted with nothing left out, with the same output, also in the languages it is written to`, async (t) => {
   const r = migrate(code, { file }); assert.equal(r.gaps, 0); const doc = await approve(r.doc, { by: 'A tester' }); assert.equal(runProgram(fromOmni(await toOmni(doc))).output, want);
-  for (const language of ['javascript', 'python']) { const [command, ask] = COMMANDS[language]; if (!has(command, ask)) continue; const out = await toLanguage(doc, language), at = join(mkdtempSync(join(tmpdir(), 'omnifrax-')), out.file); writeFileSync(at, out.code); assert.equal(execFileSync(command, [at], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }), want, language); }
+  for (const language of ['javascript', 'python']) await t.test(`written in ${language}`, { skip: skipUnless(language) }, async () => assert.equal(await runWritten(doc, language), want, language));
 });
-test('every built-in word gives the same answer in JavaScript, Python and Java', async () => {
-  const doc = await approve(fromOmni(readFileSync(new URL('./words.omni', import.meta.url), 'utf8')), { by: 'A tester' }), want = runProgram(doc); assert.equal(want.error, null); assert.equal(want.output.split('\n').length, 41);
-  for (const [language, [command, ask]] of Object.entries(COMMANDS)) { if (!has(command, ask)) continue; const r = await toLanguage(doc, language), at = join(mkdtempSync(join(tmpdir(), 'omnifrax-')), r.file); writeFileSync(at, r.code); assert.equal(execFileSync(command, [at], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }), want.output, language); }
+test('every built-in word gives the same answer in JavaScript, Python and Java', async (t) => {
+  const doc = await approve(fromOmni(readFileSync(new URL('./words.of', import.meta.url), 'utf8')), { by: 'A tester' }), want = runProgram(doc); assert.equal(want.error, null); assert.equal(want.output.split('\n').length, 41);
+  for (const language of Object.keys(WRITTEN)) await t.test(`in ${language}`, { skip: skipUnless(language) }, async () => assert.equal(await runWritten(doc, language), want.output, language));
 });
 test('a page: HTML becomes screens and data, and goes back to HTML', async () => {
   const r = migrate(read('clinic.html'), { file: 'clinic.html' }); assert.deepEqual(validate(r.doc), []); assert.ok(Object.keys(r.doc.data).length); assert.ok(r.doc.screens.some((s) => s.show.some((b) => b.kind === 'form')));
@@ -65,7 +63,7 @@ test('a new old language can be added in a few lines', () => {
   addLanguage('shout', { title: 'Shout', files: ['shout'], read: (src) => ({ logic: { start: src.trim().split('\n').map((l) => ({ show: [{ value: l.toUpperCase() }] })) } }) });
   const r = migrate('hello\nworld', { file: 'a.shout' }); assert.equal(runProgram(r.doc).output, 'HELLO\nWORLD\n'); delete LANGUAGES.shout;
 });
-test('names in old code can\'t break out of the languages written', async () => {
+test('names in old code can\'t break out of the languages written', async (t) => {
   const doc = await approve(migrate('print("""a\n"; import os; os.system("echo hacked") #""")\nx = "${1+1} `b` </script> \\\\"\nprint(x)\n', { file: 'a.py' }).doc, { by: 'A tester' });
-  for (const [l, [c, a]] of Object.entries(COMMANDS)) { if (!has(c, a)) continue; const r = await toLanguage(doc, l), at = join(mkdtempSync(join(tmpdir(), 'omnifrax-')), r.file); writeFileSync(at, r.code); assert.equal(execFileSync(c, [at], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }), runProgram(doc).output, l); }
+  for (const l of Object.keys(WRITTEN)) await t.test(`in ${l}`, { skip: skipUnless(l) }, async () => assert.equal(await runWritten(doc, l), runProgram(doc).output, l));
 });

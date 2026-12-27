@@ -3,19 +3,51 @@ import schema from './schema-data.js';
 
 const typeOf = (v) => v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v;
 const fits = (v, t) => { const k = typeOf(v); return k === t || (t === 'number' && k === 'integer'); };
+const fitsType = (v, type) => Array.isArray(type) ? type.some((t) => fits(v, t)) : fits(v, type);
+
+// A schema is read many times over, so what is worked out from it is kept: patterns and where each $ref points.
+const patterns = new Map();
+const pattern = (p) => { let r = patterns.get(p); if (!r) patterns.set(p, r = new RegExp(p, 'u')); return r; };
+const pointers = new WeakMap();
+function follow(node, root) {
+  while (node.$ref) {
+    let known = pointers.get(root); if (!known) pointers.set(root, known = new Map());
+    let next = known.get(node.$ref); if (!next) known.set(node.$ref, next = node.$ref.split('/').slice(1).reduce((n, k) => n[k], root));
+    node = next;
+  }
+  return node;
+}
+/**
+ * True when the value can't fit this shape, seen without checking it all: a wrong type, a missing required name,
+ * a name the shape doesn't have, or a fixed value such as kind that is different. A full check would find the same.
+ */
+function cannotFit(value, node) {
+  if (node.type && !fitsType(value, node.type)) return true;
+  if ('const' in node && value !== node.const) return true;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  for (const k of node.required || []) if (!Object.hasOwn(value, k)) return true;
+  const p = node.properties;
+  for (const k in value) {
+    if (!Object.hasOwn(value, k)) continue;
+    const known = p && Object.hasOwn(p, k);
+    if (!known) { if (node.additionalProperties === false) return true; continue; }
+    if ('const' in p[k] && value[k] !== p[k].const) return true;
+  }
+  return false;
+}
 
 export function check(value, node, root = node, path = '', out = []) {
   if (out.length > 50) return out;
-  if (node.$ref) return check(value, node.$ref.split('/').slice(1).reduce((n, k) => n[k], root), root, path, out);
+  if (node.$ref) return check(value, follow(node, root), root, path, out);
   const bad = (text) => out.push({ path: path || '/', text });
-  if (node.type && ![].concat(node.type).some((t) => fits(value, t))) { bad(`should be ${[].concat(node.type).join(' or ')}, not ${typeOf(value)}`); return out; }
+  if (node.type && !fitsType(value, node.type)) { bad(`should be ${[].concat(node.type).join(' or ')}, not ${typeOf(value)}`); return out; }
   if ('const' in node && value !== node.const) bad(`should be ${JSON.stringify(node.const)}`);
   if (node.enum && !node.enum.includes(value)) bad(`should be one of ${node.enum.join(', ')}`);
   if (node.not && !check(value, node.not, root, path).length) bad(`${JSON.stringify(value)} isn't allowed here`);
   if (typeof value === 'string') {
     if (node.minLength > value.length) bad('is empty or too short');
     if (node.maxLength < value.length) bad(`is longer than ${node.maxLength} characters`);
-    if (node.pattern && !new RegExp(node.pattern, 'u').test(value)) bad(`${JSON.stringify(value.slice(0, 80))} has characters that aren't allowed here`);
+    if (node.pattern && !pattern(node.pattern).test(value)) bad(`${JSON.stringify(value.slice(0, 80))} has characters that aren't allowed here`);
   }
   if (typeof value === 'number') {
     if (value < node.minimum) bad(`should be at least ${node.minimum}`);
@@ -40,16 +72,21 @@ export function check(value, node, root = node, path = '', out = []) {
     }
   }
   if (node.oneOf) {
-    // Pick the shape the author most likely meant, so the message is about that one.
-    let best = null, hits = 0;
-    for (const option of node.oneOf) {
-      const errors = check(value, option, root, path);
-      if (!errors.length) hits++;
-      const near = shapeScore(value, option);
-      if (!best || near > best.near) best = { near, errors };
+    // Only shapes the value could fit are checked in full. Checking every shape, inside every shape, grew
+    // with each level of nesting: a loop in a loop in a loop was checked many times over.
+    const options = node.oneOf, found = new Array(options.length);
+    let hits = 0;
+    for (let i = 0; i < options.length; i++) {
+      const shape = follow(options[i], root);
+      if (cannotFit(value, shape)) continue;
+      if (!(found[i] = check(value, shape, root, path)).length) hits++;
     }
-    if (hits === 0) out.push(...best.errors);
-    else if (hits > 1) bad('fits more than one shape');
+    if (hits === 0) {
+      // Pick the shape the author most likely meant, so the message is about that one.
+      let best = 0, near = -Infinity;
+      for (let i = 0; i < options.length; i++) { const score = shapeScore(value, follow(options[i], root)); if (score > near) { best = i; near = score; } }
+      out.push(...(found[best] || check(value, options[best], root, path)));
+    } else if (hits > 1) bad('fits more than one shape');
   }
   return out;
 }
