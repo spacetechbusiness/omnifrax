@@ -26,12 +26,12 @@
 <p>Four files in <code>docs/</code>. Each works on its own, in a browser or in Node, with nothing else to install. Load them from your own GitHub Pages address, or copy them into your project.</p>
 <pre class="code" tabindex="0"><code class="language-js">import { mount } from 'https://YOUR-NAME.github.io/omnifrax/omnifrax_frontend.js';</code></pre>
 <p>GitHub Pages always serves the newest version. For an app that people rely on, copy the file into your project instead, so that it only changes when you decide.</p>
-<p>They are standard JavaScript modules (<code>import</code>). In Node, name your file <code>.mjs</code> or put <code>&quot;type&quot;: &quot;module&quot;</code> in <code>package.json</code>. Inside a project that installs Omnifrax, the same parts are <code>omnifrax/frontend</code>, <code>omnifrax/backend</code>, <code>omnifrax/nosql</code> and <code>omnifrax/studio</code>, with <code>omnifrax/formats</code>, <code>omnifrax/starters</code>, <code>omnifrax/sha256</code> and <code>omnifrax/schema</code> beside them.</p>
+<p>They are standard JavaScript modules (<code>import</code>). In Node, name your file <code>.mjs</code> or put <code>&quot;type&quot;: &quot;module&quot;</code> in <code>package.json</code>. Inside a project that installs Omnifrax, the same parts are <code>omnifrax/frontend</code>, <code>omnifrax/backend</code>, <code>omnifrax/nosql</code> and <code>omnifrax/studio</code>, with <code>omnifrax/formats</code>, <code>omnifrax/starters</code>, <code>omnifrax/sha256</code>, <code>omnifrax/schema</code>, <code>omnifrax/lexicon</code>, <code>omnifrax/project-schema</code> and <code>omnifrax/folder</code> beside them.</p>
 <div class="table"><table><thead><tr><th scope="col">File</th><th scope="col">Size (gzip)</th><th scope="col">Runs in</th><th scope="col">What it does</th></tr></thead><tbody>
 <tr><td><code>omnifrax_frontend.js</code></td><td>82 KB, React included</td><td>Browsers</td><td>Draws the app on the web, on glasses and as floating panels</td></tr>
-<tr><td><code>omnifrax_backend.js</code></td><td>39 KB</td><td>Node, browsers</td><td>Roles, private fields, consent, receipts, limits, the audit log, live updates</td></tr>
-<tr><td><code>omnifrax_nosql.js</code></td><td>16 KB</td><td>Node, browsers</td><td>Checks and keeps records, with JSON as the layout</td></tr>
-<tr><td><code>omnifrax_studio.js</code></td><td>184 KB</td><td>Node, browsers</td><td>Words, gestures and old code to JSON, approval, starters, files and code in other languages</td></tr>
+<tr><td><code>omnifrax_backend.js</code></td><td>40 KB</td><td>Node, browsers</td><td>Roles, private fields, consent, receipts, limits, the audit log, live updates</td></tr>
+<tr><td><code>omnifrax_nosql.js</code></td><td>17 KB</td><td>Node, browsers</td><td>Checks and keeps records, with JSON as the layout</td></tr>
+<tr><td><code>omnifrax_studio.js</code></td><td>223 KB</td><td>Node, browsers</td><td>Words, gestures, old code and whole projects to JSON, approval, starters, files and code in other languages</td></tr>
 </tbody></table></div>
 <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#omnifrax_nosqljs">omnifrax_nosql.js</a></li><li><a href="#omnifrax_backendjs">omnifrax_backend.js</a></li><li><a href="#omnifrax_frontendjs">omnifrax_frontend.js</a></li><li><a href="#omnifrax_studiojs">omnifrax_studio.js</a></li></ol></nav>
 <h2 id="omnifrax_nosqljs">omnifrax_nosql.js</h2>
@@ -122,9 +122,36 @@ const words = await writeDocument(doc, 'md');      // plain words, for everyone
 readDocument(code, 'gym.of');                      // the same app again, without the approval
 explain(readDocument(json, 'gym.omnifrax'));       // what the app does, in plain words</code></pre>
 <p><code>buildProject(doc, { libraries })</code> gives a whole app as files or as a zip: <code>app.omnifrax</code>, <code>app.of</code> and <code>app.md</code>, a server, the pages for the web, glasses and holographic displays, and what a phone needs to install it. <code>libraries</code> holds the text of <code>omnifrax_backend.js</code> and <code>omnifrax_frontend.js</code>.</p>
+<p>A whole old project, brought in at once:</p>
+<pre class="code" tabindex="0"><code class="language-js">import { fromMemory, bringProject, projectTree, treeText, projectFiles, languageOf, lexicalLayer } from './omnifrax_studio.js';
+
+const project = fromMemory([
+  { path: 'README.md', text: '# Corner tasks\nA task list for the shop.' },
+  { path: 'index.html', text: '&lt;h1&gt;Tasks&lt;/h1&gt;&lt;button onclick=&quot;add()&quot;&gt;Add&lt;/button&gt;&lt;script src=&quot;app.js&quot;&gt;&lt;/script&gt;' },
+  { path: 'app.js', text: 'let count = 0;\nfunction add() { count = count + 1; console.log(&quot;Tasks: &quot; + count); }' },
+  { path: 'server/main.go', text: 'package main\n\nfunc main() {\n\tfor i := 0; i &lt; 3; i++ {}\n}\n' },
+  { path: 'node_modules/left-pad/index.js', text: 'module.exports = 1;' },
+  { path: '.env', text: 'NOT_A_REAL_KEY=1' },
+], { name: 'corner-tasks' });
+
+const r = await bringProject(project, { onProgress: ({ step, done, total }) =&gt; {} });
+console.log(r.main.file, r.counts);   // corner_tasks.omnifrax: the page and the script it loads, as one app
+console.log(treeText(projectTree(r))); // every file, and what became of it: main.go is read as words, .env is never read
+const files = await projectFiles(r);   // MIGRATION.md, project.json, corner_tasks.omnifrax and corner_tasks.md
+
+languageOf('server/main.go', 'package main');                              // 'Go'
+lexicalLayer('func main() {\n\tfor i := 0; i &lt; 3; i++ {}\n}', 'Go').logic; // { branches: 0, loops: 1, errors: 0 }</code></pre>
+<p>The same from a git host, a .zip or a folder chosen in the browser. Nothing from them is run:</p>
+<pre class="code" tabindex="0"><code class="language-js">import { fromGitHost, fromZip, fromFileList, bringProject } from './omnifrax_studio.js';
+
+const fromGitHub = await bringProject(await fromGitHost('https://github.com/owner/project'));
+const fromGitLab = await bringProject(await fromGitHost('https://gitlab.com/owner/project', { token: process.env.GITLAB_TOKEN }));
+const fromAZip = await bringProject(fromZip(new Uint8Array(await zipFile.arrayBuffer())));
+const fromAFolder = await bringProject(fromFileList(input.files)); // &lt;input type=&quot;file&quot; webkitdirectory&gt;</code></pre>
+<p><code>bringProject</code> gives the app, its parts, every file with what became of it, and the counts. <code>projectTree</code> gives <code>project.json</code>, the tree of every folder and file with its words layer, as <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/schema/omnifrax-project.schema.json"><code>omnifrax-project.schema.json</code></a> describes it. In Node, <code>fromFolder(dir)</code> from <code>omnifrax/folder</code> reads a folder on this computer. It follows no links out of it.</p>
       <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/libraries.md">guides/libraries.md</a>, and changes with it.</p>
     </main>
-    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html" aria-current="page">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html" aria-current="page">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/real-projects.html">Real projects</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
   </div>
   <footer>
     <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>

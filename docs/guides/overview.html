@@ -30,7 +30,7 @@
 <pre class="code" tabindex="0"><code>words ─────┐                                       ┌─ a running app: web, phone, glasses, floating panels
 gestures ──┼─▶  one JSON  ─▶  a person approves ───┼─ Omnifrax code (.of) and plain words (.md)
 old code ──┘    (.omnifrax)                        └─ JavaScript, Python, Java, HTML or SQL</code></pre>
-<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#for-business-owners">For business owners</a></li><li><a href="#try-it-in-two-minutes">Try it in two minutes</a></li><li><a href="#one-app-three-files">One app, three files</a></li><li><a href="#the-libraries">The libraries</a></li><li><a href="#every-device">Every device</a></li><li><a href="#what-works-today">What works today</a></li><li><a href="#how-it-was-tested">How it was tested</a></li><li><a href="#speed">Speed</a></li><li><a href="#safe-by-default">Safe by default</a></li><li><a href="#learn">Learn</a></li><li><a href="#license">License</a></li></ol></nav>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#for-business-owners">For business owners</a></li><li><a href="#try-it-in-two-minutes">Try it in two minutes</a></li><li><a href="#one-app-three-files">One app, three files</a></li><li><a href="#bring-a-whole-project">Bring a whole project</a></li><li><a href="#the-libraries">The libraries</a></li><li><a href="#every-device">Every device</a></li><li><a href="#what-works-today">What works today</a></li><li><a href="#how-it-was-tested">How it was tested</a></li><li><a href="#speed">Speed</a></li><li><a href="#safe-by-default">Safe by default</a></li><li><a href="#learn">Learn</a></li><li><a href="#license">License</a></li></ol></nav>
 <h2 id="for-business-owners">For business owners</h2>
 <p>You don't need to code. Pick a starter that is close to your business, change it in your own words, approve it, and use it.</p>
 <div class="table"><table><thead><tr><th scope="col">Starter</th><th scope="col">For</th></tr></thead><tbody>
@@ -76,13 +76,20 @@ end
 screen home &quot;Book&quot;
   form bookings asks name, phone, time button &quot;Book&quot;
 end</code></pre>
+<h2 id="bring-a-whole-project">Bring a whole project</h2>
+<p>Give the address of a project on GitHub, GitLab, Bitbucket or Codeberg, or open a folder or a .zip, and all of it comes in. Its pages and tables become one app, each program becomes a document of its own, and a report says what became of every file. Code in 109 languages is read as words, and code in nine of them is converted. Nothing in it is run, and nothing is approved until you have read it.</p>
+<figure class="shot"><img src="../media/omni-layers.gif" alt="A project rising through the Omni layers: files, words, meaning and app" loading="lazy" decoding="async"></figure>
+<p>The studio draws the project as it comes in: as a 2D map of its files, as 3D layers that each file climbs as far as it can, as a 4D replay of the migration in time, and in 5D, from the old project's folders to the new documents.</p>
+<pre class="code" tabindex="0"><code>node bin/omnifrax.js tree https://github.com/owner/project
+node bin/omnifrax.js migrate https://github.com/owner/project -o project-omnifrax</code></pre>
+<p><a href="moving-old-code.html#a-whole-project">How it works</a> · <a href="real-projects.html">19 real projects, brought in</a></p>
 <h2 id="the-libraries">The libraries</h2>
 <p>Each one is a single file in <code>docs/</code>, served by GitHub Pages, with nothing else to install. Use them separately or together, in a browser or in Node.</p>
 <div class="table"><table><thead><tr><th scope="col">File</th><th scope="col">Size (gzip)</th><th scope="col">What it does</th></tr></thead><tbody>
 <tr><td><a href="https://spacetechbusiness.github.io/omnifrax/omnifrax_frontend.js"><code>omnifrax_frontend.js</code></a></td><td>82 KB, React included</td><td>Draws the app on the web, on glasses and as floating panels</td></tr>
 <tr><td><a href="https://spacetechbusiness.github.io/omnifrax/omnifrax_backend.js"><code>omnifrax_backend.js</code></a></td><td>40 KB</td><td>Roles, private fields, consent, receipts, limits, an audit log, live updates</td></tr>
 <tr><td><a href="https://spacetechbusiness.github.io/omnifrax/omnifrax_nosql.js"><code>omnifrax_nosql.js</code></a></td><td>17 KB</td><td>Checks and keeps records, with JSON as the layout</td></tr>
-<tr><td><a href="https://spacetechbusiness.github.io/omnifrax/omnifrax_studio.js"><code>omnifrax_studio.js</code></a></td><td>185 KB</td><td>Words, gestures and old code to JSON, approval, starters, and code in other languages</td></tr>
+<tr><td><a href="https://spacetechbusiness.github.io/omnifrax/omnifrax_studio.js"><code>omnifrax_studio.js</code></a></td><td>223 KB</td><td>Words, gestures, old code and whole projects to JSON, approval, starters, and code in other languages</td></tr>
 </tbody></table></div>
 <p><a href="libraries.html">How to use them</a></p>
 <h2 id="every-device">Every device</h2>
@@ -99,7 +106,7 @@ end</code></pre>
 <div class="table"><table><thead><tr><th scope="col"></th><th scope="col">Works</th><th scope="col">Doesn't yet</th></tr></thead><tbody>
 <tr><td><strong>Words to JSON</strong></td><td>English sentences about forms, lists, bookings, orders, expenses, tasks and more, and 13 starters, without any AI model</td><td>Other human languages, long free descriptions, payments, messages, photos, maps, personal accounts. You can <a href="text-and-gestures.html">connect an AI model</a> for freer speech</td></tr>
 <tr><td><strong>Gestures to JSON</strong></td><td>Eight hand shapes, by buttons or camera</td><td>The camera part was not tested on a real camera</td></tr>
-<tr><td><strong>Old code to JSON</strong></td><td>JavaScript, Python, Java, C, PHP, BASIC, COBOL, HTML and SQL, <a href="moving-old-code.html">with limits</a></td><td>Other languages. You can <a href="moving-old-code.html#add-a-language">add one</a></td></tr>
+<tr><td><strong>Old code to JSON</strong></td><td>JavaScript, Python, Java, C, PHP, BASIC, COBOL, HTML and SQL, <a href="moving-old-code.html">with limits</a>. Whole projects from GitHub, GitLab, Bitbucket, Codeberg, a folder or a .zip, with 109 languages read as words, <a href="real-projects.html">tried on 19 real projects</a></td><td>Converting other languages, such as Go, Rust, Kotlin, C# and Ruby, into steps. You can <a href="moving-old-code.html#add-a-language">add one</a></td></tr>
 <tr><td><strong>JSON to code</strong></td><td>Omnifrax, JavaScript, Python and Java for logic, HTML for screens, SQL for data</td><td>C, C#, Go, Kotlin, Swift and others</td></tr>
 <tr><td><strong>Approval</strong></td><td>Tied to the exact JSON. Any change cancels it</td><td>Signatures that prove who approved</td></tr>
 <tr><td><strong>Backend</strong></td><td>Roles, private fields, consent, receipts, rate limits, an audit log you can check, live updates</td><td>One file for storage, so one server at a time. Database adapters are planned</td></tr>
@@ -109,8 +116,9 @@ end</code></pre>
 </tbody></table></div>
 <h2 id="how-it-was-tested">How it was tested</h2>
 <ul>
-<li><code>npm test</code> runs 153 checks with Node alone. Seven sample programs, one each in JavaScript, Python, Java, C, PHP, COBOL and BASIC, ran in their own language and as Omnifrax, and the outputs were compared line by line. Each was written out again as JavaScript, Python and Java and run. A sentence was turned into JSON, approved, built as an app, started, and used over HTTP. The checks that need a language this computer didn't have were skipped, and the output says which.</li>
-<li><code>npm run test:e2e</code> runs 9 checks in a real browser (Edge), as a computer, an iPhone, an Android phone, a 600 by 600 glasses window and a headset: the front page, the studio from words to a downloaded app, every file type, a starter used by a customer and its owner, old COBOL code, the device test, the glasses page, the floating panels, the studio offline, and a built app with its own server used from three devices at once.</li>
+<li><code>npm test</code> runs 170 checks with Node alone. Seven sample programs, one each in JavaScript, Python, Java, C, PHP, COBOL and BASIC, ran in their own language and as Omnifrax, and the outputs were compared line by line. Each was written out again as JavaScript, Python and Java and run. A sentence was turned into JSON, approved, built as an app, started, and used over HTTP. Whole projects came in from a .zip, and from GitHub, GitLab and Codeberg through a pretend connection, and every pattern that reads code was run on text made to slow it down. The checks that need a language this computer didn't have were skipped, and the output says which: here, 162 passed and 8 were skipped, for Java, PHP, C, COBOL and BASIC.</li>
+<li><code>npm run test:e2e</code> runs 10 checks in a real browser (Edge), as a computer, an iPhone, an Android phone, a 600 by 600 glasses window and a headset: the front page, the studio from words to a downloaded app, every file type, a starter used by a customer and its owner, old COBOL code, a whole project brought in as a .zip and drawn in every view of the Omni layers, the device test, the glasses page, the floating panels, the studio offline, and a built app with its own server used from three devices at once.</li>
+<li><code>node scripts/real-projects.js</code> brought in <a href="real-projects.html">19 real projects</a> from GitHub, GitLab and Codeberg.</li>
 <li>The code samples on the front page, in <a href="libraries.html">the libraries guide</a> and in <a href="hybrid-dsa.html">the Hybrid DSA guide</a> are run by the tests, so they keep working as the code changes.</li>
 </ul>
 <h2 id="speed">Speed</h2>
@@ -126,7 +134,7 @@ end</code></pre>
 <h2 id="safe-by-default">Safe by default</h2>
 <ul>
 <li>Nothing becomes an app or code before a person approves it.</li>
-<li>Old code is read, never run. Omnifrax logic runs in its own small engine with limits on time, depth and size, and no <code>eval</code>.</li>
+<li>Old code is read, never run, and so is a whole project. Keys, certificates and password files in a project are never even read. Omnifrax logic runs in its own small engine with limits on time, depth and size, and no <code>eval</code>.</li>
 <li>Private fields stay on the server. AI features never get personal fields, and their answers are labelled.</li>
 <li>The rules in <a href="responsible-ai.html">Responsible AI</a> stop some apps, such as secret watching and social scoring.</li>
 <li>The pages run only their own scripts, except the hand-reading model, fetched when someone turns the camera on. The front page runs no scripts at all.</li>
@@ -141,7 +149,8 @@ end</code></pre>
 <li><a href="file-formats.html">File formats</a></li>
 <li><a href="libraries.html">The libraries</a></li>
 <li><a href="text-and-gestures.html">Words, voice and gestures</a></li>
-<li><a href="moving-old-code.html">Moving old code</a></li>
+<li><a href="moving-old-code.html">Moving old code</a>, one file or a whole project</li>
+<li><a href="real-projects.html">Real projects, brought in</a></li>
 <li><a href="one-to-many.html">One Omnifrax to many languages</a></li>
 <li><a href="devices.html">Devices</a></li>
 <li><a href="glasses.html">Glasses, parallel views and holographic displays</a></li>
@@ -157,7 +166,7 @@ end</code></pre>
 <p>Apache-2.0. Copyright 2026 Kumaran Kanniappan. Parts by others are listed in <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/NOTICE">NOTICE</a>.</p>
       <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/README.md">README.md</a>, and changes with it.</p>
     </main>
-    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html" aria-current="page">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html" aria-current="page">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/real-projects.html">Real projects</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
   </div>
   <footer>
     <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>

@@ -112,7 +112,7 @@ const schema = {
       children: { type: 'boolean', description: 'The app is meant for children, or collects details about them' },
     }),
     origin: obj({
-      from: { enum: ['sentence', 'gesture', 'ai', 'html', 'javascript', 'python', 'java', 'c', 'php', 'basic', 'cobol', 'sql', 'json', 'omnifrax'] },
+      from: { enum: ['sentence', 'gesture', 'ai', 'html', 'javascript', 'python', 'java', 'c', 'php', 'basic', 'cobol', 'sql', 'json', 'omnifrax', 'project'] },
       file: text(300), words: list(text(4000)),
       notes: list(obj({ level: { enum: ['info', 'check', 'gap'] }, line: { type: 'integer' }, text: text(2000), source: text(4000) }, ['level', 'text'])),
     }, ['from'], { description: 'Where this came from. A gap is something Omnifrax did not understand or did not convert.' }),

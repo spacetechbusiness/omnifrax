@@ -8,7 +8,7 @@ const LEVEL = { stop: 'Must be fixed', warn: 'Warning', good: 'Good', gap: 'Not 
 const TYPE = { text: 'text', long_text: 'longer text', number: 'number', whole: 'whole number', money: 'amount of money', yes_no: 'yes or no', date: 'date', time: 'time', date_time: 'date and time', email: 'email address', phone: 'phone number', link: 'web address', choice: 'one of a list', rating: 'rating' };
 const DEVICE = { web: 'Web and phones', glasses_meta: 'Meta display glasses', glasses_google: 'Google display glasses', holographic: 'Holographic and 3D displays' };
 
-const FROM = { sentence: 'plain words', gesture: 'hand gestures', ai: 'an AI suggestion', html: 'an HTML page', javascript: 'JavaScript code', python: 'Python code', java: 'Java code', c: 'C code', php: 'PHP code', basic: 'BASIC code', cobol: 'COBOL code', sql: 'SQL', json: 'a JSON document', omnifrax: 'Omnifrax code' };
+const FROM = { sentence: 'plain words', gesture: 'hand gestures', ai: 'an AI suggestion', html: 'an HTML page', javascript: 'JavaScript code', python: 'Python code', java: 'Java code', c: 'C code', php: 'PHP code', basic: 'BASIC code', cobol: 'COBOL code', sql: 'SQL', json: 'a JSON document', omnifrax: 'Omnifrax code', project: 'a whole project: its pages, tables and the scripts its pages load' };
 
 /** Gives Markdown text. `approved` says whether the approval on it still holds, when the caller has checked. */
 export function explain(doc, { approved } = {}) {

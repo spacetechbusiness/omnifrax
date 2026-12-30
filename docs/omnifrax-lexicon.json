@@ -1,0 +1,5606 @@
+{
+  "$schema": "./omnifrax-lexicon.schema.json",
+  "format": "omnifrax-lexicon",
+  "version": "0.1",
+  "about": "How Omnifrax reads code as words, language by language: its comments and text, its keywords, the words of its decisions, loops and errors, and what a definition and a use look like. Patterns are JavaScript regular expressions. Each looks at one line with the comments and text taken out, and its first group is the name.",
+  "families": {
+    "c": {
+      "about": "// and /* */ comments. Text in \" or ', and in ` over several lines",
+      "braces": true,
+      "line": [
+        "//"
+      ],
+      "block": [
+        [
+          "/*",
+          "*/"
+        ]
+      ],
+      "quote": [
+        "\"",
+        "'"
+      ],
+      "long": [
+        [
+          "`",
+          "`"
+        ]
+      ]
+    },
+    "cchar": {
+      "about": "// and /* */ comments. Text in \", and ' around one letter",
+      "braces": true,
+      "line": [
+        "//"
+      ],
+      "block": [
+        [
+          "/*",
+          "*/"
+        ]
+      ],
+      "quote": [
+        "\""
+      ],
+      "char": true
+    },
+    "jvm": {
+      "about": "// and /* */ comments. Text in \", and in \"\"\" over several lines. ' around one letter",
+      "braces": true,
+      "line": [
+        "//"
+      ],
+      "block": [
+        [
+          "/*",
+          "*/"
+        ]
+      ],
+      "quote": [
+        "\""
+      ],
+      "char": true,
+      "long": [
+        [
+          "\"\"\"",
+          "\"\"\""
+        ]
+      ]
+    },
+    "go": {
+      "about": "// and /* */ comments. Text in \", raw text in `, and ' around one letter",
+      "braces": true,
+      "line": [
+        "//"
+      ],
+      "block": [
+        [
+          "/*",
+          "*/"
+        ]
+      ],
+      "quote": [
+        "\""
+      ],
+      "char": true,
+      "long": [
+        [
+          "`",
+          "`"
+        ]
+      ]
+    },
+    "swift": {
+      "about": "// and /* */ comments. Text in \", and in \"\"\" over several lines",
+      "braces": true,
+      "line": [
+        "//"
+      ],
+      "block": [
+        [
+          "/*",
+          "*/"
+        ]
+      ],
+      "quote": [
+        "\""
+      ],
+      "long": [
+        [
+          "\"\"\"",
+          "\"\"\""
+        ]
+      ]
+    },
+    "dart": {
+      "about": "// and /* */ comments. Text in \" or ', and in \"\"\" or ''' over several lines",
+      "braces": true,
+      "line": [
+        "//"
+      ],
+      "block": [
+        [
+          "/*",
+          "*/"
+        ]
+      ],
+      "quote": [
+        "\"",
+        "'"
+      ],
+      "long": [
+        [
+          "\"\"\"",
+          "\"\"\""
+        ],
+        [
+          "'''",
+          "'''"
+        ]
+      ]
+    },
+    "py": {
+      "about": "# comments. Text in \" or ', and in \"\"\" or ''' over several lines. A text alone at the start of a line describes the code",
+      "line": [
+        "#"
+      ],
+      "quote": [
+        "\"",
+        "'"
+      ],
+      "long": [
+        [
+          "\"\"\"",
+          "\"\"\""
+        ],
+        [
+          "'''",
+          "'''"
+        ]
+      ],
+      "doc": true
+    },
+    "hash": {
+      "about": "# comments. Text in \" or '",
+      "line": [
+        "#"
+      ],
+      "quote": [
+        "\"",
+        "'"
+      ]
+    },
+    "sh": {
+      "about": "# comments where a word starts. Text in \" or ', over several lines too",
+      "line": [
+        "#"
+      ],
+      "quote": [
+        "\"",
+        "'"
+      ],
+      "wordHash": true,
+      "span": true
+    },
+    "ps": {
+      "about": "# and <# #> comments. Text in \" or ', and in @\" \"@ or @' '@ over several lines. ` escapes",
+      "line": [
+        "#"
+      ],
+      "block": [
+        [
+          "<#",
+          "#>"
+        ]
+      ],
+      "quote": [
+        "\"",
+        "'"
+      ],
+      "long": [
+        [
+          "@\"",
+          "\"@"
+        ],
+        [
+          "@'",
+          "'@"
+        ]
+      ],
+      "wordHash": true,
+      "span": true,
+      "escape": "`"
+    },
+    "rb": {
+      "about": "# comments, and =begin to =end at the start of lines. Text in \" or '. Nothing after __END__ is code",
+      "line": [
+        "#"
+      ],
+      "quote": [
+        "\"",
+        "'"
+      ],
+      "atStart": [
+        [
+          "=begin",
+          "=end"
+        ]
+      ],
+      "end": [
+        "__END__"
+      ]
+    },
+    "perl": {
+      "about": "# comments, and documentation from =pod (or =head1 and its kin) to =cut. Text in \" or '. Nothing after __END__ or __DATA__ is code",
+      "line": [
+        "#"
+      ],
+      "quote": [
+        "\"",
+        "'"
+      ],
+      "atStart": [
+        [
+          "=pod",
+          "=cut"
+        ],
+        [
+          "=head1",
+          "=cut"
+        ],
+        [
+          "=head2",
+          "=cut"
+        ],
+        [
+          "=over",
+          "=cut"
+        ],
+        [
+          "=item",
+          "=cut"
+        ],
+        [
+          "=begin",
+          "=cut"
+        ],
+        [
+          "=encoding",
+          "=cut"
+        ]
+      ],
+      "end": [
+        "__END__",
+        "__DATA__"
+      ]
+    },
+    "julia": {
+      "about": "# and #= =# comments. Text in \", and in \"\"\" over several lines",
+      "line": [
+        "#"
+      ],
+      "block": [
+        [
+          "#=",
+          "=#"
+        ]
+      ],
+      "quote": [
+        "\""
+      ],
+      "long": [
+        [
+          "\"\"\"",
+          "\"\"\""
+        ]
+      ],
+      "doc": true
+    },
+    "nim": {
+      "about": "# and #[ ]# comments. Text in \", and in \"\"\" over several lines",
+      "line": [
+        "#"
+      ],
+      "block": [
+        [
+          "#[",
+          "]#"
+        ]
+      ],
+      "quote": [
+        "\""
+      ],
+      "long": [
+        [
+          "\"\"\"",
+          "\"\"\""
+        ]
+      ],
+      "doc": true
+    },
+    "ex": {
+      "about": "# comments. Text in \" or ', and in \"\"\" or ''' over several lines",
+      "line": [
+        "#"
+      ],
+      "quote": [
+        "\"",
+        "'"
+      ],
+      "long": [
+        [
+          "\"\"\"",
+          "\"\"\""
+        ],
+        [
+          "'''",
+          "'''"
+        ]
+      ],
+      "doc": true
+    },
+    "sql": {
+      "about": "-- and /* */ comments. Text in ' or \", over several lines too",
+      "line": [
+        "--"
+      ],
+      "block": [
+        [
+          "/*",
+          "*/"
+        ]
+      ],
+      "quote": [
+        "'",
+        "\""
+      ],
+      "span": true
+    },
+    "lua": {
+      "about": "-- comments, and --[[ ]] or --[==[ ]==] over several lines. Text in \" or ', and in [[ ]] or [==[ ]==]",
+      "line": [
+        "--"
+      ],
+      "quote": [
+        "\"",
+        "'"
+      ]
+    },
+    "hs": {
+      "about": "-- and {- -} comments. Text in \", and ' around one letter",
+      "line": [
+        "--"
+      ],
+      "block": [
+        [
+          "{-",
+          "-}"
+        ]
+      ],
+      "quote": [
+        "\""
+      ],
+      "char": true
+    },
+    "ada": {
+      "about": "-- comments. Text in \", where \"\" is a quote mark",
+      "line": [
+        "--"
+      ],
+      "quote": [
+        "\""
+      ],
+      "escape": ""
+    },
+    "lisp": {
+      "about": "; and #| |# comments. Text in \", over several lines too",
+      "line": [
+        ";"
+      ],
+      "block": [
+        [
+          "#|",
+          "|#"
+        ]
+      ],
+      "quote": [
+        "\""
+      ],
+      "span": true
+    },
+    "asm": {
+      "about": "; comments, and # at the start of a line. Text in \" or '",
+      "line": [
+        ";"
+      ],
+      "lineStart": [
+        "#"
+      ],
+      "quote": [
+        "\"",
+        "'"
+      ]
+    },
+    "erl": {
+      "about": "% comments. Text in \"",
+      "line": [
+        "%"
+      ],
+      "quote": [
+        "\""
+      ]
+    },
+    "matlab": {
+      "about": "% and %{ %} comments. Text in \", and in ' unless the ' follows a name (then it turns a matrix)",
+      "line": [
+        "%"
+      ],
+      "block": [
+        [
+          "%{",
+          "%}"
+        ]
+      ],
+      "quote": [
+        "\""
+      ],
+      "escape": ""
+    },
+    "ml": {
+      "about": "(* *) comments. Text in \", over several lines too",
+      "block": [
+        [
+          "(*",
+          "*)"
+        ]
+      ],
+      "quote": [
+        "\""
+      ],
+      "span": true
+    },
+    "fs": {
+      "about": "// and (* *) comments. Text in \", and in \"\"\" over several lines",
+      "line": [
+        "//"
+      ],
+      "block": [
+        [
+          "(*",
+          "*)"
+        ]
+      ],
+      "quote": [
+        "\""
+      ],
+      "long": [
+        [
+          "\"\"\"",
+          "\"\"\""
+        ]
+      ]
+    },
+    "pas": {
+      "about": "//, { } and (* *) comments. Text in ', where '' is a quote mark",
+      "line": [
+        "//"
+      ],
+      "block": [
+        [
+          "{",
+          "}"
+        ],
+        [
+          "(*",
+          "*)"
+        ]
+      ],
+      "quote": [
+        "'"
+      ],
+      "escape": ""
+    },
+    "vb": {
+      "about": "' and REM comments. Text in \", where \"\" is a quote mark",
+      "line": [
+        "'"
+      ],
+      "rem": true,
+      "quote": [
+        "\""
+      ],
+      "escape": ""
+    },
+    "bat": {
+      "about": ":: and REM comments. Text in \"",
+      "line": [
+        "::"
+      ],
+      "rem": true,
+      "quote": [
+        "\""
+      ],
+      "escape": ""
+    },
+    "fortran": {
+      "about": "! comments. Text in ' or \", where a doubled mark is a quote mark",
+      "line": [
+        "!"
+      ],
+      "quote": [
+        "'",
+        "\""
+      ],
+      "escape": ""
+    },
+    "cobol": {
+      "about": "*> comments, and a * or / in column 7. Text in \" or '",
+      "line": [
+        "*>"
+      ],
+      "column7": true,
+      "quote": [
+        "\"",
+        "'"
+      ],
+      "escape": ""
+    },
+    "smalltalk": {
+      "about": "Comments in \". Text in ', where '' is a quote mark",
+      "block": [
+        [
+          "\"",
+          "\""
+        ]
+      ],
+      "quote": [
+        "'"
+      ],
+      "escape": ""
+    },
+    "vim": {
+      "about": "\" comments at the start of a line. Text in '",
+      "lineStart": [
+        "\""
+      ],
+      "quote": [
+        "'"
+      ],
+      "escape": ""
+    },
+    "markup": {
+      "about": "<!-- --> comments",
+      "block": [
+        [
+          "<!--",
+          "-->"
+        ]
+      ]
+    },
+    "web": {
+      "about": "A page with code in it: <!-- -->, // and /* */ comments. Text in \" or ', and in ` over several lines",
+      "braces": true,
+      "line": [
+        "//"
+      ],
+      "block": [
+        [
+          "<!--",
+          "-->"
+        ],
+        [
+          "/*",
+          "*/"
+        ]
+      ],
+      "quote": [
+        "\"",
+        "'"
+      ],
+      "long": [
+        [
+          "`",
+          "`"
+        ]
+      ]
+    },
+    "template": {
+      "about": "A page with the tags of a template in it: comments of HTML and of the template",
+      "block": [
+        [
+          "<!--",
+          "-->"
+        ],
+        [
+          "{#",
+          "#}"
+        ],
+        [
+          "<%--",
+          "--%>"
+        ],
+        [
+          "{{!--",
+          "--}}"
+        ],
+        [
+          "{{--",
+          "--}}"
+        ],
+        [
+          "@*",
+          "*@"
+        ]
+      ]
+    },
+    "plain": {
+      "about": "No comments or text marks of its own"
+    }
+  },
+  "specials": {
+    "slash-regex": "A / that starts a regular expression, told apart from division by what comes before it",
+    "cpp-raw": "Raw text R\"x( )x\", with u8, u, U or L before it",
+    "rust-raw": "Raw text r\"\", r#\"\"#, br\"\" and cr\"\", with up to 255 #",
+    "swift-extended": "Text in #\" \"# and #\"\"\" \"\"\"#, with as many # as it opens with",
+    "cs-verbatim": "Text in @\" \" where \"\" is a quote mark, and raw text in three or more \"",
+    "lua-long": "Long text [[ ]] and [==[ ]==], and long comments --[[ ]] and --[==[ ]==], at any level of =",
+    "ruby-percent": "Text in %w( ), %q{ }, %r[ ] and their kin",
+    "perl-quote": "Text in q( ), qq{ }, qw/ /, and patterns in m/ /, s/ / /, tr/ / / and y/ / /",
+    "matlab-quote": "A ' after a name, ) or ] turns a matrix; anywhere else it starts text"
+  },
+  "keywords": {
+    "javascript": [
+      "break",
+      "case",
+      "catch",
+      "class",
+      "const",
+      "continue",
+      "debugger",
+      "default",
+      "delete",
+      "do",
+      "else",
+      "export",
+      "extends",
+      "false",
+      "finally",
+      "for",
+      "function",
+      "if",
+      "import",
+      "in",
+      "instanceof",
+      "new",
+      "null",
+      "return",
+      "super",
+      "switch",
+      "this",
+      "throw",
+      "true",
+      "try",
+      "typeof",
+      "var",
+      "void",
+      "while",
+      "with",
+      "let",
+      "static",
+      "yield",
+      "await",
+      "enum",
+      "implements",
+      "interface",
+      "package",
+      "private",
+      "protected",
+      "public",
+      "async",
+      "as",
+      "from",
+      "get",
+      "of",
+      "set"
+    ],
+    "typescript": [
+      "abstract",
+      "accessor",
+      "any",
+      "asserts",
+      "assert",
+      "bigint",
+      "boolean",
+      "constructor",
+      "declare",
+      "global",
+      "infer",
+      "intrinsic",
+      "is",
+      "keyof",
+      "module",
+      "namespace",
+      "never",
+      "number",
+      "object",
+      "out",
+      "override",
+      "readonly",
+      "require",
+      "satisfies",
+      "string",
+      "symbol",
+      "type",
+      "undefined",
+      "unique",
+      "unknown",
+      "using"
+    ],
+    "go": [
+      "break",
+      "default",
+      "func",
+      "interface",
+      "select",
+      "case",
+      "defer",
+      "go",
+      "map",
+      "struct",
+      "chan",
+      "else",
+      "goto",
+      "package",
+      "switch",
+      "const",
+      "fallthrough",
+      "if",
+      "range",
+      "type",
+      "continue",
+      "for",
+      "import",
+      "return",
+      "var"
+    ],
+    "rust": [
+      "as",
+      "async",
+      "await",
+      "break",
+      "const",
+      "continue",
+      "crate",
+      "dyn",
+      "else",
+      "enum",
+      "extern",
+      "false",
+      "fn",
+      "for",
+      "if",
+      "impl",
+      "in",
+      "let",
+      "loop",
+      "match",
+      "mod",
+      "move",
+      "mut",
+      "pub",
+      "ref",
+      "return",
+      "self",
+      "Self",
+      "static",
+      "struct",
+      "super",
+      "trait",
+      "true",
+      "type",
+      "unsafe",
+      "use",
+      "where",
+      "while",
+      "abstract",
+      "become",
+      "box",
+      "do",
+      "final",
+      "gen",
+      "macro",
+      "override",
+      "priv",
+      "try",
+      "typeof",
+      "unsized",
+      "virtual",
+      "yield",
+      "macro_rules",
+      "raw",
+      "safe",
+      "union"
+    ],
+    "python": [
+      "False",
+      "await",
+      "else",
+      "import",
+      "pass",
+      "None",
+      "break",
+      "except",
+      "in",
+      "raise",
+      "True",
+      "class",
+      "finally",
+      "is",
+      "return",
+      "and",
+      "continue",
+      "for",
+      "lambda",
+      "try",
+      "as",
+      "def",
+      "from",
+      "nonlocal",
+      "while",
+      "assert",
+      "del",
+      "global",
+      "not",
+      "with",
+      "async",
+      "elif",
+      "if",
+      "or",
+      "yield",
+      "match",
+      "case",
+      "_",
+      "type",
+      "lazy"
+    ],
+    "java": [
+      "abstract",
+      "assert",
+      "boolean",
+      "break",
+      "byte",
+      "case",
+      "catch",
+      "char",
+      "class",
+      "const",
+      "continue",
+      "default",
+      "do",
+      "double",
+      "else",
+      "enum",
+      "extends",
+      "final",
+      "finally",
+      "float",
+      "for",
+      "goto",
+      "if",
+      "implements",
+      "import",
+      "instanceof",
+      "int",
+      "interface",
+      "long",
+      "native",
+      "new",
+      "package",
+      "private",
+      "protected",
+      "public",
+      "return",
+      "short",
+      "static",
+      "strictfp",
+      "super",
+      "switch",
+      "synchronized",
+      "this",
+      "throw",
+      "throws",
+      "transient",
+      "try",
+      "void",
+      "volatile",
+      "while",
+      "_",
+      "exports",
+      "module",
+      "non-sealed",
+      "open",
+      "opens",
+      "permits",
+      "provides",
+      "record",
+      "requires",
+      "sealed",
+      "to",
+      "transitive",
+      "uses",
+      "var",
+      "when",
+      "with",
+      "yield",
+      "true",
+      "false",
+      "null"
+    ],
+    "csharp": [
+      "abstract",
+      "as",
+      "base",
+      "bool",
+      "break",
+      "byte",
+      "case",
+      "catch",
+      "char",
+      "checked",
+      "class",
+      "const",
+      "continue",
+      "decimal",
+      "default",
+      "delegate",
+      "do",
+      "double",
+      "else",
+      "enum",
+      "event",
+      "explicit",
+      "extern",
+      "false",
+      "finally",
+      "fixed",
+      "float",
+      "for",
+      "foreach",
+      "goto",
+      "if",
+      "implicit",
+      "in",
+      "int",
+      "interface",
+      "internal",
+      "is",
+      "lock",
+      "long",
+      "namespace",
+      "new",
+      "null",
+      "object",
+      "operator",
+      "out",
+      "override",
+      "params",
+      "private",
+      "protected",
+      "public",
+      "readonly",
+      "ref",
+      "return",
+      "sbyte",
+      "sealed",
+      "short",
+      "sizeof",
+      "stackalloc",
+      "static",
+      "string",
+      "struct",
+      "switch",
+      "this",
+      "throw",
+      "true",
+      "try",
+      "typeof",
+      "uint",
+      "ulong",
+      "unchecked",
+      "unsafe",
+      "ushort",
+      "using",
+      "virtual",
+      "void",
+      "volatile",
+      "while",
+      "add",
+      "alias",
+      "allows",
+      "and",
+      "ascending",
+      "async",
+      "await",
+      "by",
+      "descending",
+      "dynamic",
+      "equals",
+      "extension",
+      "field",
+      "file",
+      "from",
+      "get",
+      "global",
+      "group",
+      "init",
+      "into",
+      "join",
+      "let",
+      "managed",
+      "nameof",
+      "nint",
+      "not",
+      "notnull",
+      "nuint",
+      "on",
+      "or",
+      "orderby",
+      "partial",
+      "record",
+      "remove",
+      "required",
+      "scoped",
+      "select",
+      "set",
+      "unmanaged",
+      "value",
+      "var",
+      "when",
+      "where",
+      "yield"
+    ],
+    "kotlin": [
+      "as",
+      "break",
+      "class",
+      "continue",
+      "do",
+      "else",
+      "false",
+      "for",
+      "fun",
+      "if",
+      "in",
+      "interface",
+      "is",
+      "null",
+      "object",
+      "package",
+      "return",
+      "super",
+      "this",
+      "throw",
+      "true",
+      "try",
+      "typealias",
+      "typeof",
+      "val",
+      "var",
+      "when",
+      "while",
+      "by",
+      "catch",
+      "constructor",
+      "context",
+      "delegate",
+      "dynamic",
+      "field",
+      "file",
+      "finally",
+      "get",
+      "import",
+      "init",
+      "param",
+      "property",
+      "receiver",
+      "set",
+      "setparam",
+      "value",
+      "where",
+      "abstract",
+      "actual",
+      "annotation",
+      "companion",
+      "const",
+      "crossinline",
+      "data",
+      "enum",
+      "expect",
+      "external",
+      "final",
+      "infix",
+      "inline",
+      "inner",
+      "internal",
+      "lateinit",
+      "noinline",
+      "open",
+      "operator",
+      "out",
+      "override",
+      "private",
+      "protected",
+      "public",
+      "reified",
+      "sealed",
+      "suspend",
+      "tailrec",
+      "vararg"
+    ],
+    "swift": [
+      "associatedtype",
+      "borrowing",
+      "class",
+      "consuming",
+      "deinit",
+      "enum",
+      "extension",
+      "fileprivate",
+      "func",
+      "import",
+      "init",
+      "inout",
+      "internal",
+      "let",
+      "nonisolated",
+      "open",
+      "operator",
+      "precedencegroup",
+      "private",
+      "protocol",
+      "public",
+      "rethrows",
+      "static",
+      "struct",
+      "subscript",
+      "typealias",
+      "var",
+      "break",
+      "case",
+      "catch",
+      "continue",
+      "default",
+      "defer",
+      "do",
+      "else",
+      "fallthrough",
+      "for",
+      "guard",
+      "if",
+      "in",
+      "repeat",
+      "return",
+      "switch",
+      "throw",
+      "where",
+      "while",
+      "Any",
+      "as",
+      "await",
+      "false",
+      "is",
+      "nil",
+      "self",
+      "Self",
+      "super",
+      "throws",
+      "true",
+      "try",
+      "associativity",
+      "async",
+      "convenience",
+      "didSet",
+      "dynamic",
+      "final",
+      "get",
+      "indirect",
+      "infix",
+      "lazy",
+      "left",
+      "mutating",
+      "none",
+      "nonmutating",
+      "optional",
+      "override",
+      "package",
+      "postfix",
+      "precedence",
+      "prefix",
+      "Protocol",
+      "required",
+      "right",
+      "set",
+      "some",
+      "Type",
+      "unowned",
+      "weak",
+      "willSet"
+    ],
+    "php": [
+      "__halt_compiler",
+      "abstract",
+      "and",
+      "array",
+      "as",
+      "break",
+      "callable",
+      "case",
+      "catch",
+      "class",
+      "clone",
+      "const",
+      "continue",
+      "declare",
+      "default",
+      "die",
+      "do",
+      "echo",
+      "else",
+      "elseif",
+      "empty",
+      "enddeclare",
+      "endfor",
+      "endforeach",
+      "endif",
+      "endswitch",
+      "endwhile",
+      "eval",
+      "exit",
+      "extends",
+      "final",
+      "finally",
+      "fn",
+      "for",
+      "foreach",
+      "function",
+      "global",
+      "goto",
+      "if",
+      "implements",
+      "include",
+      "include_once",
+      "instanceof",
+      "insteadof",
+      "interface",
+      "isset",
+      "list",
+      "match",
+      "namespace",
+      "new",
+      "or",
+      "print",
+      "private",
+      "protected",
+      "public",
+      "readonly",
+      "require",
+      "require_once",
+      "return",
+      "static",
+      "switch",
+      "throw",
+      "trait",
+      "try",
+      "unset",
+      "use",
+      "var",
+      "while",
+      "xor",
+      "yield",
+      "true",
+      "false",
+      "null"
+    ],
+    "ruby": [
+      "__ENCODING__",
+      "__LINE__",
+      "__FILE__",
+      "BEGIN",
+      "END",
+      "alias",
+      "and",
+      "begin",
+      "break",
+      "case",
+      "class",
+      "def",
+      "defined?",
+      "do",
+      "else",
+      "elsif",
+      "end",
+      "ensure",
+      "false",
+      "for",
+      "if",
+      "in",
+      "module",
+      "next",
+      "nil",
+      "not",
+      "or",
+      "redo",
+      "rescue",
+      "retry",
+      "return",
+      "self",
+      "super",
+      "then",
+      "true",
+      "undef",
+      "unless",
+      "until",
+      "when",
+      "while",
+      "yield"
+    ],
+    "c": [
+      "alignas",
+      "alignof",
+      "auto",
+      "bool",
+      "break",
+      "case",
+      "char",
+      "const",
+      "constexpr",
+      "continue",
+      "default",
+      "do",
+      "double",
+      "else",
+      "enum",
+      "extern",
+      "false",
+      "float",
+      "for",
+      "goto",
+      "if",
+      "inline",
+      "int",
+      "long",
+      "nullptr",
+      "register",
+      "restrict",
+      "return",
+      "short",
+      "signed",
+      "sizeof",
+      "static",
+      "static_assert",
+      "struct",
+      "switch",
+      "thread_local",
+      "true",
+      "typedef",
+      "typeof",
+      "typeof_unqual",
+      "union",
+      "unsigned",
+      "void",
+      "volatile",
+      "while",
+      "_Alignas",
+      "_Alignof",
+      "_Atomic",
+      "_BitInt",
+      "_Bool",
+      "_Complex",
+      "_Decimal128",
+      "_Decimal32",
+      "_Decimal64",
+      "_Generic",
+      "_Imaginary",
+      "_Noreturn",
+      "_Static_assert",
+      "_Thread_local"
+    ],
+    "cpp": [
+      "alignas",
+      "alignof",
+      "and",
+      "and_eq",
+      "asm",
+      "auto",
+      "bitand",
+      "bitor",
+      "bool",
+      "break",
+      "case",
+      "catch",
+      "char",
+      "char8_t",
+      "char16_t",
+      "char32_t",
+      "class",
+      "compl",
+      "concept",
+      "const",
+      "consteval",
+      "constexpr",
+      "constinit",
+      "const_cast",
+      "continue",
+      "co_await",
+      "co_return",
+      "co_yield",
+      "decltype",
+      "default",
+      "delete",
+      "do",
+      "double",
+      "dynamic_cast",
+      "else",
+      "enum",
+      "explicit",
+      "export",
+      "extern",
+      "false",
+      "float",
+      "for",
+      "friend",
+      "goto",
+      "if",
+      "inline",
+      "int",
+      "long",
+      "mutable",
+      "namespace",
+      "new",
+      "noexcept",
+      "not",
+      "not_eq",
+      "nullptr",
+      "operator",
+      "or",
+      "or_eq",
+      "private",
+      "protected",
+      "public",
+      "register",
+      "reinterpret_cast",
+      "requires",
+      "return",
+      "short",
+      "signed",
+      "sizeof",
+      "static",
+      "static_assert",
+      "static_cast",
+      "struct",
+      "switch",
+      "template",
+      "this",
+      "thread_local",
+      "throw",
+      "true",
+      "try",
+      "typedef",
+      "typeid",
+      "typename",
+      "union",
+      "unsigned",
+      "using",
+      "virtual",
+      "void",
+      "volatile",
+      "wchar_t",
+      "while",
+      "xor",
+      "xor_eq",
+      "final",
+      "override",
+      "import",
+      "module"
+    ],
+    "dart": [
+      "assert",
+      "break",
+      "case",
+      "catch",
+      "class",
+      "const",
+      "continue",
+      "default",
+      "do",
+      "else",
+      "enum",
+      "extends",
+      "false",
+      "final",
+      "finally",
+      "for",
+      "if",
+      "in",
+      "is",
+      "new",
+      "null",
+      "rethrow",
+      "return",
+      "super",
+      "switch",
+      "this",
+      "throw",
+      "true",
+      "try",
+      "var",
+      "void",
+      "while",
+      "with",
+      "await",
+      "yield",
+      "abstract",
+      "as",
+      "covariant",
+      "deferred",
+      "dynamic",
+      "export",
+      "extension",
+      "external",
+      "factory",
+      "Function",
+      "get",
+      "implements",
+      "import",
+      "interface",
+      "late",
+      "library",
+      "mixin",
+      "operator",
+      "part",
+      "required",
+      "set",
+      "static",
+      "type",
+      "typedef",
+      "async",
+      "base",
+      "hide",
+      "of",
+      "on",
+      "show",
+      "sealed",
+      "sync",
+      "when"
+    ],
+    "scala": [
+      "abstract",
+      "case",
+      "catch",
+      "class",
+      "def",
+      "do",
+      "else",
+      "enum",
+      "export",
+      "extends",
+      "false",
+      "final",
+      "finally",
+      "for",
+      "given",
+      "if",
+      "implicit",
+      "import",
+      "lazy",
+      "match",
+      "new",
+      "null",
+      "object",
+      "override",
+      "package",
+      "private",
+      "protected",
+      "return",
+      "sealed",
+      "super",
+      "then",
+      "throw",
+      "trait",
+      "true",
+      "try",
+      "type",
+      "val",
+      "var",
+      "while",
+      "with",
+      "yield",
+      "as",
+      "derives",
+      "end",
+      "extension",
+      "infix",
+      "inline",
+      "opaque",
+      "open",
+      "transparent",
+      "using"
+    ],
+    "lua": [
+      "and",
+      "break",
+      "do",
+      "else",
+      "elseif",
+      "end",
+      "false",
+      "for",
+      "function",
+      "goto",
+      "if",
+      "in",
+      "local",
+      "nil",
+      "not",
+      "or",
+      "repeat",
+      "return",
+      "then",
+      "true",
+      "until",
+      "while"
+    ],
+    "sql": [
+      "select",
+      "from",
+      "where",
+      "insert",
+      "into",
+      "values",
+      "update",
+      "set",
+      "delete",
+      "create",
+      "table",
+      "alter",
+      "drop",
+      "index",
+      "primary",
+      "key",
+      "foreign",
+      "references",
+      "not",
+      "null",
+      "unique",
+      "default",
+      "check",
+      "join",
+      "left",
+      "right",
+      "inner",
+      "outer",
+      "on",
+      "group",
+      "by",
+      "order",
+      "having",
+      "limit",
+      "offset",
+      "as",
+      "and",
+      "or",
+      "in",
+      "is",
+      "like",
+      "between",
+      "union",
+      "all",
+      "distinct",
+      "case",
+      "when",
+      "then",
+      "else",
+      "end",
+      "view",
+      "trigger",
+      "begin",
+      "commit",
+      "rollback",
+      "integer",
+      "int",
+      "text",
+      "varchar",
+      "char",
+      "boolean",
+      "date",
+      "timestamp",
+      "real",
+      "decimal",
+      "numeric",
+      "serial",
+      "autoincrement",
+      "procedure",
+      "function",
+      "returns",
+      "declare",
+      "exists"
+    ],
+    "shell": [
+      "if",
+      "then",
+      "else",
+      "elif",
+      "fi",
+      "case",
+      "esac",
+      "for",
+      "while",
+      "until",
+      "do",
+      "done",
+      "in",
+      "function",
+      "select",
+      "time",
+      "return",
+      "local",
+      "export",
+      "readonly",
+      "declare",
+      "unset",
+      "shift",
+      "break",
+      "continue",
+      "exit",
+      "source"
+    ],
+    "perl": [
+      "my",
+      "our",
+      "local",
+      "sub",
+      "if",
+      "elsif",
+      "else",
+      "unless",
+      "while",
+      "until",
+      "for",
+      "foreach",
+      "do",
+      "last",
+      "next",
+      "redo",
+      "return",
+      "package",
+      "use",
+      "require",
+      "no",
+      "and",
+      "or",
+      "not",
+      "eq",
+      "ne",
+      "lt",
+      "gt",
+      "le",
+      "ge",
+      "cmp"
+    ],
+    "r": [
+      "if",
+      "else",
+      "repeat",
+      "while",
+      "function",
+      "for",
+      "in",
+      "next",
+      "break",
+      "TRUE",
+      "FALSE",
+      "NULL",
+      "Inf",
+      "NaN",
+      "NA",
+      "return"
+    ],
+    "elixir": [
+      "def",
+      "defp",
+      "defmodule",
+      "defmacro",
+      "defstruct",
+      "defprotocol",
+      "defimpl",
+      "do",
+      "end",
+      "fn",
+      "if",
+      "else",
+      "unless",
+      "cond",
+      "case",
+      "when",
+      "with",
+      "for",
+      "receive",
+      "try",
+      "catch",
+      "rescue",
+      "after",
+      "raise",
+      "import",
+      "alias",
+      "use",
+      "require",
+      "quote",
+      "unquote",
+      "true",
+      "false",
+      "nil",
+      "and",
+      "or",
+      "not",
+      "in"
+    ],
+    "haskell": [
+      "case",
+      "class",
+      "data",
+      "default",
+      "deriving",
+      "do",
+      "else",
+      "foreign",
+      "if",
+      "import",
+      "in",
+      "infix",
+      "infixl",
+      "infixr",
+      "instance",
+      "let",
+      "module",
+      "newtype",
+      "of",
+      "then",
+      "type",
+      "where",
+      "qualified",
+      "as",
+      "hiding"
+    ],
+    "basic": [
+      "print",
+      "let",
+      "if",
+      "then",
+      "else",
+      "end",
+      "for",
+      "to",
+      "step",
+      "next",
+      "goto",
+      "gosub",
+      "return",
+      "dim",
+      "input",
+      "rem",
+      "while",
+      "wend",
+      "do",
+      "loop",
+      "sub",
+      "function",
+      "call",
+      "and",
+      "or",
+      "not",
+      "mod"
+    ],
+    "vb": [
+      "and",
+      "as",
+      "boolean",
+      "byref",
+      "byval",
+      "call",
+      "case",
+      "class",
+      "const",
+      "dim",
+      "do",
+      "double",
+      "each",
+      "else",
+      "elseif",
+      "end",
+      "enum",
+      "exit",
+      "false",
+      "for",
+      "function",
+      "get",
+      "if",
+      "imports",
+      "in",
+      "integer",
+      "is",
+      "long",
+      "loop",
+      "me",
+      "mod",
+      "module",
+      "new",
+      "next",
+      "not",
+      "nothing",
+      "of",
+      "on",
+      "option",
+      "or",
+      "private",
+      "property",
+      "protected",
+      "public",
+      "return",
+      "select",
+      "set",
+      "shared",
+      "single",
+      "static",
+      "step",
+      "string",
+      "structure",
+      "sub",
+      "then",
+      "to",
+      "true",
+      "try",
+      "catch",
+      "finally",
+      "while",
+      "with"
+    ],
+    "pascal": [
+      "and",
+      "array",
+      "begin",
+      "case",
+      "const",
+      "div",
+      "do",
+      "downto",
+      "else",
+      "end",
+      "file",
+      "for",
+      "function",
+      "goto",
+      "if",
+      "in",
+      "label",
+      "mod",
+      "nil",
+      "not",
+      "of",
+      "or",
+      "packed",
+      "procedure",
+      "program",
+      "record",
+      "repeat",
+      "set",
+      "then",
+      "to",
+      "type",
+      "until",
+      "var",
+      "while",
+      "with",
+      "unit",
+      "uses",
+      "interface",
+      "implementation",
+      "class",
+      "private",
+      "public",
+      "published",
+      "property",
+      "constructor",
+      "destructor"
+    ],
+    "cobol": [
+      "accept",
+      "add",
+      "call",
+      "compute",
+      "display",
+      "divide",
+      "else",
+      "end-if",
+      "evaluate",
+      "exit",
+      "giving",
+      "if",
+      "move",
+      "multiply",
+      "perform",
+      "procedure",
+      "division",
+      "section",
+      "stop",
+      "subtract",
+      "to",
+      "until",
+      "using",
+      "varying",
+      "when",
+      "working-storage",
+      "data",
+      "identification",
+      "environment",
+      "file",
+      "pic",
+      "picture",
+      "value"
+    ],
+    "fortran": [
+      "program",
+      "end",
+      "subroutine",
+      "function",
+      "module",
+      "use",
+      "implicit",
+      "none",
+      "integer",
+      "real",
+      "double",
+      "precision",
+      "character",
+      "logical",
+      "if",
+      "then",
+      "else",
+      "do",
+      "while",
+      "call",
+      "return",
+      "contains",
+      "type",
+      "allocate",
+      "deallocate",
+      "print",
+      "write",
+      "read"
+    ],
+    "lisp": [
+      "defun",
+      "defmacro",
+      "defvar",
+      "defparameter",
+      "defconstant",
+      "defclass",
+      "defmethod",
+      "defgeneric",
+      "defstruct",
+      "define",
+      "lambda",
+      "let",
+      "if",
+      "cond",
+      "when",
+      "unless",
+      "case",
+      "loop",
+      "progn",
+      "setq",
+      "setf",
+      "quote"
+    ]
+  },
+  "logic": {
+    "common": {
+      "branches": [
+        "if",
+        "elif",
+        "elsif",
+        "elseif",
+        "case",
+        "when",
+        "unless",
+        "guard",
+        "match"
+      ],
+      "loops": [
+        "for",
+        "foreach",
+        "while",
+        "until",
+        "loop"
+      ],
+      "errors": [
+        "try",
+        "catch",
+        "except",
+        "rescue",
+        "finally",
+        "ensure",
+        "throw",
+        "throws",
+        "raise",
+        "panic",
+        "recover"
+      ]
+    },
+    "block": {
+      "branches": [
+        "if",
+        "elif",
+        "elsif",
+        "elseif",
+        "case",
+        "when",
+        "unless",
+        "cond"
+      ],
+      "loops": [
+        "for",
+        "foreach",
+        "while",
+        "until",
+        "loop"
+      ],
+      "errors": [
+        "try",
+        "catch",
+        "rescue",
+        "ensure",
+        "raise",
+        "throw",
+        "die",
+        "trap"
+      ]
+    },
+    "python": {
+      "branches": [
+        "if",
+        "elif",
+        "match",
+        "case"
+      ],
+      "loops": [
+        "for",
+        "while"
+      ],
+      "errors": [
+        "try",
+        "except",
+        "finally",
+        "raise",
+        "assert"
+      ]
+    },
+    "go": {
+      "branches": [
+        "if",
+        "case",
+        "select",
+        "switch"
+      ],
+      "loops": [
+        "for"
+      ],
+      "errors": [
+        "defer",
+        "panic",
+        "recover"
+      ]
+    },
+    "rust": {
+      "branches": [
+        "if",
+        "match"
+      ],
+      "loops": [
+        "loop",
+        "while",
+        "for"
+      ],
+      "errors": [
+        "panic",
+        "unreachable"
+      ]
+    },
+    "sql": {
+      "branches": [
+        "case",
+        "when",
+        "if"
+      ],
+      "loops": [
+        "loop",
+        "while",
+        "for"
+      ],
+      "errors": [
+        "exception",
+        "raise",
+        "signal"
+      ]
+    },
+    "lisp": {
+      "branches": [
+        "if",
+        "cond",
+        "when",
+        "unless",
+        "case"
+      ],
+      "loops": [
+        "loop",
+        "dolist",
+        "dotimes",
+        "doseq",
+        "for",
+        "while"
+      ],
+      "errors": [
+        "try",
+        "catch",
+        "throw",
+        "error"
+      ]
+    },
+    "template": {
+      "branches": [
+        "if",
+        "elif",
+        "elsif",
+        "elseif",
+        "unless",
+        "case",
+        "when",
+        "switch"
+      ],
+      "loops": [
+        "for",
+        "foreach",
+        "each",
+        "while"
+      ],
+      "errors": []
+    },
+    "none": {
+      "branches": [],
+      "loops": [],
+      "errors": []
+    }
+  },
+  "languages": [
+    {
+      "name": "JavaScript",
+      "extensions": [
+        "js",
+        "mjs",
+        "cjs"
+      ],
+      "family": "c",
+      "keywords": [
+        "javascript"
+      ],
+      "special": [
+        "slash-regex"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:export\\s+)?(?:default\\s+)?(?:async\\s+)?function\\s*\\*?\\s*([A-Za-z_$][\\w$]*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:export\\s+)?(?:default\\s+)?(?:abstract\\s+)?class\\s+([A-Za-z_$][\\w$]*)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:export\\s+)?(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*(?::[^=]+)?=\\s*(?:async\\s+)?(?:function\\b|(?:\\([^()]*\\)|[A-Za-z_$][\\w$]*)\\s*(?::\\s*[^=]+)?=>)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:(?:static|async|get|set|public|private|protected|readonly|override|abstract)\\s+)*\\*?\\s*(#?[A-Za-z_$][\\w$]*)\\s*(?:<[^>]*>)?\\s*\\([^;]*$",
+          "where": "member"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\bfrom\\s*['\"]([^'\"]+)['\"]"
+        },
+        {
+          "pattern": "\\brequire\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+        },
+        {
+          "pattern": "^\\s*import\\s*['\"]([^'\"]+)['\"]"
+        },
+        {
+          "pattern": "\\bimport\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+        }
+      ],
+      "converts": "javascript",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Lexical_grammar",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "JSX",
+      "extensions": [
+        "jsx"
+      ],
+      "family": "c",
+      "keywords": [
+        "javascript"
+      ],
+      "special": [
+        "slash-regex"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:export\\s+)?(?:default\\s+)?(?:async\\s+)?function\\s*\\*?\\s*([A-Za-z_$][\\w$]*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:export\\s+)?(?:default\\s+)?(?:abstract\\s+)?class\\s+([A-Za-z_$][\\w$]*)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:export\\s+)?(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*(?::[^=]+)?=\\s*(?:async\\s+)?(?:function\\b|(?:\\([^()]*\\)|[A-Za-z_$][\\w$]*)\\s*(?::\\s*[^=]+)?=>)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:(?:static|async|get|set|public|private|protected|readonly|override|abstract)\\s+)*\\*?\\s*(#?[A-Za-z_$][\\w$]*)\\s*(?:<[^>]*>)?\\s*\\([^;]*$",
+          "where": "member"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\bfrom\\s*['\"]([^'\"]+)['\"]"
+        },
+        {
+          "pattern": "\\brequire\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+        },
+        {
+          "pattern": "^\\s*import\\s*['\"]([^'\"]+)['\"]"
+        },
+        {
+          "pattern": "\\bimport\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+        }
+      ]
+    },
+    {
+      "name": "TypeScript",
+      "extensions": [
+        "ts",
+        "tsx",
+        "mts",
+        "cts"
+      ],
+      "family": "c",
+      "keywords": [
+        "javascript",
+        "typescript"
+      ],
+      "special": [
+        "slash-regex"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:export\\s+)?(?:default\\s+)?(?:async\\s+)?function\\s*\\*?\\s*([A-Za-z_$][\\w$]*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:export\\s+)?(?:default\\s+)?(?:abstract\\s+)?class\\s+([A-Za-z_$][\\w$]*)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:export\\s+)?(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*(?::[^=]+)?=\\s*(?:async\\s+)?(?:function\\b|(?:\\([^()]*\\)|[A-Za-z_$][\\w$]*)\\s*(?::\\s*[^=]+)?=>)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:(?:static|async|get|set|public|private|protected|readonly|override|abstract)\\s+)*\\*?\\s*(#?[A-Za-z_$][\\w$]*)\\s*(?:<[^>]*>)?\\s*\\([^;]*$",
+          "where": "member"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:export\\s+)?(?:declare\\s+)?(?:interface|type|enum)\\s+([A-Za-z_$][\\w$]*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*(?:export\\s+)?(?:declare\\s+)?(?:namespace|module)\\s+([A-Za-z_$][\\w$]*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\bfrom\\s*['\"]([^'\"]+)['\"]"
+        },
+        {
+          "pattern": "\\brequire\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+        },
+        {
+          "pattern": "^\\s*import\\s*['\"]([^'\"]+)['\"]"
+        },
+        {
+          "pattern": "\\bimport\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+        }
+      ]
+    },
+    {
+      "name": "CoffeeScript",
+      "extensions": [
+        "coffee"
+      ],
+      "family": "hash",
+      "block": [
+        [
+          "###",
+          "###"
+        ]
+      ],
+      "keywords": [
+        "javascript"
+      ],
+      "logic": "block",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*([A-Za-z_$][\\w$]*)\\s*[:=]\\s*(?:\\([^)]*\\))?\\s*[-=]>"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*class\\s+([A-Za-z_$][\\w$]*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "require\\s*\\(?\\s*['\"]([^'\"]+)['\"]"
+        }
+      ]
+    },
+    {
+      "name": "Vue",
+      "extensions": [
+        "vue"
+      ],
+      "family": "web",
+      "keywords": [
+        "javascript"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:export\\s+)?(?:default\\s+)?(?:async\\s+)?function\\s*\\*?\\s*([A-Za-z_$][\\w$]*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:export\\s+)?(?:default\\s+)?(?:abstract\\s+)?class\\s+([A-Za-z_$][\\w$]*)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:export\\s+)?(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*(?::[^=]+)?=\\s*(?:async\\s+)?(?:function\\b|(?:\\([^()]*\\)|[A-Za-z_$][\\w$]*)\\s*(?::\\s*[^=]+)?=>)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:(?:static|async|get|set|public|private|protected|readonly|override|abstract)\\s+)*\\*?\\s*(#?[A-Za-z_$][\\w$]*)\\s*(?:<[^>]*>)?\\s*\\([^;]*$",
+          "where": "member"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\bfrom\\s*['\"]([^'\"]+)['\"]"
+        },
+        {
+          "pattern": "\\brequire\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+        },
+        {
+          "pattern": "^\\s*import\\s*['\"]([^'\"]+)['\"]"
+        },
+        {
+          "pattern": "\\bimport\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+        }
+      ],
+      "page": {
+        "section": "template",
+        "strip": [
+          [
+            "{{",
+            "}}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Svelte",
+      "extensions": [
+        "svelte"
+      ],
+      "family": "web",
+      "keywords": [
+        "javascript"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:export\\s+)?(?:default\\s+)?(?:async\\s+)?function\\s*\\*?\\s*([A-Za-z_$][\\w$]*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:export\\s+)?(?:default\\s+)?(?:abstract\\s+)?class\\s+([A-Za-z_$][\\w$]*)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:export\\s+)?(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*(?::[^=]+)?=\\s*(?:async\\s+)?(?:function\\b|(?:\\([^()]*\\)|[A-Za-z_$][\\w$]*)\\s*(?::\\s*[^=]+)?=>)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:(?:static|async|get|set|public|private|protected|readonly|override|abstract)\\s+)*\\*?\\s*(#?[A-Za-z_$][\\w$]*)\\s*(?:<[^>]*>)?\\s*\\([^;]*$",
+          "where": "member"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\bfrom\\s*['\"]([^'\"]+)['\"]"
+        },
+        {
+          "pattern": "\\brequire\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+        },
+        {
+          "pattern": "^\\s*import\\s*['\"]([^'\"]+)['\"]"
+        },
+        {
+          "pattern": "\\bimport\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+        }
+      ],
+      "page": {
+        "drop": [
+          "script",
+          "style"
+        ],
+        "strip": [
+          [
+            "{",
+            "}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Astro",
+      "extensions": [
+        "astro"
+      ],
+      "family": "web",
+      "keywords": [
+        "javascript",
+        "typescript"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:export\\s+)?(?:default\\s+)?(?:async\\s+)?function\\s*\\*?\\s*([A-Za-z_$][\\w$]*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:export\\s+)?(?:default\\s+)?(?:abstract\\s+)?class\\s+([A-Za-z_$][\\w$]*)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:export\\s+)?(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*(?::[^=]+)?=\\s*(?:async\\s+)?(?:function\\b|(?:\\([^()]*\\)|[A-Za-z_$][\\w$]*)\\s*(?::\\s*[^=]+)?=>)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:(?:static|async|get|set|public|private|protected|readonly|override|abstract)\\s+)*\\*?\\s*(#?[A-Za-z_$][\\w$]*)\\s*(?:<[^>]*>)?\\s*\\([^;]*$",
+          "where": "member"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:export\\s+)?(?:declare\\s+)?(?:interface|type|enum)\\s+([A-Za-z_$][\\w$]*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*(?:export\\s+)?(?:declare\\s+)?(?:namespace|module)\\s+([A-Za-z_$][\\w$]*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\bfrom\\s*['\"]([^'\"]+)['\"]"
+        },
+        {
+          "pattern": "\\brequire\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+        },
+        {
+          "pattern": "^\\s*import\\s*['\"]([^'\"]+)['\"]"
+        },
+        {
+          "pattern": "\\bimport\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)"
+        }
+      ],
+      "page": {
+        "frontmatter": true,
+        "drop": [
+          "script",
+          "style"
+        ],
+        "strip": [
+          [
+            "{",
+            "}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Python",
+      "extensions": [
+        "py",
+        "pyw",
+        "pyi"
+      ],
+      "family": "py",
+      "keywords": [
+        "python"
+      ],
+      "logic": "python",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:async\\s+)?def\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*class\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+([\\w.]+)"
+        },
+        {
+          "pattern": "^\\s*from\\s+([\\w.]+)\\s+import\\b"
+        }
+      ],
+      "converts": "python",
+      "source": "https://docs.python.org/3/reference/lexical_analysis.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "Jupyter notebooks",
+      "extensions": [
+        "ipynb"
+      ],
+      "family": "py",
+      "keywords": [
+        "python"
+      ],
+      "logic": "python",
+      "notebook": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:async\\s+)?def\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*class\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+([\\w.]+)"
+        },
+        {
+          "pattern": "^\\s*from\\s+([\\w.]+)\\s+import\\b"
+        }
+      ]
+    },
+    {
+      "name": "Mojo",
+      "extensions": [
+        "mojo"
+      ],
+      "family": "py",
+      "keywords": [
+        "python"
+      ],
+      "logic": "python",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:fn|def)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:struct|trait|class)\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+([\\w.]+)"
+        },
+        {
+          "pattern": "^\\s*from\\s+([\\w.]+)\\s+import\\b"
+        }
+      ]
+    },
+    {
+      "name": "GDScript",
+      "extensions": [
+        "gd"
+      ],
+      "family": "py",
+      "logic": "python",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:static\\s+)?func\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:class_name|class)\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\b(?:preload|load)\\(\\s*\"([^\"]+)\""
+        }
+      ]
+    },
+    {
+      "name": "Java",
+      "extensions": [
+        "java"
+      ],
+      "family": "jvm",
+      "keywords": [
+        "java"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:public|private|protected|static|final|abstract|synchronized|native|default|strictfp)\\s+)*(?:<[^>]+>\\s+)?(?:[\\w.<>\\[\\],?*&:]+\\s+)+[*&]*(?:[A-Za-z_]\\w*::)?(~?[A-Za-z_]\\w*)\\s*\\((?:(?:[^;(){}]|\\([^()]*\\))*\\)[^;={]*(?:\\{.*|=>.*)?|(?:[^;(){}]|\\([^()]*\\))*)$",
+          "where": "top"
+        },
+        {
+          "kind": "type",
+          "pattern": "\\b(?:class|interface|enum|record)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*package\\s+([\\w.]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+(?:static\\s+)?([\\w.]+)"
+        }
+      ],
+      "converts": "java",
+      "source": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "Kotlin",
+      "extensions": [
+        "kt",
+        "kts"
+      ],
+      "family": "jvm",
+      "keywords": [
+        "kotlin"
+      ],
+      "nest": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "\\bfun\\s+(?:<[^>]*>\\s*)?(?:[\\w.]+\\.)?([A-Za-z_]\\w*)\\s*\\("
+        },
+        {
+          "kind": "type",
+          "pattern": "\\b(?:class|interface|object)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*package\\s+([\\w.]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+([\\w.]+)"
+        }
+      ],
+      "source": "https://kotlinlang.org/docs/keyword-reference.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "Scala",
+      "extensions": [
+        "scala",
+        "sc"
+      ],
+      "family": "jvm",
+      "keywords": [
+        "scala"
+      ],
+      "nest": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "\\bdef\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "\\b(?:class|trait|object|enum)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*package\\s+([\\w.]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+([\\w.]+)"
+        }
+      ],
+      "source": "https://docs.scala-lang.org/scala3/reference/syntax.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "Groovy",
+      "extensions": [
+        "groovy",
+        "gvy"
+      ],
+      "names": [
+        "Jenkinsfile"
+      ],
+      "family": "jvm",
+      "keywords": [
+        "java"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:(?:public|private|protected|static)\\s+)*def\\s+([A-Za-z_]\\w*)\\s*\\("
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:public|private|protected|static|final|abstract|synchronized|native|default|strictfp)\\s+)*(?:<[^>]+>\\s+)?(?:[\\w.<>\\[\\],?*&:]+\\s+)+[*&]*(?:[A-Za-z_]\\w*::)?(~?[A-Za-z_]\\w*)\\s*\\((?:(?:[^;(){}]|\\([^()]*\\))*\\)[^;={]*(?:\\{.*|=>.*)?|(?:[^;(){}]|\\([^()]*\\))*)$",
+          "where": "top"
+        },
+        {
+          "kind": "type",
+          "pattern": "\\b(?:class|interface|enum|record)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*package\\s+([\\w.]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+(?:static\\s+)?([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "Apex",
+      "extensions": [
+        "cls",
+        "trigger"
+      ],
+      "family": "cchar",
+      "quote": [
+        "'"
+      ],
+      "keywords": [
+        "java"
+      ],
+      "ci": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:public|private|protected|global|static|final|abstract|virtual|override|webservice|testmethod)\\s+)*(?:<[^>]+>\\s+)?(?:[\\w.<>\\[\\],?*&:]+\\s+)+[*&]*(?:[A-Za-z_]\\w*::)?(~?[A-Za-z_]\\w*)\\s*\\((?:(?:[^;(){}]|\\([^()]*\\))*\\)[^;={]*(?:\\{.*|=>.*)?|(?:[^;(){}]|\\([^()]*\\))*)$",
+          "where": "top"
+        },
+        {
+          "kind": "type",
+          "pattern": "\\b(?:class|interface|enum|trigger)\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "C#",
+      "extensions": [
+        "cs",
+        "csx"
+      ],
+      "family": "cchar",
+      "keywords": [
+        "csharp"
+      ],
+      "special": [
+        "cs-verbatim"
+      ],
+      "long": [
+        [
+          "\"\"\"",
+          "\"\"\""
+        ]
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:public|private|protected|internal|static|virtual|override|abstract|sealed|async|extern|unsafe|partial|new|readonly)\\s+)*(?:<[^>]+>\\s+)?(?:[\\w.<>\\[\\],?*&:]+\\s+)+[*&]*(?:[A-Za-z_]\\w*::)?(~?[A-Za-z_]\\w*)\\s*\\((?:(?:[^;(){}]|\\([^()]*\\))*\\)[^;={]*(?:\\{.*|=>.*)?|(?:[^;(){}]|\\([^()]*\\))*)$",
+          "where": "top"
+        },
+        {
+          "kind": "type",
+          "pattern": "\\b(?:class|interface|enum|struct|record)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*namespace\\s+([\\w.]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*(?:global\\s+)?using\\s+(?:static\\s+)?([\\w.]+)\\s*;"
+        }
+      ],
+      "source": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/lexical-structure",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "Visual Basic",
+      "extensions": [
+        "vb",
+        "frm",
+        "cls"
+      ],
+      "family": "vb",
+      "keywords": [
+        "vb"
+      ],
+      "ci": true,
+      "sniff": {
+        "pattern": "^(?:VERSION\\s+\\d|Attribute\\s+VB_|Option\\s+Explicit)",
+        "flags": "im"
+      },
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:(?:public|private|friend|protected|shared|overrides|overridable|async)\\s+)*(?:sub|function)\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:(?:public|private|friend)\\s+)?(?:class|module|structure|interface|enum)\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*imports\\s+([\\w.]+)",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "VBScript",
+      "extensions": [
+        "vbs"
+      ],
+      "family": "vb",
+      "keywords": [
+        "vb"
+      ],
+      "ci": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:(?:public|private)\\s+)?(?:sub|function)\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*class\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "F#",
+      "extensions": [
+        "fs",
+        "fsx",
+        "fsi"
+      ],
+      "family": "fs",
+      "nest": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*let\\s+(?:rec\\s+|inline\\s+|private\\s+)*([A-Za-z_]\\w*)\\s*[^=]*="
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*type\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*(?:module|namespace)\\s+([\\w.]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*open\\s+([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "C",
+      "extensions": [
+        "c",
+        "h"
+      ],
+      "family": "cchar",
+      "keywords": [
+        "c"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:static|inline|extern|const|unsigned|signed|struct|enum)\\s+)*(?:<[^>]+>\\s+)?(?:[\\w.<>\\[\\],?*&:]+\\s+)+[*&]*(?:[A-Za-z_]\\w*::)?(~?[A-Za-z_]\\w*)\\s*\\((?:(?:[^;(){}]|\\([^()]*\\))*\\)[^;={]*(?:\\{.*|=>.*)?|(?:[^;(){}]|\\([^()]*\\))*)$",
+          "where": "top"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:typedef\\s+)?(?:struct|union|enum)\\s+([A-Za-z_]\\w*)\\s*\\{?\\s*$"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*}\\s*([A-Za-z_]\\w*)\\s*;"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*#\\s*include\\s*[<\"]([^>\"]+)[>\"]"
+        }
+      ],
+      "converts": "c",
+      "source": "https://en.cppreference.com/w/c/keyword",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "C++",
+      "extensions": [
+        "cpp",
+        "cc",
+        "cxx",
+        "c++",
+        "hpp",
+        "hh",
+        "hxx",
+        "h++",
+        "ipp",
+        "tpp"
+      ],
+      "family": "cchar",
+      "keywords": [
+        "c",
+        "cpp"
+      ],
+      "special": [
+        "cpp-raw"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:static|inline|extern|const|virtual|explicit|constexpr|consteval|friend|unsigned|signed|template\\s*<[^>]*>)\\s+)*(?:<[^>]+>\\s+)?(?:[\\w.<>\\[\\],?*&:]+\\s+)+[*&]*(?:[A-Za-z_]\\w*::)?(~?[A-Za-z_]\\w*)\\s*\\((?:(?:[^;(){}]|\\([^()]*\\))*\\)[^;={]*(?:\\{.*|=>.*)?|(?:[^;(){}]|\\([^()]*\\))*)$",
+          "where": "top"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:template\\s*<[^>]*>\\s*)?(?:class|struct|union|enum(?:\\s+class)?)\\s+(?:\\w+\\s+)?([A-Za-z_]\\w*)\\s*(?:final\\s*)?(?:[:{]|$)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*namespace\\s+([A-Za-z_][\\w:]*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*#\\s*include\\s*[<\"]([^>\"]+)[>\"]"
+        },
+        {
+          "pattern": "^\\s*import\\s+([\\w.:]+)\\s*;"
+        }
+      ],
+      "source": "https://en.cppreference.com/w/cpp/keyword",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "CUDA",
+      "extensions": [
+        "cu",
+        "cuh"
+      ],
+      "family": "cchar",
+      "keywords": [
+        "c",
+        "cpp"
+      ],
+      "special": [
+        "cpp-raw"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:static|inline|extern|const|__global__|__device__|__host__|__forceinline__|template\\s*<[^>]*>)\\s+)*(?:<[^>]+>\\s+)?(?:[\\w.<>\\[\\],?*&:]+\\s+)+[*&]*(?:[A-Za-z_]\\w*::)?(~?[A-Za-z_]\\w*)\\s*\\((?:(?:[^;(){}]|\\([^()]*\\))*\\)[^;={]*(?:\\{.*|=>.*)?|(?:[^;(){}]|\\([^()]*\\))*)$",
+          "where": "top"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:template\\s*<[^>]*>\\s*)?(?:class|struct|union|enum(?:\\s+class)?)\\s+(?:\\w+\\s+)?([A-Za-z_]\\w*)\\s*(?:final\\s*)?(?:[:{]|$)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*namespace\\s+([A-Za-z_][\\w:]*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*#\\s*include\\s*[<\"]([^>\"]+)[>\"]"
+        }
+      ]
+    },
+    {
+      "name": "Arduino",
+      "extensions": [
+        "ino"
+      ],
+      "family": "cchar",
+      "keywords": [
+        "c",
+        "cpp"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:static|inline|extern|const|virtual|explicit|constexpr|consteval|friend|unsigned|signed|template\\s*<[^>]*>)\\s+)*(?:<[^>]+>\\s+)?(?:[\\w.<>\\[\\],?*&:]+\\s+)+[*&]*(?:[A-Za-z_]\\w*::)?(~?[A-Za-z_]\\w*)\\s*\\((?:(?:[^;(){}]|\\([^()]*\\))*\\)[^;={]*(?:\\{.*|=>.*)?|(?:[^;(){}]|\\([^()]*\\))*)$",
+          "where": "top"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:template\\s*<[^>]*>\\s*)?(?:class|struct|union|enum(?:\\s+class)?)\\s+(?:\\w+\\s+)?([A-Za-z_]\\w*)\\s*(?:final\\s*)?(?:[:{]|$)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*namespace\\s+([A-Za-z_][\\w:]*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*#\\s*include\\s*[<\"]([^>\"]+)[>\"]"
+        }
+      ]
+    },
+    {
+      "name": "Objective-C",
+      "extensions": [
+        "m",
+        "mm"
+      ],
+      "family": "cchar",
+      "keywords": [
+        "c"
+      ],
+      "sniff": {
+        "pattern": "^\\s*(?:@interface|@implementation|@protocol|@end|#import|#include)\\b",
+        "flags": "m"
+      },
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*[-+]\\s*\\([^)]*\\)\\s*([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*@(?:interface|implementation|protocol)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:static|inline|extern|const|unsigned|signed|struct|enum)\\s+)*(?:<[^>]+>\\s+)?(?:[\\w.<>\\[\\],?*&:]+\\s+)+[*&]*(?:[A-Za-z_]\\w*::)?(~?[A-Za-z_]\\w*)\\s*\\((?:(?:[^;(){}]|\\([^()]*\\))*\\)[^;={]*(?:\\{.*|=>.*)?|(?:[^;(){}]|\\([^()]*\\))*)$",
+          "where": "top"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:typedef\\s+)?(?:struct|union|enum)\\s+([A-Za-z_]\\w*)\\s*\\{?\\s*$"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*}\\s*([A-Za-z_]\\w*)\\s*;"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*#\\s*(?:import|include)\\s*[<\"]([^>\"]+)[>\"]"
+        },
+        {
+          "pattern": "^\\s*@import\\s+([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "MATLAB",
+      "extensions": [
+        "m"
+      ],
+      "family": "matlab",
+      "special": [
+        "matlab-quote"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*function\\s+(?:\\[?[\\w, ]*\\]?\\s*=\\s*)?([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*classdef\\s+(?:\\([^)]*\\)\\s*)?([A-Za-z_]\\w*)"
+        }
+      ]
+    },
+    {
+      "name": "D",
+      "extensions": [
+        "d",
+        "di"
+      ],
+      "family": "cchar",
+      "block": [
+        [
+          "/+",
+          "+/"
+        ]
+      ],
+      "long": [
+        [
+          "`",
+          "`"
+        ]
+      ],
+      "nest": true,
+      "keywords": [
+        "c"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:static|final|abstract|override|pure|nothrow|private|public|protected|package|export|shared|immutable|const|auto)\\s+)*(?:<[^>]+>\\s+)?(?:[\\w.<>\\[\\],?*&:]+\\s+)+[*&]*(?:[A-Za-z_]\\w*::)?(~?[A-Za-z_]\\w*)\\s*\\((?:(?:[^;(){}]|\\([^()]*\\))*\\)[^;={]*(?:\\{.*|=>.*)?|(?:[^;(){}]|\\([^()]*\\))*)$",
+          "where": "top"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:(?:public|private|final|abstract)\\s+)*(?:class|struct|interface|enum|union|template)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*module\\s+([\\w.]+)\\s*;"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*(?:public\\s+|static\\s+)?import\\s+([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "GLSL",
+      "extensions": [
+        "glsl",
+        "vert",
+        "frag",
+        "geom",
+        "comp",
+        "tesc",
+        "tese"
+      ],
+      "family": "cchar",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:const|highp|mediump|lowp|in|out|inout|uniform|flat|smooth)\\s+)*(?:<[^>]+>\\s+)?(?:[\\w.<>\\[\\],?*&:]+\\s+)+[*&]*(?:[A-Za-z_]\\w*::)?(~?[A-Za-z_]\\w*)\\s*\\((?:(?:[^;(){}]|\\([^()]*\\))*\\)[^;={]*(?:\\{.*|=>.*)?|(?:[^;(){}]|\\([^()]*\\))*)$",
+          "where": "top"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*struct\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*#\\s*include\\s*[<\"]([^>\"]+)[>\"]"
+        }
+      ]
+    },
+    {
+      "name": "HLSL",
+      "extensions": [
+        "hlsl",
+        "fx",
+        "fxh"
+      ],
+      "family": "cchar",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:static|inline|const|uniform|extern)\\s+)*(?:<[^>]+>\\s+)?(?:[\\w.<>\\[\\],?*&:]+\\s+)+[*&]*(?:[A-Za-z_]\\w*::)?(~?[A-Za-z_]\\w*)\\s*\\((?:(?:[^;(){}]|\\([^()]*\\))*\\)[^;={]*(?:\\{.*|=>.*)?|(?:[^;(){}]|\\([^()]*\\))*)$",
+          "where": "top"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:struct|cbuffer|class)\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*#\\s*include\\s*[<\"]([^>\"]+)[>\"]"
+        }
+      ]
+    },
+    {
+      "name": "WGSL",
+      "extensions": [
+        "wgsl"
+      ],
+      "family": "cchar",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*fn\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*struct\\s+([A-Za-z_]\\w*)"
+        }
+      ]
+    },
+    {
+      "name": "Go",
+      "extensions": [
+        "go"
+      ],
+      "family": "go",
+      "keywords": [
+        "go"
+      ],
+      "logic": "go",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^func\\s+(?:\\([^)]*\\)\\s*)?([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^type\\s+([A-Za-z_]\\w*)\\b"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s+([A-Za-z_]\\w*)\\s+(?:struct|interface)\\b",
+          "block": [
+            "^type\\s*\\(",
+            "^\\)"
+          ]
+        },
+        {
+          "kind": "module",
+          "pattern": "^package\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^import\\s+(?:[\\w.]+\\s+)?\"([^\"]+)\""
+        },
+        {
+          "pattern": "^\\s*(?:[\\w.]+\\s+)?\"([^\"]+)\"",
+          "block": [
+            "^import\\s*\\(",
+            "^\\)"
+          ]
+        }
+      ],
+      "source": "https://go.dev/ref/spec",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "Rust",
+      "extensions": [
+        "rs"
+      ],
+      "family": "cchar",
+      "keywords": [
+        "rust"
+      ],
+      "logic": "rust",
+      "nest": true,
+      "special": [
+        "rust-raw"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:pub(?:\\([^)]*\\))?\\s+)?(?:const\\s+)?(?:async\\s+)?(?:unsafe\\s+)?(?:extern\\s+\"[^\"]*\"\\s+)?fn\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:pub(?:\\([^)]*\\))?\\s+)?(?:struct|enum|trait|union|type)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*(?:pub(?:\\([^)]*\\))?\\s+)?mod\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*(?:pub(?:\\([^)]*\\))?\\s+)?use\\s+([\\w:]+)"
+        },
+        {
+          "pattern": "^\\s*extern\\s+crate\\s+(\\w+)"
+        }
+      ],
+      "source": "https://doc.rust-lang.org/reference/keywords.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "Swift",
+      "extensions": [
+        "swift"
+      ],
+      "family": "swift",
+      "keywords": [
+        "swift"
+      ],
+      "nest": true,
+      "special": [
+        "swift-extended"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "\\bfunc\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "\\b(?:class|struct|enum|protocol|extension|actor)\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*(?:@testable\\s+)?import\\s+(\\w+)"
+        }
+      ],
+      "source": "https://github.com/swiftlang/swift-book/blob/main/TSPL.docc/ReferenceManual/LexicalStructure.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "Dart",
+      "extensions": [
+        "dart"
+      ],
+      "family": "dart",
+      "keywords": [
+        "dart"
+      ],
+      "nest": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:static|final|const|external|factory|async)\\s+)*(?:<[^>]+>\\s+)?(?:[\\w.<>\\[\\],?*&:]+\\s+)+[*&]*(?:[A-Za-z_]\\w*::)?(~?[a-z_]\\w*)\\s*\\((?:(?:[^;(){}]|\\([^()]*\\))*\\)[^;={]*(?:\\{.*|=>.*)?|(?:[^;(){}]|\\([^()]*\\))*)$",
+          "where": "top"
+        },
+        {
+          "kind": "type",
+          "pattern": "\\b(?:class|mixin|enum|extension)\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*(?:import|export|part)\\s+['\"]([^'\"]+)['\"]"
+        }
+      ],
+      "source": "https://dart.dev/language/keywords",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "Haxe",
+      "extensions": [
+        "hx"
+      ],
+      "family": "c",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "\\bfunction\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "\\b(?:class|interface|enum|typedef|abstract)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*package\\s+([\\w.]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+([\\w.*]+)"
+        }
+      ]
+    },
+    {
+      "name": "Ruby",
+      "extensions": [
+        "rb",
+        "rake",
+        "gemspec",
+        "ru"
+      ],
+      "names": [
+        "Rakefile",
+        "Gemfile",
+        "Guardfile",
+        "Capfile",
+        "Vagrantfile",
+        "Podfile",
+        "Fastfile",
+        "Brewfile"
+      ],
+      "family": "rb",
+      "keywords": [
+        "ruby"
+      ],
+      "logic": "block",
+      "special": [
+        "slash-regex",
+        "ruby-percent"
+      ],
+      "heredoc": {
+        "pattern": "<<[~-]?(?:'([A-Za-z_]\\w*)'|\"([A-Za-z_]\\w*)\"|`([A-Za-z_]\\w*)`|([A-Z_][A-Z0-9_]*))"
+      },
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*def\\s+(?:self\\.)?([\\w?!=]+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:class|module)\\s+([A-Z][\\w:]*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*require(?:_relative)?\\s*\\(?\\s*['\"]([^'\"]+)['\"]"
+        }
+      ],
+      "source": "https://docs.ruby-lang.org/en/master/syntax/keywords_rdoc.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "Crystal",
+      "extensions": [
+        "cr"
+      ],
+      "family": "rb",
+      "keywords": [
+        "ruby"
+      ],
+      "logic": "block",
+      "special": [
+        "slash-regex",
+        "ruby-percent"
+      ],
+      "heredoc": {
+        "pattern": "<<[~-]?(?:'([A-Za-z_]\\w*)'|\"([A-Za-z_]\\w*)\"|`([A-Za-z_]\\w*)`|([A-Z_][A-Z0-9_]*))"
+      },
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*def\\s+(?:self\\.)?([\\w?!=]+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:class|module|struct)\\s+([A-Z][\\w:]*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*require\\s+['\"]([^'\"]+)['\"]"
+        }
+      ]
+    },
+    {
+      "name": "PHP",
+      "extensions": [
+        "php",
+        "phtml",
+        "php3",
+        "php4",
+        "php5",
+        "phps"
+      ],
+      "family": "c",
+      "line": [
+        "#"
+      ],
+      "keywords": [
+        "php"
+      ],
+      "ci": true,
+      "heredoc": {
+        "pattern": "<<<[ \\t]*(?:'([A-Za-z_]\\w*)'|\"([A-Za-z_]\\w*)\"|([A-Za-z_]\\w*))"
+      },
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "\\bfunction\\s+&?\\s*([A-Za-z_]\\w*)\\s*\\("
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:abstract\\s+|final\\s+|readonly\\s+)*(?:class|interface|trait|enum)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*namespace\\s+([\\w\\\\]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*use\\s+([\\w\\\\]+)"
+        },
+        {
+          "pattern": "\\b(?:require|include)(?:_once)?\\s*\\(?\\s*['\"]([^'\"]+)['\"]"
+        }
+      ],
+      "page": {
+        "strip": [
+          [
+            "<?",
+            "?>"
+          ]
+        ]
+      },
+      "converts": "php",
+      "source": "https://www.php.net/manual/en/reserved.keywords.php",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "Hack",
+      "extensions": [
+        "hack"
+      ],
+      "family": "c",
+      "line": [
+        "#"
+      ],
+      "keywords": [
+        "php"
+      ],
+      "heredoc": {
+        "pattern": "<<<[ \\t]*(?:'([A-Za-z_]\\w*)'|\"([A-Za-z_]\\w*)\"|([A-Za-z_]\\w*))"
+      },
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "\\bfunction\\s+([A-Za-z_]\\w*)\\s*[(<]"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:abstract\\s+|final\\s+)*(?:class|interface|trait|enum)\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*use\\s+([\\w\\\\]+)"
+        }
+      ]
+    },
+    {
+      "name": "Perl",
+      "extensions": [
+        "pl",
+        "pm",
+        "t"
+      ],
+      "family": "perl",
+      "keywords": [
+        "perl"
+      ],
+      "logic": "block",
+      "special": [
+        "slash-regex",
+        "perl-quote"
+      ],
+      "heredoc": {
+        "pattern": "<<~?(?:'([A-Za-z_]\\w*)'|\"([A-Za-z_]\\w*)\"|([A-Z_][A-Z0-9_]*))"
+      },
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*sub\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*package\\s+([\\w:]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*(?:use|require)\\s+([A-Za-z][\\w:]*)"
+        }
+      ]
+    },
+    {
+      "name": "Raku",
+      "extensions": [
+        "raku",
+        "rakumod",
+        "rakutest",
+        "p6",
+        "pm6"
+      ],
+      "family": "hash",
+      "logic": "block",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:(?:multi|proto|our|my)\\s+)*(?:sub|method|submethod)\\s+([\\w-]+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:(?:unit|my|our)\\s+)?(?:class|role|grammar)\\s+([\\w:]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*(?:use|need)\\s+([\\w:]+)"
+        }
+      ]
+    },
+    {
+      "name": "R",
+      "extensions": [
+        "r"
+      ],
+      "family": "hash",
+      "keywords": [
+        "r"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*([\\w.]+)\\s*(?:<-|=)\\s*function\\s*\\("
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\b(?:library|require)\\(\\s*['\"]?([\\w.]+)['\"]?\\s*\\)"
+        }
+      ]
+    },
+    {
+      "name": "Julia",
+      "extensions": [
+        "jl"
+      ],
+      "family": "julia",
+      "nest": true,
+      "logic": "block",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*function\\s+([\\w.!]+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:mutable\\s+)?struct\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*module\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*(?:using|import)\\s+([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "Elixir",
+      "extensions": [
+        "ex",
+        "exs"
+      ],
+      "family": "ex",
+      "keywords": [
+        "elixir"
+      ],
+      "logic": "block",
+      "defines": [
+        {
+          "kind": "module",
+          "pattern": "^\\s*defmodule\\s+([\\w.]+)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:defp?|defmacrop?)\\s+([\\w?!]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*(?:import|alias|use|require)\\s+([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "Erlang",
+      "extensions": [
+        "erl",
+        "hrl"
+      ],
+      "family": "erl",
+      "defines": [
+        {
+          "kind": "module",
+          "pattern": "^-module\\((\\w+)\\)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^([a-z]\\w*)\\s*\\([^)]*\\)\\s*(?:when\\b[^-]*)?->"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^-import\\((\\w+)"
+        },
+        {
+          "pattern": "^-include(?:_lib)?\\(\"([^\"]+)\""
+        }
+      ]
+    },
+    {
+      "name": "Gleam",
+      "extensions": [
+        "gleam"
+      ],
+      "family": "cchar",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:pub\\s+)?fn\\s+([a-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:pub\\s+)?(?:opaque\\s+)?type\\s+([A-Z]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+([\\w/]+)"
+        }
+      ]
+    },
+    {
+      "name": "Haskell",
+      "extensions": [
+        "hs",
+        "lhs"
+      ],
+      "family": "hs",
+      "keywords": [
+        "haskell"
+      ],
+      "nest": true,
+      "defines": [
+        {
+          "kind": "module",
+          "pattern": "^module\\s+([\\w.]+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^(?:data|newtype|type|class)\\s+([A-Z]\\w*)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^([a-z_][\\w']*)\\s*::"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^import\\s+(?:qualified\\s+)?([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "PureScript",
+      "extensions": [
+        "purs"
+      ],
+      "family": "hs",
+      "keywords": [
+        "haskell"
+      ],
+      "nest": true,
+      "defines": [
+        {
+          "kind": "module",
+          "pattern": "^module\\s+([\\w.]+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^(?:data|newtype|type|class)\\s+([A-Z]\\w*)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^([a-z_][\\w']*)\\s*::"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^import\\s+([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "Idris",
+      "extensions": [
+        "idr"
+      ],
+      "family": "hs",
+      "keywords": [
+        "haskell"
+      ],
+      "nest": true,
+      "defines": [
+        {
+          "kind": "module",
+          "pattern": "^module\\s+([\\w.]+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^(?:data|record|interface)\\s+([A-Z]\\w*)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^([a-z_][\\w']*)\\s*:"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^import\\s+([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "Elm",
+      "extensions": [
+        "elm"
+      ],
+      "family": "hs",
+      "keywords": [
+        "haskell"
+      ],
+      "nest": true,
+      "defines": [
+        {
+          "kind": "module",
+          "pattern": "^(?:port\\s+)?module\\s+([\\w.]+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^type\\s+(?:alias\\s+)?([A-Z]\\w*)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^([a-z]\\w*)\\s*:"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^import\\s+([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "Lean",
+      "extensions": [
+        "lean"
+      ],
+      "family": "hs",
+      "block": [
+        [
+          "/-",
+          "-/"
+        ]
+      ],
+      "nest": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:(?:private|protected|noncomputable|partial|@\\[[^\\]]*\\])\\s+)*(?:def|theorem|lemma|abbrev|instance)\\s+([\\w.']+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:structure|inductive|class)\\s+([\\w.']+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "Clojure",
+      "extensions": [
+        "clj",
+        "cljs",
+        "cljc",
+        "edn"
+      ],
+      "family": "lisp",
+      "logic": "lisp",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*\\(defn-?\\s+([^\\s()[\\]]+)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*\\(ns\\s+([^\\s()]+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*\\((?:defrecord|deftype|defprotocol)\\s+([^\\s()]+)"
+        },
+        {
+          "kind": "value",
+          "pattern": "^\\s*\\(def\\s+([^\\s()]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\[([a-z][\\w.-]*)(?:\\s+:as\\b|\\s+:refer\\b|\\])"
+        }
+      ]
+    },
+    {
+      "name": "Common Lisp",
+      "extensions": [
+        "lisp",
+        "lsp",
+        "asd"
+      ],
+      "family": "lisp",
+      "keywords": [
+        "lisp"
+      ],
+      "logic": "lisp",
+      "nest": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*\\((?:defun|defmacro|defgeneric|defmethod|define-syntax)\\s+\\(?([^\\s()]+)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*\\(define\\s+\\(([^\\s()]+)"
+        },
+        {
+          "kind": "value",
+          "pattern": "^\\s*\\(def(?:var|parameter|constant)?\\s+([^\\s()]+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*\\((?:defclass|defstruct|define-record-type|defrecord|deftype|defprotocol)\\s+\\(?([^\\s()]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\((?:require|ql:quickload)\\s+['\":]+([\\w.-]+)"
+        }
+      ]
+    },
+    {
+      "name": "Emacs Lisp",
+      "extensions": [
+        "el"
+      ],
+      "family": "lisp",
+      "keywords": [
+        "lisp"
+      ],
+      "logic": "lisp",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*\\((?:defun|defmacro|defgeneric|defmethod|define-syntax)\\s+\\(?([^\\s()]+)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*\\(define\\s+\\(([^\\s()]+)"
+        },
+        {
+          "kind": "value",
+          "pattern": "^\\s*\\(def(?:var|parameter|constant)?\\s+([^\\s()]+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*\\((?:defclass|defstruct|define-record-type|defrecord|deftype|defprotocol)\\s+\\(?([^\\s()]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\(require\\s+'([\\w.-]+)"
+        }
+      ]
+    },
+    {
+      "name": "Scheme",
+      "extensions": [
+        "scm",
+        "ss",
+        "sld"
+      ],
+      "family": "lisp",
+      "keywords": [
+        "lisp"
+      ],
+      "logic": "lisp",
+      "nest": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*\\((?:defun|defmacro|defgeneric|defmethod|define-syntax)\\s+\\(?([^\\s()]+)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*\\(define\\s+\\(([^\\s()]+)"
+        },
+        {
+          "kind": "value",
+          "pattern": "^\\s*\\(def(?:var|parameter|constant)?\\s+([^\\s()]+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*\\((?:defclass|defstruct|define-record-type|defrecord|deftype|defprotocol)\\s+\\(?([^\\s()]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\(import\\s+\\(([\\w\\s.-]+)\\)"
+        }
+      ]
+    },
+    {
+      "name": "Racket",
+      "extensions": [
+        "rkt"
+      ],
+      "family": "lisp",
+      "keywords": [
+        "lisp"
+      ],
+      "logic": "lisp",
+      "nest": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*\\((?:defun|defmacro|defgeneric|defmethod|define-syntax)\\s+\\(?([^\\s()]+)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*\\(define\\s+\\(([^\\s()]+)"
+        },
+        {
+          "kind": "value",
+          "pattern": "^\\s*\\(def(?:var|parameter|constant)?\\s+([^\\s()]+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*\\((?:defclass|defstruct|define-record-type|defrecord|deftype|defprotocol)\\s+\\(?([^\\s()]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\(require\\s+([\\w/.\"-]+)"
+        }
+      ]
+    },
+    {
+      "name": "OCaml",
+      "extensions": [
+        "ml",
+        "mli"
+      ],
+      "family": "ml",
+      "nest": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*let\\s+(?:rec\\s+)?([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*type\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*module\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*open\\s+([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "Standard ML",
+      "extensions": [
+        "sml"
+      ],
+      "family": "ml",
+      "nest": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*fun\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "value",
+          "pattern": "^\\s*val\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:datatype|type)\\s+(?:'\\w+\\s+)?([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*(?:structure|signature|functor)\\s+([A-Za-z_]\\w*)"
+        }
+      ]
+    },
+    {
+      "name": "ReScript",
+      "extensions": [
+        "res",
+        "resi",
+        "re",
+        "rei"
+      ],
+      "family": "cchar",
+      "long": [
+        [
+          "`",
+          "`"
+        ]
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*let\\s+(?:rec\\s+)?([a-z_]\\w*)\\s*=\\s*(?:async\\s+)?\\("
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*type\\s+(?:rec\\s+)?([a-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*module\\s+([A-Z]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*open\\s+([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "Lua",
+      "extensions": [
+        "lua"
+      ],
+      "family": "lua",
+      "keywords": [
+        "lua"
+      ],
+      "logic": "block",
+      "special": [
+        "lua-long"
+      ],
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:local\\s+)?function\\s+([\\w.:]+)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:local\\s+)?([\\w.]+)\\s*=\\s*function\\b"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\brequire\\s*\\(?\\s*['\"]([^'\"]+)['\"]"
+        }
+      ],
+      "source": "https://www.lua.org/manual/5.4/manual.html#3.1",
+      "checked": "2026-12-29"
+    },
+    {
+      "name": "Shell",
+      "extensions": [
+        "sh",
+        "bash",
+        "zsh",
+        "fish",
+        "ksh"
+      ],
+      "family": "sh",
+      "keywords": [
+        "shell"
+      ],
+      "logic": "block",
+      "heredoc": {
+        "pattern": "<<-?[ \\t]*(?:'([A-Za-z_]\\w*)'|\"([A-Za-z_]\\w*)\"|\\\\?([A-Za-z_]\\w*))"
+      },
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:function\\s+)?([A-Za-z_][\\w-]*)\\s*\\(\\s*\\)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*function\\s+([A-Za-z_][\\w-]*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*(?:source|\\.)\\s+([^\\s;&|]+)"
+        }
+      ]
+    },
+    {
+      "name": "AWK",
+      "extensions": [
+        "awk"
+      ],
+      "family": "hash",
+      "special": [
+        "slash-regex"
+      ],
+      "logic": "block",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*func(?:tion)?\\s+([A-Za-z_]\\w*)"
+        }
+      ]
+    },
+    {
+      "name": "PowerShell",
+      "extensions": [
+        "ps1",
+        "psm1",
+        "psd1"
+      ],
+      "family": "ps",
+      "ci": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*function\\s+([\\w-]+)",
+          "flags": "i"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*class\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\bImport-Module\\s+([\\w.-]+)",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "Batch",
+      "extensions": [
+        "bat",
+        "cmd"
+      ],
+      "family": "bat",
+      "ci": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^:([A-Za-z_][\\w-]*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*call\\s+([^\\s]+\\.(?:bat|cmd))",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "AppleScript",
+      "extensions": [
+        "applescript"
+      ],
+      "family": "plain",
+      "line": [
+        "--",
+        "#"
+      ],
+      "block": [
+        [
+          "(*",
+          "*)"
+        ]
+      ],
+      "quote": [
+        "\""
+      ],
+      "nest": true,
+      "ci": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:on|to)\\s+([A-Za-z_]\\w*)\\s*\\(",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "AutoHotkey",
+      "extensions": [
+        "ahk"
+      ],
+      "family": "plain",
+      "line": [
+        ";"
+      ],
+      "block": [
+        [
+          "/*",
+          "*/"
+        ]
+      ],
+      "quote": [
+        "\""
+      ],
+      "ci": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*([A-Za-z_]\\w*)\\s*\\([^)]*\\)\\s*\\{?\\s*$"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*#Include\\s+(.+)$",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "Vim script",
+      "extensions": [
+        "vim"
+      ],
+      "family": "vim",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:fu(?:nction)?!?|def)\\s+([\\w#:.]+)\\s*\\("
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*(?:source|runtime)\\s+(\\S+)"
+        }
+      ]
+    },
+    {
+      "name": "Smalltalk",
+      "extensions": [
+        "st"
+      ],
+      "family": "smalltalk"
+    },
+    {
+      "name": "Fortran",
+      "extensions": [
+        "f",
+        "f90",
+        "f95",
+        "f03",
+        "f08",
+        "for"
+      ],
+      "family": "fortran",
+      "keywords": [
+        "fortran"
+      ],
+      "ci": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:(?:recursive|pure|elemental|integer|real|logical|character|double\\s+precision)\\s+)*(?:subroutine|function)\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*(?:program|module)\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*use\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "Pascal",
+      "extensions": [
+        "pas",
+        "dpr",
+        "lpr"
+      ],
+      "family": "pas",
+      "keywords": [
+        "pascal"
+      ],
+      "ci": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:class\\s+)?(?:procedure|function|constructor|destructor)\\s+([\\w.]+)",
+          "flags": "i"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*(?:unit|program|library)\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*([A-Za-z_]\\w*)\\s*=\\s*(?:class|record|object|interface)\\b",
+          "flags": "i"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*uses\\s+([\\w.]+)",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "Ada",
+      "extensions": [
+        "ada",
+        "adb",
+        "ads"
+      ],
+      "family": "ada",
+      "ci": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:overriding\\s+)?(?:procedure|function)\\s+([\\w.]+)",
+          "flags": "i"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*package\\s+(?:body\\s+)?([\\w.]+)",
+          "flags": "i"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*type\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*with\\s+([\\w.]+)",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "Assembly",
+      "extensions": [
+        "asm",
+        "s"
+      ],
+      "family": "asm",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^([A-Za-z_.$][\\w.$]*):"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*%?include\\s+['\"<]?([^'\">\\s]+)",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "Solidity",
+      "extensions": [
+        "sol"
+      ],
+      "family": "c",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "\\bfunction\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "\\b(?:contract|interface|library|struct|enum)\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+[^'\"]*['\"]([^'\"]+)['\"]"
+        }
+      ]
+    },
+    {
+      "name": "Zig",
+      "extensions": [
+        "zig"
+      ],
+      "family": "cchar",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "\\bfn\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "\\bconst\\s+([A-Za-z_]\\w*)\\s*=\\s*(?:extern\\s+|packed\\s+)?(?:struct|enum|union)\\b"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "@import\\(\"([^\"]+)\"\\)"
+        }
+      ]
+    },
+    {
+      "name": "Odin",
+      "extensions": [
+        "odin"
+      ],
+      "family": "cchar",
+      "long": [
+        [
+          "`",
+          "`"
+        ]
+      ],
+      "nest": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*([A-Za-z_]\\w*)\\s*::\\s*(?:#\\w+\\s+)*proc\\b"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*([A-Za-z_]\\w*)\\s*::\\s*(?:#\\w+\\s+)*(?:struct|enum|union)\\b"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*package\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+(?:\\w+\\s+)?\"([^\"]+)\""
+        }
+      ]
+    },
+    {
+      "name": "V",
+      "extensions": [
+        "v",
+        "vsh"
+      ],
+      "family": "c",
+      "sniff": {
+        "pattern": "^\\s*(?:pub\\s+)?fn\\s+\\w+\\s*\\(",
+        "flags": "m"
+      },
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:pub\\s+)?fn\\s+(?:\\([^)]*\\)\\s*)?([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:pub\\s+)?(?:struct|interface|enum)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*module\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "Nim",
+      "extensions": [
+        "nim",
+        "nims"
+      ],
+      "family": "nim",
+      "nest": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:proc|func|method|iterator|template|macro|converter)\\s+`?(\\w+)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s+([A-Za-z_]\\w*)\\*?\\s*=\\s*(?:ref\\s+|ptr\\s+)?(?:object|enum|tuple|concept)\\b"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*(?:import|include|from)\\s+([\\w/.]+)"
+        }
+      ]
+    },
+    {
+      "name": "Tcl",
+      "extensions": [
+        "tcl"
+      ],
+      "family": "hash",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*proc\\s+([\\w:]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\bpackage\\s+require\\s+([\\w:]+)"
+        }
+      ]
+    },
+    {
+      "name": "VHDL",
+      "extensions": [
+        "vhd",
+        "vhdl"
+      ],
+      "family": "ada",
+      "ci": true,
+      "defines": [
+        {
+          "kind": "type",
+          "pattern": "^\\s*entity\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:procedure|function)\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*(?:architecture|package(?:\\s+body)?)\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*use\\s+([\\w.]+)",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "SystemVerilog",
+      "extensions": [
+        "sv",
+        "svh",
+        "v",
+        "vh"
+      ],
+      "family": "cchar",
+      "defines": [
+        {
+          "kind": "module",
+          "pattern": "^\\s*(?:module|interface|package|program)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:function|task)\\s+(?:[\\w[\\]:]+\\s+)*([A-Za-z_]\\w*)\\s*[(;]"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*class\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+([\\w:]+)"
+        },
+        {
+          "pattern": "^\\s*`include\\s+\"([^\"]+)\""
+        }
+      ]
+    },
+    {
+      "name": "ABAP",
+      "extensions": [
+        "abap"
+      ],
+      "family": "plain",
+      "line": [
+        "\""
+      ],
+      "lineStart": [
+        "*"
+      ],
+      "quote": [
+        "'"
+      ],
+      "ci": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:FORM|METHOD|FUNCTION)\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*CLASS\\s+([A-Za-z_]\\w*)\\s+DEFINITION",
+          "flags": "i"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*(?:REPORT|PROGRAM)\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "RPG",
+      "extensions": [
+        "rpg",
+        "rpgle",
+        "sqlrpgle"
+      ],
+      "family": "plain",
+      "line": [
+        "//"
+      ],
+      "ci": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*dcl-proc\\s+([A-Za-z_]\\w*)",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "PL/I",
+      "extensions": [
+        "pli",
+        "pl1"
+      ],
+      "family": "cchar",
+      "ci": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*([A-Za-z_]\\w*)\\s*:\\s*(?:proc|procedure)\\b",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "name": "JCL",
+      "extensions": [
+        "jcl"
+      ],
+      "family": "plain",
+      "lineStart": [
+        "//*"
+      ]
+    },
+    {
+      "name": "GraphQL",
+      "extensions": [
+        "graphql",
+        "gql"
+      ],
+      "family": "py",
+      "defines": [
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:extend\\s+)?(?:type|input|enum|interface|union|scalar)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:query|mutation|subscription|fragment)\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^#\\s*import\\s+\"([^\"]+)\""
+        }
+      ]
+    },
+    {
+      "name": "Protocol Buffers",
+      "extensions": [
+        "proto"
+      ],
+      "family": "c",
+      "defines": [
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:message|enum)\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*service\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*rpc\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*package\\s+([\\w.]+)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+(?:public\\s+|weak\\s+)?\"([^\"]+)\""
+        }
+      ]
+    },
+    {
+      "name": "Terraform",
+      "extensions": [
+        "tf",
+        "tfvars",
+        "hcl"
+      ],
+      "family": "hash",
+      "line": [
+        "//"
+      ],
+      "block": [
+        [
+          "/*",
+          "*/"
+        ]
+      ],
+      "defines": [
+        {
+          "kind": "type",
+          "pattern": "^\\s*resource\\s+\"([^\"]+)\"",
+          "text": true
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*module\\s+\"([^\"]+)\"",
+          "text": true
+        },
+        {
+          "kind": "value",
+          "pattern": "^\\s*(?:variable|output)\\s+\"([^\"]+)\"",
+          "text": true
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*source\\s*=\\s*\"([^\"]+)\""
+        }
+      ]
+    },
+    {
+      "name": "Bicep",
+      "extensions": [
+        "bicep"
+      ],
+      "family": "cchar",
+      "quote": [
+        "'"
+      ],
+      "long": [
+        [
+          "'''",
+          "'''"
+        ]
+      ],
+      "defines": [
+        {
+          "kind": "type",
+          "pattern": "^\\s*resource\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "module",
+          "pattern": "^\\s*module\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "value",
+          "pattern": "^\\s*(?:param|var|output)\\s+([A-Za-z_]\\w*)"
+        }
+      ]
+    },
+    {
+      "name": "Nix",
+      "extensions": [
+        "nix"
+      ],
+      "family": "hash",
+      "block": [
+        [
+          "/*",
+          "*/"
+        ]
+      ],
+      "long": [
+        [
+          "''",
+          "''"
+        ]
+      ],
+      "quote": [
+        "\""
+      ],
+      "defines": [
+        {
+          "kind": "value",
+          "pattern": "^\\s*([A-Za-z_][\\w'-]*)\\s*="
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\bimport\\s+([./][^\\s;)]+)"
+        }
+      ]
+    },
+    {
+      "name": "Jsonnet",
+      "extensions": [
+        "jsonnet",
+        "libsonnet"
+      ],
+      "family": "c",
+      "line": [
+        "#"
+      ],
+      "long": [
+        [
+          "|||",
+          "|||"
+        ]
+      ],
+      "defines": [
+        {
+          "kind": "value",
+          "pattern": "^\\s*local\\s+([A-Za-z_]\\w*)\\s*(?:\\([^)]*\\))?\\s*="
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\bimport(?:str)?\\s+['\"]([^'\"]+)['\"]"
+        }
+      ]
+    },
+    {
+      "name": "Rego",
+      "extensions": [
+        "rego"
+      ],
+      "family": "hash",
+      "long": [
+        [
+          "`",
+          "`"
+        ]
+      ],
+      "defines": [
+        {
+          "kind": "module",
+          "pattern": "^\\s*package\\s+([\\w.]+)"
+        },
+        {
+          "kind": "function",
+          "pattern": "^([a-z_]\\w*)\\s*(?:\\[[^\\]]*\\]|\\([^)]*\\))?\\s*(?:contains\\s+\\S+\\s+)?(?:if\\s*)?(?:\\{|:?=)"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "^\\s*import\\s+([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "Prisma",
+      "extensions": [
+        "prisma"
+      ],
+      "family": "c",
+      "defines": [
+        {
+          "kind": "table",
+          "pattern": "^\\s*model\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*(?:enum|type|view)\\s+([A-Za-z_]\\w*)"
+        }
+      ]
+    },
+    {
+      "name": "SQL",
+      "extensions": [
+        "sql",
+        "ddl"
+      ],
+      "family": "sql",
+      "keywords": [
+        "sql"
+      ],
+      "ci": true,
+      "logic": "sql",
+      "defines": [
+        {
+          "kind": "table",
+          "pattern": "^\\s*create\\s+(?:temporary\\s+|temp\\s+)?table\\s+(?:if\\s+not\\s+exists\\s+)?[`\"[]?(?:\\w+[`\"\\]]?\\.)?[`\"[]?(\\w+)",
+          "flags": "i"
+        },
+        {
+          "kind": "view",
+          "pattern": "^\\s*create\\s+(?:or\\s+replace\\s+)?view\\s+[`\"[]?(\\w+)",
+          "flags": "i"
+        },
+        {
+          "kind": "function",
+          "pattern": "^\\s*create\\s+(?:or\\s+replace\\s+)?(?:function|procedure|trigger)\\s+[`\"[]?(?:\\w+[`\"\\]]?\\.)?[`\"[]?(\\w+)",
+          "flags": "i"
+        }
+      ],
+      "converts": "sql"
+    },
+    {
+      "name": "HTML",
+      "extensions": [
+        "html",
+        "htm",
+        "xhtml"
+      ],
+      "family": "markup",
+      "logic": "none",
+      "defines": [
+        {
+          "kind": "form",
+          "pattern": "<form\\b[^>]*\\b(?:id|name)\\s*=\\s*[\"']?([\\w-]+)",
+          "flags": "i",
+          "text": true
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "<script\\b[^>]*\\bsrc\\s*=\\s*[\"']([^\"']+)",
+          "flags": "i"
+        },
+        {
+          "pattern": "<link\\b[^>]*\\bhref\\s*=\\s*[\"']([^\"']+\\.css[^\"']*)",
+          "flags": "i"
+        }
+      ],
+      "converts": "html"
+    },
+    {
+      "name": "BASIC",
+      "extensions": [
+        "bas"
+      ],
+      "family": "vb",
+      "keywords": [
+        "basic"
+      ],
+      "ci": true,
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*(?:\\d+\\s+)?(?:sub|function|def\\s+fn)\\s*(\\w+)",
+          "flags": "i"
+        }
+      ],
+      "converts": "basic"
+    },
+    {
+      "name": "COBOL",
+      "extensions": [
+        "cob",
+        "cbl",
+        "cpy"
+      ],
+      "family": "cobol",
+      "keywords": [
+        "cobol"
+      ],
+      "ci": true,
+      "defines": [
+        {
+          "kind": "module",
+          "pattern": "^.{0,7}\\s*program-id\\.\\s*([\\w-]+)",
+          "flags": "i"
+        },
+        {
+          "kind": "function",
+          "pattern": "^.{6}\\s([a-z0-9][\\w-]*)\\s+section\\s*\\.",
+          "flags": "i"
+        },
+        {
+          "kind": "function",
+          "pattern": "^.{6}\\s([a-z0-9][\\w-]*)\\.\\s*$",
+          "flags": "i"
+        }
+      ],
+      "uses": [
+        {
+          "pattern": "\\bcopy\\s+([\\w-]+)",
+          "flags": "i"
+        },
+        {
+          "pattern": "\\bcall\\s+[\"']([\\w-]+)[\"']",
+          "flags": "i"
+        }
+      ],
+      "converts": "cobol"
+    },
+    {
+      "name": "Omnifrax",
+      "extensions": [
+        "of",
+        "omni"
+      ],
+      "family": "hash",
+      "defines": [
+        {
+          "kind": "function",
+          "pattern": "^\\s*to\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "type",
+          "pattern": "^\\s*kind\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "table",
+          "pattern": "^\\s*data\\s+([A-Za-z_]\\w*)"
+        },
+        {
+          "kind": "screen",
+          "pattern": "^\\s*screen\\s+([A-Za-z_]\\w*)"
+        }
+      ],
+      "converts": "omnifrax"
+    },
+    {
+      "name": "EJS",
+      "extensions": [
+        "ejs"
+      ],
+      "family": "template",
+      "logic": "template",
+      "page": {
+        "strip": [
+          [
+            "<%",
+            "%>"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ERB",
+      "extensions": [
+        "erb",
+        "rhtml"
+      ],
+      "family": "template",
+      "logic": "template",
+      "page": {
+        "strip": [
+          [
+            "<%",
+            "%>"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "EEx",
+      "extensions": [
+        "eex",
+        "heex",
+        "leex"
+      ],
+      "family": "template",
+      "logic": "template",
+      "page": {
+        "strip": [
+          [
+            "<%",
+            "%>"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "JSP",
+      "extensions": [
+        "jsp",
+        "jspx"
+      ],
+      "family": "template",
+      "logic": "template",
+      "page": {
+        "strip": [
+          [
+            "<%--",
+            "--%>"
+          ],
+          [
+            "<%",
+            "%>"
+          ],
+          [
+            "${",
+            "}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ASP.NET",
+      "extensions": [
+        "aspx",
+        "ascx",
+        "asp",
+        "master"
+      ],
+      "family": "template",
+      "logic": "template",
+      "page": {
+        "strip": [
+          [
+            "<%--",
+            "--%>"
+          ],
+          [
+            "<%",
+            "%>"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Razor",
+      "extensions": [
+        "cshtml",
+        "razor"
+      ],
+      "family": "template",
+      "logic": "template",
+      "page": {
+        "strip": [
+          [
+            "@*",
+            "*@"
+          ],
+          [
+            "@{",
+            "}"
+          ],
+          [
+            "@(",
+            ")"
+          ]
+        ],
+        "blocks": "@(?:code|functions)\\s*\\{",
+        "directives": "\\s@[a-z][\\w:-]*\\s*=\\s*(?:\"[^\"]*\"|'[^']*')|^[ \\t]*@(?:model|using|inject|page|layout|namespace|inherits|implements|addTagHelper|removeTagHelper|tagHelperPrefix|attribute|typeparam|rendermode|preservewhitespace|section)\\b[^\\n]*|^[ \\t]*\\}?[ \\t]*else\\b(?:[ \\t]+if\\b(?:\\s*\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\))?)?[ \\t]*\\{?[ \\t]*$|@(?:if|else|foreach|for|while|switch|lock|do)\\b(?:\\s*\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\))?\\s*\\{?|@[A-Za-z_][\\w.]*(?:\\s*\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\))?",
+        "lone": true
+      },
+      "uses": [
+        {
+          "pattern": "^\\s*@using\\s+([\\w.]+)"
+        }
+      ]
+    },
+    {
+      "name": "Jinja",
+      "extensions": [
+        "jinja",
+        "jinja2",
+        "j2",
+        "njk",
+        "djhtml"
+      ],
+      "family": "template",
+      "logic": "template",
+      "page": {
+        "strip": [
+          [
+            "{#",
+            "#}"
+          ],
+          [
+            "{%",
+            "%}"
+          ],
+          [
+            "{{",
+            "}}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Twig",
+      "extensions": [
+        "twig"
+      ],
+      "family": "template",
+      "logic": "template",
+      "page": {
+        "strip": [
+          [
+            "{#",
+            "#}"
+          ],
+          [
+            "{%",
+            "%}"
+          ],
+          [
+            "{{",
+            "}}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Liquid",
+      "extensions": [
+        "liquid"
+      ],
+      "family": "template",
+      "logic": "template",
+      "page": {
+        "strip": [
+          [
+            "{%",
+            "%}"
+          ],
+          [
+            "{{",
+            "}}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Handlebars",
+      "extensions": [
+        "hbs",
+        "handlebars",
+        "mustache"
+      ],
+      "family": "template",
+      "logic": "template",
+      "page": {
+        "strip": [
+          [
+            "{{!--",
+            "--}}"
+          ],
+          [
+            "{{!",
+            "}}"
+          ],
+          [
+            "{{{",
+            "}}}"
+          ],
+          [
+            "{{",
+            "}}"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Blade",
+      "extensions": [],
+      "ending": ".blade.php",
+      "family": "template",
+      "logic": "template",
+      "page": {
+        "strip": [
+          [
+            "{{--",
+            "--}}"
+          ],
+          [
+            "{!!",
+            "!!}"
+          ],
+          [
+            "{{",
+            "}}"
+          ],
+          [
+            "<?",
+            "?>"
+          ]
+        ],
+        "directives": "@[a-z]+\\b(?:\\s*\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\))?"
+      }
+    },
+    {
+      "name": "Pug",
+      "extensions": [
+        "pug",
+        "jade"
+      ],
+      "family": "plain",
+      "line": [
+        "//"
+      ],
+      "logic": "template"
+    }
+  ]
+}

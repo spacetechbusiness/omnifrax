@@ -4,6 +4,7 @@ import { React, createRoot, mount, localClient } from './omnifrax_frontend.js';
 import { createBackend } from './omnifrax_backend.js';
 import * as S from './omnifrax_studio.js';
 import { checks, runChecks } from './selftest.js';
+import { OmniLayers, OmniScene } from './layers.js';
 
 const { createElement: h, Fragment, useEffect, useMemo, useRef, useState } = React;
 const TABS = [['say', 'Say it', 1], ['check', 'Check it', 2], ['use', 'Use it', 3], ['take', 'Take it with you', 4], ['old', 'Bring old code'], ['learn', 'Learn'], ['test', 'Test this device']];
@@ -135,8 +136,72 @@ function Take({ doc }) {
       r?.missing?.length > 0 && h('p', { className: 'soft' }, `Left out, because it has no place there: ${r.missing.join('; ')}.`), r && h(Code, { text: r.code, label: 'The code' }), r?.file && h(Button, { quiet: true, onClick: () => save(r.file, r.code) }, `Download ${r.file}`)));
 }
 
-// ---------- old code ----------
-function Old({ setDoc, go, samples }) {
+// ---------- old code: one file, or a whole project ----------
+function Old({ mode, setMode, ...rest }) {
+  const pick = (m) => { setMode(m); history.replaceState(null, '', m === 'project' ? '#project' : '#old'); };
+  return h(Fragment, null,
+    h('div', { className: 'row modes', role: 'group', 'aria-label': 'What to bring' }, [['file', 'One file'], ['project', 'A whole project']].map(([m, name]) => h('button', { key: m, type: 'button', className: 'quiet', 'aria-pressed': mode === m, onClick: () => pick(m) }, name))),
+    mode === 'project' ? h(Project, rest) : h(OneFile, rest));
+}
+/** Hosts the studio may ask for a project. A company's own host is reached with a .zip, or from the command line. */
+const WEB_HOSTS = ['https://github.com', 'https://gitlab.com', 'https://bitbucket.org', 'https://codeberg.org', 'https://gitea.com'];
+const many = (n, one, more = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : more}`;
+const madeFrom = (d) => d.kind === 'app' ? `The app: pages and tables, from ${many(d.from.length, 'file')}` : d.kind === 'program' ? `A program in ${S.LANGUAGES[d.language]?.title || d.language}, from ${d.from[0]}` : d.kind === 'page' ? `A page that stays apart, from ${d.from[0]}` : d.kind === 'table' ? `Tables, from ${d.from[0]}` : `Already an Omnifrax document: ${d.from[0]}`;
+const STEPS = { list: 'Listed', read: 'Reading', words: 'Reading as words', convert: 'Converting' };
+function Project({ setDoc, go, project, setProject }) {
+  const [address, setAddress] = useState(''), [busy, setBusy] = useState(false), [status, setStatus] = useState(''), [error, setError] = useState(''), [scene, setScene] = useState(project?.scene || null);
+  const r = project?.r, files = project?.files, tree = useMemo(() => (files ? JSON.parse(files['project.json']) : null), [files]);
+  const bring = async (open) => {
+    setBusy(true); setError(''); setProject(null); setStatus('Opening the project');
+    // The Omni layers follow it as it is brought: each file rises as it is read, read as words and converted.
+    const live = new OmniScene(); setScene(live);
+    try {
+      const source = await open(); let last = 0;
+      const x = await S.bringProject(source, { onProgress: (p) => { live.event(p); const now = performance.now(); if (now - last > 80 || p.done === p.total) { last = now; setStatus(p.step === 'list' ? `${many(p.total, 'file')} listed` : `${STEPS[p.step] || p.step} ${p.done} of ${p.total}`); } } });
+      const made = await S.projectFiles(x);
+      live.finish(JSON.parse(made['project.json']), { leftOut: S.LEFT_OUT });
+      setProject({ r: x, files: made, scene: live }); setStatus('');
+    } catch (e) { setError(e.message); setStatus(''); if (!live.tiles.length) setScene(null); }
+    setBusy(false);
+  };
+  const fromHost = (e) => {
+    e.preventDefault(); const a = S.parseAddress(address, { bare: true });
+    if (!a) return setError('That isn\'t the address of a project. It looks like https://github.com/owner/project');
+    if (a.kind === 'zip' || !WEB_HOSTS.includes(a.origin)) return setError('Here the studio asks GitHub, GitLab, Bitbucket and Codeberg. For a project somewhere else, download it as a .zip and open that below, or bring it with the command line: omnifrax migrate and its address');
+    bring(() => S.fromGitHost(address));
+  };
+  const fromFolder = (e) => { const list = [...e.target.files]; e.target.value = ''; if (list.length) bring(async () => S.fromFileList(list)); };
+  const fromZip = (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 100e6) return setError('This .zip is too large to open here. Unpack it and open the folder, or use the command line'); bring(async () => S.fromZip(new Uint8Array(await f.arrayBuffer()), { name: f.name.replace(/\.zip$/i, '') })); };
+  const everything = () => save(`${r.folder}.zip`, S.zip(Object.fromEntries(Object.entries(files).map(([p, c]) => [`${r.folder}/${p}`, c]))), 'application/zip');
+  const folders = typeof HTMLInputElement !== 'undefined' && 'webkitdirectory' in HTMLInputElement.prototype;
+  return h('div', { className: 'two' },
+    h('section', null, h('h2', null, 'Bring a whole project'),
+      h('p', null, 'All of its code and its description. Its pages and SQL tables become one app, each program becomes a document of its own, and a report says what came over and why the rest didn\'t. The code is only read, never run.'),
+      h('form', { onSubmit: fromHost }, h('label', { htmlFor: 'repo' }, 'The address of a public project on GitHub, GitLab, Bitbucket or Codeberg'),
+        h('input', { id: 'repo', value: address, inputMode: 'url', autoComplete: 'url', autoCapitalize: 'none', spellCheck: false, placeholder: 'https://github.com/owner/project', onChange: (e) => setAddress(e.target.value) }),
+        h('div', { className: 'row' }, h('button', { className: 'main', disabled: busy || !address.trim() }, 'Bring it'))),
+      h('p', { className: 'soft' }, 'The studio asks that host for the project, and nothing else is sent anywhere. A folder of a project works too, as in https://github.com/owner/project/tree/main/web.'),
+      h('div', { className: 'row' },
+        folders && h('label', null, 'Or open a folder', h('input', { type: 'file', webkitdirectory: '', multiple: true, disabled: busy, onChange: fromFolder })),
+        h('label', null, 'Or open a .zip', h('input', { type: 'file', accept: '.zip,application/zip', disabled: busy, onChange: fromZip }))),
+      h('p', { role: 'status', className: 'soft' }, status), h('p', { role: 'alert', className: 'bad' }, error)),
+    h('section', null, h('h2', null, 'What came out'),
+      scene && h(OmniLayers, { scene, project: tree, text: tree ? S.treeText(tree) : '' }),
+      !r ? h('p', { className: 'soft', 'aria-live': 'polite' }, busy ? 'Bringing it in. Nothing is approved yet.' : 'Nothing is approved yet. You read each document, then approve it, before anything is built from it.')
+        : h('div', { 'aria-live': 'polite' },
+          h('p', null, h('strong', null, r.title), r.about ? `: ${r.about.length > 300 ? `${r.about.slice(0, 300)}…` : r.about}` : ''),
+          h('p', { 'data-project': r.folder }, `${many(r.counts.files, 'file')}. ${r.counts.brought} came over${r.counts.words ? `, ${r.counts.words} ${r.counts.words === 1 ? 'was' : 'were'} read as words` : ''}${r.counts.about ? `, ${r.counts.about} gave the name and description` : ''}${r.counts.left ? `, ${r.counts.left} ${r.counts.left === 1 ? 'was' : 'were'} left out` : ''}${r.counts.failed ? `, ${r.counts.failed} couldn't be read or converted` : ''}. Not converted: ${r.counts.gaps}. Please check: ${r.counts.checks}.`),
+          h(Notes, { list: r.notes }),
+          r.documents.length ? h('ul', { className: 'formats docs' }, r.documents.slice(0, 40).map((d) => h('li', { key: d.file }, h('code', null, d.file), h('span', { className: 'soft' }, ` ${madeFrom(d)}. Not converted: ${d.gaps}. Please check: ${d.checks}. `), h(Button, { quiet: true, onClick: () => { setDoc(d.doc); go('check'); }, 'aria-label': `Check ${d.file}` }, 'Check it'))))
+            : h('p', null, 'Nothing in it is code that Omnifrax reads yet. The report says what it holds.'),
+          r.documents.length > 40 && h('p', { className: 'soft' }, `And ${many(r.documents.length - 40, 'more document')}, in the zip.`),
+          r.words?.length > 0 && h('details', null, h('summary', null, `Read as words: ${many(r.counts.words, 'file')}`), h('ul', { className: 'notes' }, r.words.map((g) => h('li', { key: g.key }, h('strong', null, `${g.language}, ${g.files.length}${g.defines ? `, defining ${g.defines}` : ''}.`), ` ${g.why}.`)))),
+          r.left.length > 0 && h('details', null, h('summary', null, `Left out: ${many(r.counts.left, 'file')}`), h('ul', { className: 'notes' }, r.left.map((g) => h('li', { key: g.key }, h('strong', null, `${g.title}, ${g.files.length || g.folders.length}.`), ` ${g.why}.`)))),
+          h('div', { className: 'row' }, h(Button, { onClick: everything }, 'Download everything (.zip)'), h(Button, { quiet: true, onClick: () => save('MIGRATION.md', files['MIGRATION.md'], 'text/markdown') }, 'Download the report'),
+            h(Button, { quiet: true, onClick: () => save('project.json', files['project.json'], 'application/json') }, 'Download project.json')),
+          h('details', null, h('summary', null, 'Read the report'), h(Code, { text: files['MIGRATION.md'], label: 'The report' })))));
+}
+function OneFile({ setDoc, go, samples }) {
   const [code, setCode] = useState(''), [file, setFile] = useState(''), [lang, setLang] = useState(''), [r, setR] = useState(null), [error, setError] = useState(''), [old, setOld] = useState(''), [cmp, setCmp] = useState(null);
   const pick = (f) => { const s = samples?.find((x) => x.file === f); setCode(s?.code || ''); setFile(s ? f : ''); setLang(''); setR(null); setCmp(null); setOld(s?.output || ''); };
   const convert = () => { setCmp(null); try { setR(S.migrate(code, { file, language: lang || undefined })); setError(''); } catch (e) { setR(null); setError(e.message); } };
@@ -187,9 +252,11 @@ function Test({ samples }) {
 
 // ---------- the page ----------
 function Studio() {
-  const start = location.hash.slice(1), asked = new URLSearchParams(location.search).get('starter'), [tab, setTab] = useState(TABS.some(([t]) => t === start) ? start : 'say');
+  const start = location.hash.slice(1), asked = new URLSearchParams(location.search).get('starter'), [tab, setTab] = useState(start === 'project' ? 'old' : TABS.some(([t]) => t === start) ? start : 'say');
   const [doc, setDocState] = useState(() => asked && Object.hasOwn(S.STARTERS, asked) ? S.STARTERS[asked].make() : null), [ok, setOk] = useState(false), [samples, setSamples] = useState(null), body = useRef(null);
-  const go = (t) => { setTab(t); history.replaceState(null, '', `#${t}`); requestAnimationFrame(() => { body.current?.focus({ preventScroll: true }); scrollTo(0, 0); }); };
+  // A brought project stays while its documents are checked one by one in the other tabs.
+  const [oldMode, setOldMode] = useState(start === 'project' ? 'project' : 'file'), [project, setProject] = useState(null);
+  const go = (t) => { setTab(t); history.replaceState(null, '', `#${t === 'old' && oldMode === 'project' ? 'project' : t}`); requestAnimationFrame(() => { body.current?.focus({ preventScroll: true }); scrollTo(0, 0); }); };
   const setDoc = (d) => { setOk(false); setDocState(d); };
   useEffect(() => { let on = true; if (doc) S.isApproved(doc).then((x) => on && setOk(x)); return () => { on = false; }; }, [doc]);
   useEffect(() => { fetch('./samples.json').then((r) => r.json()).then(setSamples, () => {}); }, []);
@@ -197,7 +264,7 @@ function Studio() {
   useEffect(() => { globalThis.launchQueue?.setConsumer(async (p) => { const f = await p.files?.[0]?.getFile(); if (!f) return; try { setDoc(S.readDocument(await f.text(), f.name)); go('check'); } catch { /* a file it can't read opens nothing */ } }); }, []);
   const none = h('div', null, h('p', null, 'There is no app yet.'), h(Button, { onClick: () => go('say') }, 'Say what you want'));
   const wait = h('div', null, h('p', null, 'A person has to approve the JSON before it becomes an app or code.'), h(Button, { onClick: () => go('check') }, 'Check it'));
-  const view = { say: () => h(Say, { doc, setDoc, go }), check: () => doc ? h(Check, { doc, setDoc, ok, go }) : none, use: () => !doc ? none : ok ? h(Use, { doc }) : wait, take: () => !doc ? none : ok ? h(Take, { doc }) : wait, old: () => h(Old, { setDoc, go, samples }), learn: () => h(Learn), test: () => h(Test, { samples }) }[tab];
+  const view = { say: () => h(Say, { doc, setDoc, go }), check: () => doc ? h(Check, { doc, setDoc, ok, go }) : none, use: () => !doc ? none : ok ? h(Use, { doc }) : wait, take: () => !doc ? none : ok ? h(Take, { doc }) : wait, old: () => h(Old, { setDoc, go, samples, mode: oldMode, setMode: setOldMode, project, setProject }), learn: () => h(Learn), test: () => h(Test, { samples }) }[tab];
   return h(Fragment, null, h('nav', { 'aria-label': 'Studio' }, TABS.map(([t, name, n]) => h('button', { key: t, type: 'button', 'aria-current': tab === t ? 'page' : undefined, onClick: () => go(t) }, n && h('span', { className: 'n', 'aria-hidden': true }, n), name))),
     h('main', { ref: body, tabIndex: -1 }, view()));
 }

@@ -33,7 +33,7 @@ node bin/omnifrax.js compare old.txt new.txt
 node bin/omnifrax.js approve library.json --by &quot;Your name&quot;
 node bin/omnifrax.js code library.json -o library.omni</code></pre>
 <p>Your old code is read, never run. Only you run it, to compare.</p>
-<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#reading-the-notes">Reading the notes</a></li><li><a href="#what-each-language-can-bring">What each language can bring</a></li><li><a href="#differences-to-know">Differences to know</a></li><li><a href="#a-long-program">A long program</a></li><li><a href="#add-a-language">Add a language</a></li></ol></nav>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#reading-the-notes">Reading the notes</a></li><li><a href="#what-each-language-can-bring">What each language can bring</a></li><li><a href="#differences-to-know">Differences to know</a></li><li><a href="#a-whole-project">A whole project</a></li><li><a href="#a-long-program">A long program</a></li><li><a href="#add-a-language">Add a language</a></li></ol></nav>
 <h2 id="reading-the-notes">Reading the notes</h2>
 <div class="table"><table><thead><tr><th scope="col">Note</th><th scope="col">It means</th></tr></thead><tbody>
 <tr><td><strong>Not understood</strong> (gap)</td><td>This line wasn't converted. The new program stops there instead of guessing. You have to accept gaps by name to approve</td></tr>
@@ -62,8 +62,51 @@ node bin/omnifrax.js code library.json -o library.omni</code></pre>
 <li>Decimal numbers can be written differently, such as <code>4.9</code> and <code>4.9000000</code>.</li>
 <li><code>GOTO</code> becomes numbered pieces and one loop. It does the same, and is harder to read. It's worth rewriting by hand.</li>
 <li>Chance and time give different results on every run, so they can't be compared.</li>
-<li>Several files at once: convert them one by one.</li>
+<li>Several files at once: bring the whole project, as the next part says.</li>
 </ul>
+<h2 id="a-whole-project">A whole project</h2>
+<pre class="code" tabindex="0"><code>files  ─▶  words  ─▶  meaning  ─▶  app</code></pre>
+<p>A whole project comes in at once: its code, its pages, its tables and its description. In the studio, open <strong>Bring old code</strong>, then <strong>A whole project</strong> (<a href="https://spacetechbusiness.github.io/omnifrax/studio.html#project">open it</a>). Give the address of a public project on GitHub, GitLab, Bitbucket or Codeberg, choose a folder, or open a .zip. In a terminal:</p>
+<pre class="code" tabindex="0"><code>node bin/omnifrax.js tree https://github.com/owner/project
+node bin/omnifrax.js migrate https://github.com/owner/project -o shop-omnifrax
+node bin/omnifrax.js migrate ./old-site
+node bin/omnifrax.js migrate old-site.zip --zip</code></pre>
+<p><code>tree</code> shows what each file is and what it would become. With <code>--json</code> it prints project.json, and <code>-o project.json</code> writes it. <code>migrate</code> writes a folder, or a .zip with <code>--zip</code>. The command line also reads Gitea and Forgejo, on any server.</p>
+<p>Each file goes up as far as it can, through four layers:</p>
+<div class="table"><table><thead><tr><th scope="col">Layer</th><th scope="col">What happens there</th></tr></thead><tbody>
+<tr><td><strong>Files</strong></td><td>Every folder and file, as a tree. Secrets, dependency and build folders, minified files, libraries copied in (Bootstrap, jQuery), pictures and styles stay here, each with its reason</td></tr>
+<tr><td><strong>Words</strong></td><td>Each code file is read in its own language, one of 109: its lines of code and comments, its decisions, loops and errors, what it defines and what it uses</td></tr>
+<tr><td><strong>Meaning</strong></td><td>Code in a language Omnifrax converts (JavaScript, Python, Java, C, PHP, BASIC, COBOL, HTML, SQL) becomes steps, data and screens</td></tr>
+<tr><td><strong>App</strong></td><td>The pages and tables, with the scripts the pages load, are put together as one app. Templates count as pages: EJS, ERB, EEx, Jinja and Django, Twig, Liquid, Handlebars, Blade, Razor, JSP, ASP.NET, Vue, Svelte and Astro, and PHP pages</td></tr>
+</tbody></table></div>
+<p>What you get:</p>
+<div class="table"><table><thead><tr><th scope="col">File</th><th scope="col">What it is</th></tr></thead><tbody>
+<tr><td><code>&lt;name&gt;.omnifrax</code></td><td>The app: each page a screen, each table and form its data, the links between pages its menu</td></tr>
+<tr><td><code>parts/…</code></td><td>Each program, and each page that couldn't join the app, as a document of its own</td></tr>
+<tr><td><code>project.json</code></td><td>The whole tree, with what became of each file, how far up it came, and its words. Its layout is <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/schema/omnifrax-project.schema.json">omnifrax-project.schema.json</a></td></tr>
+<tr><td><code>MIGRATION.md</code></td><td>The report: what came over, and why the rest didn't</td></tr>
+</tbody></table></div>
+<p>Nothing is approved yet. Check each document, compare and approve it, as you would one file. Programs aren't joined into one: each keeps its own names, so each one still runs and compares on its own.</p>
+<h3 id="the-omni-layers">The Omni layers</h3>
+<p>While a project comes in, the studio draws it, and you can watch each file rise. Every file is a tile. Its colour says what became of it, and its height says how many lines of code it has.</p>
+<figure class="shot"><img src="../media/omni-layers.gif" alt="The Omni layers: a project rising through files, words, meaning and app" loading="lazy" decoding="async"></figure>
+<div class="table"><table><thead><tr><th scope="col">View</th><th scope="col">What it shows</th></tr></thead><tbody>
+<tr><td><strong>2D map</strong></td><td>The old project as a map. Each folder is a box, and each file is as large as the file is</td></tr>
+<tr><td><strong>3D layers</strong></td><td>The four layers as glass planes, one above the other. Each file stands on the highest layer it reached. Drag, or use the arrow keys, to turn it</td></tr>
+<tr><td><strong>4D replay</strong></td><td>The same with time: play the whole migration again, file by file, or move the slider to any moment of it</td></tr>
+<tr><td><strong>5D old → new</strong></td><td>From the old project to the new one. Each file moves from its old folder to the document it became, and the rest gathers by reason</td></tr>
+</tbody></table></div>
+<p>Point at a tile, or tap it, to see the file, its language and what became of it. Under the drawing, the same is given as a table of the languages and as the tree in text, for screen readers and for print. With reduced motion turned on, nothing moves by itself.</p>
+<h3 id="how-each-language-is-read">How each language is read</h3>
+<p>The lexicon, <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/schema/omnifrax-lexicon.json">omnifrax-lexicon.json</a>, says how each of 109 languages writes its comments, texts and keywords, how it decides, repeats and handles errors, and what a definition and a use look like in it. 15 languages are checked against their own specifications. It is data, so anyone can read it or use it elsewhere, and a language is added in <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/scripts/make-lexicon.js">scripts/make-lexicon.js</a>, with no other code.</p>
+<h3 id="limits">Limits</h3>
+<ul>
+<li>Up to 500 files are converted, and 1,000 more are read as words, 25 MB of each and 2 MB a file. Bring the rest as another folder.</li>
+<li>Without signing in, GitHub answers 60 questions an hour from one address. A project takes two, and its files don't count. For a private project, set <code>GITHUB_TOKEN</code>, <code>GITLAB_TOKEN</code>, <code>BITBUCKET_TOKEN</code>, <code>CODEBERG_TOKEN</code> or <code>GITEA_TOKEN</code> for the command line. Each token goes only to its own host.</li>
+<li>GitLab.com answers 60 questions an hour as well, and every file counts. The command line takes a project from GitLab or Codeberg as one .zip, two questions in all. GitLab doesn't give its .zip to a web page, so the studio asks for each file of a project on GitLab: for one of more than about 50 files, use the command line, or download the project as a .zip and open that.</li>
+<li>Nothing in a project is run. It is only read. Keys, certificates and password files are never even read.</li>
+</ul>
+<p><a href="real-projects.html">Real projects</a> shows what came over of 19 public projects from GitHub, GitLab and Codeberg.</p>
 <h2 id="a-long-program">A long program</h2>
 <ol>
 <li>Convert it once and count the gaps.</li>
@@ -87,7 +130,7 @@ migrate('hello', { language: 'shout' });</code></pre>
 <p>Then add a sample program with the output of the real language to <code>examples/old-code</code>, and a runner to <code>tests/old-programs.js</code>.</p>
       <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/moving-old-code.md">guides/moving-old-code.md</a>, and changes with it.</p>
     </main>
-    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html" aria-current="page">Moving old code</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html" aria-current="page">Moving old code</a></li><li><a href="../guides/real-projects.html">Real projects</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
   </div>
   <footer>
     <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>

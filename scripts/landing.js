@@ -104,7 +104,7 @@ export function landingPage({ docs, version, starters, sizes, example, speed }) 
   <header class="bar">
     <a class="brand" href="./"><img src="icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
     <nav aria-label="On this page">
-      <a href="#how">How it works</a> <a href="#starters">Starters</a> <a href="#devices">Devices</a> <a href="#libraries">Libraries</a> <a href="#files">Files</a> <a href="#speed">Speed</a> <a href="guides/index.html">Guides</a> <a href="${REPO}">GitHub</a>
+      <a href="#how">How it works</a> <a href="#starters">Starters</a> <a href="#devices">Devices</a> <a href="#libraries">Libraries</a> <a href="#projects">Projects</a> <a href="#files">Files</a> <a href="#speed">Speed</a> <a href="guides/index.html">Guides</a> <a href="${REPO}">GitHub</a>
     </nav>
     <a class="button small" href="studio.html">Open the studio</a>
   </header>
@@ -184,6 +184,14 @@ export function landingPage({ docs, version, starters, sizes, example, speed }) 
       ${lib('studio', 'Makes, checks and moves apps', 'Turns words, gestures and old code into JSON, checks it against the schema and the rules, approves it, writes Omnifrax code, plain words, JavaScript, Python, Java, HTML and SQL, and packs the whole app as a zip.', 'It is the library behind the studio page and the command line.',
         SAMPLES.studio,
         pic('media/old-code.gif', 'Old code coming in: a COBOL payroll program becomes JSON, the studio lists what it converted, runs the new program and shows it writes the same lines.'))}
+    </section>
+
+    <section id="projects" aria-labelledby="projects-title">
+      <p class="eyebrow">Old projects</p>
+      <h2 id="projects-title">Bring a whole project, and watch it rise</h2>
+      <p class="intro">Give the address of a project on GitHub, GitLab, Bitbucket or Codeberg, or open a folder or a .zip. Each file goes up as far as it can: read as words in its own language, one of 109, then converted into steps, data and screens, then put together with the rest as one app. Nothing in it is run, and nothing is approved until you have read it.</p>
+      ${pic('media/omni-layers.gif', 'A project of 106 files coming in as a .zip. Each file is a tile that rises through four glass layers, files, words, meaning and app, coloured by what became of it and as tall as its code. Then the same project as a flat map, the migration played again in time, and each file moving from its old folder to the document it became, turned by hand.', { caption: 'The Omni layers: a 2D map, 3D layers, a 4D replay in time, and 5D, from the old project to the new one.' })}
+      <p><a class="button" href="studio.html#project">Bring a project</a> <a href="guides/moving-old-code.html#a-whole-project">How it works</a> <a href="guides/real-projects.html">19 real projects, brought in</a></p>
     </section>
 
     <section id="files" aria-labelledby="files-title">

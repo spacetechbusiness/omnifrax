@@ -42,10 +42,13 @@
     "./backend": "./src/omnifrax_backend.js",
     "./nosql": "./src/omnifrax_nosql.js",
     "./studio": "./src/omnifrax_studio.js",
+    "./folder": "./src/migrate/folder.js",
     "./formats": "./src/core/formats.js",
     "./starters": "./src/understand/starters.js",
     "./sha256": "./src/core/sha256.js",
     "./schema": "./schema/omnifrax.schema.json",
+    "./lexicon": "./schema/omnifrax-lexicon.json",
+    "./project-schema": "./schema/omnifrax-project.schema.json",
     "./package.json": "./package.json"
   },
   "files": [
@@ -64,7 +67,7 @@
   ],
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node --test tests/dsa.test.js tests/store.test.js tests/sha256.test.js tests/starters.test.js tests/core.test.js tests/understand.test.js tests/migrate.test.js tests/server.test.js tests/page.test.js tests/editor.test.js tests/docs.test.js tests/pages.test.js",
+    "test": "node --test tests/dsa.test.js tests/store.test.js tests/sha256.test.js tests/starters.test.js tests/core.test.js tests/understand.test.js tests/migrate.test.js tests/project.test.js tests/server.test.js tests/page.test.js tests/editor.test.js tests/docs.test.js tests/pages.test.js",
     "test:e2e": "node --test tests/e2e/browser.test.js",
     "test:all": "npm test && npm run test:e2e",
     "media": "node scripts/make-media.js",

@@ -321,7 +321,8 @@
             "cobol",
             "sql",
             "json",
-            "omnifrax"
+            "omnifrax",
+            "project"
           ]
         },
         "file": {

@@ -54,6 +54,12 @@ test('what can\'t be converted becomes a gap with its line, and stops the approv
   await assert.rejects(approve(r.doc, { by: 'A tester' }), /weren't|wasn't/);
   const out = runProgram(r.doc); assert.equal(out.output, 'a\n'); assert.ok(out.error); // it stops at the gap instead of guessing
 });
+test('a Flask app converts, with a gap where it uses what the web server gives it', () => {
+  // From three Flask apps on GitHub: request.form made the whole file fail the layout check, so none of it came over.
+  const r = migrate('from flask import Flask, request\napp = Flask(__name__)\ntasks = []\n\ndef add_task():\n    if request.form[\'title\'] == \'\':\n        return \'no\'\n    tasks.append(request.form[\'title\'])\n    return \'ok\'\n\ndef count():\n    return len(tasks)\n', { file: 'app.py' });
+  assert.deepEqual(validate(r.doc), []); assert.deepEqual(Object.keys(r.doc.logic.functions), ['add_task', 'count']);
+  assert.ok(r.notes.some((n) => n.level === 'gap' && n.line === 6 && /flask\.request\.form, which isn't supported/.test(n.text)), JSON.stringify(r.notes));
+});
 test('converting never runs the old code', () => { migrate('globalThis.hacked = true; process.exit(1);', { file: 'a.js' }); assert.equal(globalThis.hacked, undefined); });
 test('a difference is found', () => {
   assert.equal(compareOutput('a\n1.0\n', 'a\n1\n').result, 'written differently'); assert.equal(compareOutput('a\n', 'b\n').result, 'different'); assert.equal(compareOutput('a\r\n', 'a\n').result, 'same'); assert.equal(compareOutput('a\nb\n', 'a\n').result, 'different');

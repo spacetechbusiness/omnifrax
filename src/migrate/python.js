@@ -192,6 +192,8 @@ export class Python extends Converter {
   after(e) {
     for (;;) {
       if (e.step && (this.is('.') || this.is('[') || this.is('('))) this.bad('That gives nothing back in Python');
+      // A name from a module is only called or followed further: request.form, from Flask, is the web server's own.
+      if (e.module && !this.is('.') && !this.is('(')) this.bad(`This uses ${e.module}, which isn't supported here`);
       if (this.take('[')) {
         let a = null, slice = false; if (!this.is(':')) a = this.expr(); let b = null, s = null; if (this.take(':')) { slice = true; if (!this.is(']') && !this.is(':')) b = this.expr(); if (this.take(':') && !this.is(']')) s = this.expr(); } if (this.is(',')) this.bad('Two places at once aren\'t supported'); this.need(']');
         const y = ty(e); if (!slice) { e = t({ item: e, at: a }, y === 'text' ? 'text' : typeof a.value === 'string' ? this.known.keys?.[a.value] : innerType(e)); continue; }

@@ -17,6 +17,16 @@ Please don't open a public issue for a security problem. On GitHub, use **Securi
 - It is only read. Nothing in it is run.
 - Scripts and `javascript:` links in HTML don't reach the screens.
 
+**While a whole project comes in**
+- Nothing in it is run: not its code, its build files or its tests. Each file is read as text.
+- Keys, certificates, password files and `.env` files are listed, never read, so they can't end up in an app.
+- Only the host in the address is asked. The studio can reach only GitHub, GitLab.com, Bitbucket, Codeberg and Gitea.com. For another server, use the command line or a .zip.
+- The studio never asks for a token. The command line takes one from `GITHUB_TOKEN`, `GITLAB_TOKEN`, `BITBUCKET_TOKEN`, `CODEBERG_TOKEN` or `GITEA_TOKEN`, and sends each only to its own host, in a header that Node and browsers leave out when a host sends the request on to another one.
+- A .zip can't put a file outside its folder: such a file is left out. A file stops unpacking at 4 MB, so a small .zip can't fill the memory, and a project's archive stops downloading at 40 MB.
+- At most 500 files are converted and 1,000 read as words, 25 MB of each and 2 MB a file.
+- A folder on the computer is read without following links, so nothing outside it is read. The files written out get names that are safe on every computer.
+- The patterns that read code can't be slowed down by text made for it. One could: a tag that didn't close as it should took minutes for one line. The tests now run every pattern of the lexicon and of the converters on such text, and none may take longer than 1.5 seconds.
+
 **In the logic engine**
 - No `eval`, no access to files, the network or JavaScript itself.
 - Limits on steps, time, depth, text length and list length.

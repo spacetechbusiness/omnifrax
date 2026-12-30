@@ -52,7 +52,72 @@ The samples in [examples/old-code](../examples/old-code) convert without gaps. L
 - Decimal numbers can be written differently, such as `4.9` and `4.9000000`.
 - `GOTO` becomes numbered pieces and one loop. It does the same, and is harder to read. It's worth rewriting by hand.
 - Chance and time give different results on every run, so they can't be compared.
-- Several files at once: convert them one by one.
+- Several files at once: bring the whole project, as the next part says.
+
+## A whole project
+
+```
+files  ─▶  words  ─▶  meaning  ─▶  app
+```
+
+A whole project comes in at once: its code, its pages, its tables and its description. In the studio, open **Bring old code**, then **A whole project** ([open it](https://spacetechbusiness.github.io/omnifrax/studio.html#project)). Give the address of a public project on GitHub, GitLab, Bitbucket or Codeberg, choose a folder, or open a .zip. In a terminal:
+
+```
+node bin/omnifrax.js tree https://github.com/owner/project
+node bin/omnifrax.js migrate https://github.com/owner/project -o shop-omnifrax
+node bin/omnifrax.js migrate ./old-site
+node bin/omnifrax.js migrate old-site.zip --zip
+```
+
+`tree` shows what each file is and what it would become. With `--json` it prints project.json, and `-o project.json` writes it. `migrate` writes a folder, or a .zip with `--zip`. The command line also reads Gitea and Forgejo, on any server.
+
+Each file goes up as far as it can, through four layers:
+
+| Layer | What happens there |
+| --- | --- |
+| **Files** | Every folder and file, as a tree. Secrets, dependency and build folders, minified files, libraries copied in (Bootstrap, jQuery), pictures and styles stay here, each with its reason |
+| **Words** | Each code file is read in its own language, one of 109: its lines of code and comments, its decisions, loops and errors, what it defines and what it uses |
+| **Meaning** | Code in a language Omnifrax converts (JavaScript, Python, Java, C, PHP, BASIC, COBOL, HTML, SQL) becomes steps, data and screens |
+| **App** | The pages and tables, with the scripts the pages load, are put together as one app. Templates count as pages: EJS, ERB, EEx, Jinja and Django, Twig, Liquid, Handlebars, Blade, Razor, JSP, ASP.NET, Vue, Svelte and Astro, and PHP pages |
+
+What you get:
+
+| File | What it is |
+| --- | --- |
+| `<name>.omnifrax` | The app: each page a screen, each table and form its data, the links between pages its menu |
+| `parts/…` | Each program, and each page that couldn't join the app, as a document of its own |
+| `project.json` | The whole tree, with what became of each file, how far up it came, and its words. Its layout is [omnifrax-project.schema.json](../schema/omnifrax-project.schema.json) |
+| `MIGRATION.md` | The report: what came over, and why the rest didn't |
+
+Nothing is approved yet. Check each document, compare and approve it, as you would one file. Programs aren't joined into one: each keeps its own names, so each one still runs and compares on its own.
+
+### The Omni layers
+
+While a project comes in, the studio draws it, and you can watch each file rise. Every file is a tile. Its colour says what became of it, and its height says how many lines of code it has.
+
+![The Omni layers: a project rising through files, words, meaning and app](../docs/media/omni-layers.gif)
+
+| View | What it shows |
+| --- | --- |
+| **2D map** | The old project as a map. Each folder is a box, and each file is as large as the file is |
+| **3D layers** | The four layers as glass planes, one above the other. Each file stands on the highest layer it reached. Drag, or use the arrow keys, to turn it |
+| **4D replay** | The same with time: play the whole migration again, file by file, or move the slider to any moment of it |
+| **5D old → new** | From the old project to the new one. Each file moves from its old folder to the document it became, and the rest gathers by reason |
+
+Point at a tile, or tap it, to see the file, its language and what became of it. Under the drawing, the same is given as a table of the languages and as the tree in text, for screen readers and for print. With reduced motion turned on, nothing moves by itself.
+
+### How each language is read
+
+The lexicon, [omnifrax-lexicon.json](../schema/omnifrax-lexicon.json), says how each of 109 languages writes its comments, texts and keywords, how it decides, repeats and handles errors, and what a definition and a use look like in it. 15 languages are checked against their own specifications. It is data, so anyone can read it or use it elsewhere, and a language is added in [scripts/make-lexicon.js](../scripts/make-lexicon.js), with no other code.
+
+### Limits
+
+- Up to 500 files are converted, and 1,000 more are read as words, 25 MB of each and 2 MB a file. Bring the rest as another folder.
+- Without signing in, GitHub answers 60 questions an hour from one address. A project takes two, and its files don't count. For a private project, set `GITHUB_TOKEN`, `GITLAB_TOKEN`, `BITBUCKET_TOKEN`, `CODEBERG_TOKEN` or `GITEA_TOKEN` for the command line. Each token goes only to its own host.
+- GitLab.com answers 60 questions an hour as well, and every file counts. The command line takes a project from GitLab or Codeberg as one .zip, two questions in all. GitLab doesn't give its .zip to a web page, so the studio asks for each file of a project on GitLab: for one of more than about 50 files, use the command line, or download the project as a .zip and open that.
+- Nothing in a project is run. It is only read. Keys, certificates and password files are never even read.
+
+[Real projects](real-projects.md) shows what came over of 19 public projects from GitHub, GitLab and Codeberg.
 
 ## A long program
 

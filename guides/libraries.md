@@ -8,14 +8,14 @@ import { mount } from 'https://YOUR-NAME.github.io/omnifrax/omnifrax_frontend.js
 
 GitHub Pages always serves the newest version. For an app that people rely on, copy the file into your project instead, so that it only changes when you decide.
 
-They are standard JavaScript modules (`import`). In Node, name your file `.mjs` or put `"type": "module"` in `package.json`. Inside a project that installs Omnifrax, the same parts are `omnifrax/frontend`, `omnifrax/backend`, `omnifrax/nosql` and `omnifrax/studio`, with `omnifrax/formats`, `omnifrax/starters`, `omnifrax/sha256` and `omnifrax/schema` beside them.
+They are standard JavaScript modules (`import`). In Node, name your file `.mjs` or put `"type": "module"` in `package.json`. Inside a project that installs Omnifrax, the same parts are `omnifrax/frontend`, `omnifrax/backend`, `omnifrax/nosql` and `omnifrax/studio`, with `omnifrax/formats`, `omnifrax/starters`, `omnifrax/sha256`, `omnifrax/schema`, `omnifrax/lexicon`, `omnifrax/project-schema` and `omnifrax/folder` beside them.
 
 | File | Size (gzip) | Runs in | What it does |
 | --- | --- | --- | --- |
 | `omnifrax_frontend.js` | 82 KB, React included | Browsers | Draws the app on the web, on glasses and as floating panels |
-| `omnifrax_backend.js` | 39 KB | Node, browsers | Roles, private fields, consent, receipts, limits, the audit log, live updates |
-| `omnifrax_nosql.js` | 16 KB | Node, browsers | Checks and keeps records, with JSON as the layout |
-| `omnifrax_studio.js` | 184 KB | Node, browsers | Words, gestures and old code to JSON, approval, starters, files and code in other languages |
+| `omnifrax_backend.js` | 40 KB | Node, browsers | Roles, private fields, consent, receipts, limits, the audit log, live updates |
+| `omnifrax_nosql.js` | 17 KB | Node, browsers | Checks and keeps records, with JSON as the layout |
+| `omnifrax_studio.js` | 223 KB | Node, browsers | Words, gestures, old code and whole projects to JSON, approval, starters, files and code in other languages |
 
 ## omnifrax_nosql.js
 
@@ -131,3 +131,39 @@ explain(readDocument(json, 'gym.omnifrax'));       // what the app does, in plai
 ```
 
 `buildProject(doc, { libraries })` gives a whole app as files or as a zip: `app.omnifrax`, `app.of` and `app.md`, a server, the pages for the web, glasses and holographic displays, and what a phone needs to install it. `libraries` holds the text of `omnifrax_backend.js` and `omnifrax_frontend.js`.
+
+A whole old project, brought in at once:
+
+```js
+import { fromMemory, bringProject, projectTree, treeText, projectFiles, languageOf, lexicalLayer } from './omnifrax_studio.js';
+
+const project = fromMemory([
+  { path: 'README.md', text: '# Corner tasks\nA task list for the shop.' },
+  { path: 'index.html', text: '<h1>Tasks</h1><button onclick="add()">Add</button><script src="app.js"></script>' },
+  { path: 'app.js', text: 'let count = 0;\nfunction add() { count = count + 1; console.log("Tasks: " + count); }' },
+  { path: 'server/main.go', text: 'package main\n\nfunc main() {\n\tfor i := 0; i < 3; i++ {}\n}\n' },
+  { path: 'node_modules/left-pad/index.js', text: 'module.exports = 1;' },
+  { path: '.env', text: 'NOT_A_REAL_KEY=1' },
+], { name: 'corner-tasks' });
+
+const r = await bringProject(project, { onProgress: ({ step, done, total }) => {} });
+console.log(r.main.file, r.counts);   // corner_tasks.omnifrax: the page and the script it loads, as one app
+console.log(treeText(projectTree(r))); // every file, and what became of it: main.go is read as words, .env is never read
+const files = await projectFiles(r);   // MIGRATION.md, project.json, corner_tasks.omnifrax and corner_tasks.md
+
+languageOf('server/main.go', 'package main');                              // 'Go'
+lexicalLayer('func main() {\n\tfor i := 0; i < 3; i++ {}\n}', 'Go').logic; // { branches: 0, loops: 1, errors: 0 }
+```
+
+The same from a git host, a .zip or a folder chosen in the browser. Nothing from them is run:
+
+```js
+import { fromGitHost, fromZip, fromFileList, bringProject } from './omnifrax_studio.js';
+
+const fromGitHub = await bringProject(await fromGitHost('https://github.com/owner/project'));
+const fromGitLab = await bringProject(await fromGitHost('https://gitlab.com/owner/project', { token: process.env.GITLAB_TOKEN }));
+const fromAZip = await bringProject(fromZip(new Uint8Array(await zipFile.arrayBuffer())));
+const fromAFolder = await bringProject(fromFileList(input.files)); // <input type="file" webkitdirectory>
+```
+
+`bringProject` gives the app, its parts, every file with what became of it, and the counts. `projectTree` gives `project.json`, the tree of every folder and file with its words layer, as [`omnifrax-project.schema.json`](../schema/omnifrax-project.schema.json) describes it. In Node, `fromFolder(dir)` from `omnifrax/folder` reads a folder on this computer. It follows no links out of it.

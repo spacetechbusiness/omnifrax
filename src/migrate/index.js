@@ -37,17 +37,20 @@ export function detectLanguage(src, file = '') {
 }
 const nice = (s) => { s = s.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
 
-/** { doc, notes, language, gaps }. The doc still needs a person's approval before it can become Omnifrax code. */
-export function migrate(source, { language, file = '', title } = {}) {
+/** { doc, notes, language, gaps }. The doc still needs a person's approval before it can become Omnifrax code.
+ *  scripts(src) gives the code of a script a page loads, when it is part of the same project, or null. */
+export function migrate(source, { language, file = '', title, scripts } = {}) {
   source = String(source); if (source.length > 2_000_000) throw new Error('This file is too large. Convert it in parts');
   const id = language || detectLanguage(source, file); if (!id) throw new Error('Omnifrax can\'t tell which language this is. Choose one'); if (!Object.hasOwn(LANGUAGES, id)) throw new Error(`Omnifrax can't read ${id} yet. It reads ${Object.values(LANGUAGES).map((l) => l.title).join(', ')}`);
-  const { doc, notes } = LANGUAGES[id].read(source); const base = file.replace(/^.*[\\/]/, '').replace(/\.\w+$/, '');
+  const { doc, notes } = LANGUAGES[id].read(source, { scripts }); const base = file.replace(/^.*[\\/]/, '').replace(/\.\w+$/, '');
   if (title || (base && doc.app.title === 'My program')) { doc.app.title = (title || nice(base)).slice(0, 120); doc.app.name = doc.app.title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').replace(/^(\d|$)/, 'n$1').slice(0, 45); }
   const l = doc.logic; if (l && !doc.screens.length) {
     // A program gets a screen, so it can be tried: its functions as small forms, its output as a button.
     const show = [];
     for (const [n, f] of Object.entries(l.functions || {}).slice(0, 12)) if (f.takes.length && !touchesGlobals(f, l)) show.push({ kind: 'run', function: n, ask: f.takes, title: nice(n.replace(/_+$/, '')) }); doc.screens = [{ id: 'home', title: doc.app.title, show: show.length ? [{ kind: 'text', text: 'These parts of the older program can be tried here.' }, ...show] : [{ kind: 'text', text: 'This program has no screen. Run it from the studio, or with: omnifrax run' }] }];
   }
+  // A file with nothing in it that runs, such as one that only hands parts to other files.
+  if (!doc.screens.length) doc.screens = [{ id: 'home', title: doc.app.title, show: [{ kind: 'text', text: 'Nothing in this file runs on its own. The notes say what it holds and what wasn\'t converted.' }] }];
   const keep = notes.slice(0, 2000); doc.origin = { from: LANGUAGES[id].extra ? 'json' : id, ...(file && { file: file.slice(0, 300) }), notes: keep };
   const errors = validate(doc); if (errors.length) throw Object.assign(new Error(`The conversion doesn't fit the Omnifrax layout: ${errors[0].path} ${errors[0].text}`), { errors });
   return { doc, notes: keep, language: id, gaps: keep.filter((n) => n.level === 'gap').length };

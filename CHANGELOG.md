@@ -6,6 +6,10 @@ The document format is still `"omnifrax": "0.1"`. Every file made with 0.1.0 ope
 
 ### Added
 
+- **A whole project at once.** From its address on GitHub, GitLab, Bitbucket, Codeberg, Gitea or Forgejo, from a folder, or from a .zip: in the studio (*Bring old code*, then *A whole project*), and with `omnifrax migrate <project>` and `omnifrax tree <project>`. Its pages and tables become one app, each program a document of its own, and `project.json` and `MIGRATION.md` say what became of every file. Pages written as templates count: EJS, ERB, EEx, Jinja and Django, Twig, Liquid, Handlebars, Blade, Razor, JSP, ASP.NET, Vue, Svelte and Astro, and PHP pages. Nothing in a project is run, and keys and password files in it are never read. In code, `bringProject` with `fromGitHost`, `fromZip`, `fromFileList` or `fromMemory` from `omnifrax/studio`, and `fromFolder` from `omnifrax/folder`. See [Moving old code](guides/moving-old-code.md#a-whole-project) and [the libraries](guides/libraries.md#omnifrax_studiojs).
+- **The lexicon**: how 109 languages write comments, texts, keywords, decisions, loops, errors, definitions and uses, as data, in `schema/omnifrax-lexicon.json` (`omnifrax/lexicon`). Each code file of a project is read as words in its own language, and `project.json` has a layout of its own (`omnifrax/project-schema`).
+- **The Omni layers.** The studio draws a project as it comes in: a 2D map of its files, 3D layers that each file climbs (files, words, meaning, app), a 4D replay of the migration in time, and 5D, from the old project's folders to the new documents. Point at a file to see what became of it. Under the drawing, a table of the languages and the tree in text say the same.
+- **Real projects.** 19 public projects from GitHub, GitLab and Codeberg, brought in, with what came over of each: [Real projects](guides/real-projects.md). `node scripts/real-projects.js` brings them again.
 - **Starters for businesses.** 13 ready apps for clinics, salons, restaurants, shops, schools, gyms, real estate, repairs, events, hotels, agencies, charities and delivery. Each one has a customer page, a staff desk, an owner dashboard and views for phones, glasses and holographic displays. Open one with `studio.html?starter=salon`. See [Business owners](guides/business-owners.md).
 - **File types.** `.omnifrax` is the JSON document. `.of` is the same app as Omnifrax code. `.md` is the app in plain words. `readDocument` and `writeDocument` in `omnifrax/formats` read and write all three. `.omni`, `.omnifrax.json` and `.json` still open. See [File formats](guides/file-formats.md).
 - **An editor extension** in `editors/vscode-omnifrax`: colours for `.of`, and checks of `.omnifrax` files against the JSON layout as you type.
@@ -22,10 +26,13 @@ The document format is still `"omnifrax": "0.1"`. Every file made with 0.1.0 ope
 - A SHA-256 written in plain JavaScript (`omnifrax/sha256`), so approval also works on `http://` pages, where browsers turn their own off.
 - `omnifrax --version`.
 - Browser tests in a real browser (Edge or Chrome) on five devices: a computer, an iPhone, an Android phone, a 600 by 600 glasses window and a headset. `npm run test:e2e`.
-- `npm run media` makes the animations on the front page. `npm run bench -- --before <older copy>` compares two versions fairly.
+- `npm run media` makes the animations on the front page, and `npm run media -- omni-layers` only one of them. `npm run bench -- --before <older copy>` compares two versions fairly.
 
 ### Fixed
 
+- Reading HTML could take minutes on one tag that doesn't close as it should, such as `<x a="" ="">`: the pattern for tags tried every way to split the names before it. Each name is now taken whole, and a test gives every language and converter text made to slow such patterns down.
+- Python: a name from a module used as a value, such as Flask's `request.form`, made the whole file fail the layout check. It is a gap on its own line now, and the rest of the file converts.
+- GitLab refused its .zip of a project (406) to the command line: it refuses it to any request that says a script on another site made it, and Node's `fetch` says that of every request. The command line now says it isn't one, so a project on GitLab takes two questions. A web page can't say so, and the studio reads a project on GitLab one file at a time.
 - A list in the backend gave the first 500 records ever added, so new records never showed in a long list. It gives the newest 500.
 - Times already booked were read from the first 1000 records only. Now from every record.
 - The plain summary counted choices, smallest and largest over the newest 200 records only. Now over every record.

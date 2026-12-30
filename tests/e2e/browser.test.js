@@ -17,6 +17,7 @@ import { fromOmni } from '../../src/core/omni.js';
 import { starter } from '../../src/understand/starters.js';
 import { buildProject } from '../../src/build/project.js';
 import { ICON_PNGS } from '../../src/build/pwa.js';
+import { zip } from '../../src/build/zip.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url)), skip = await cannotRun();
 const temps = [], temp = () => { const d = mkdtempSync(join(tmpdir(), 'omnifrax-e2e-')); temps.push(d); return d; };
@@ -72,6 +73,9 @@ test('the front page reads well on phones, a desktop, glasses and a headset, and
     if (device === 'iphone' || device === 'desktop') {
       await page.locator('a[href="studio.html?starter=salon"]').click();
       await text(page, 'Change Salon bookings, or start again');
+      // The studio has to fit the screen too, its header links included.
+      const studioWide = await page.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(studioWide <= width + 1, `${device}: the studio is ${studioWide - width} pixels wider than the screen`);
     }
     await done();
   }
@@ -142,6 +146,45 @@ test('old COBOL code moves to Omnifrax, and the new program writes the same', { 
   await page.getByRole('button', { name: 'Run the new one and compare' }).click(); await text(page, /The same/);
   await page.getByRole('button', { name: 'Check and approve it' }).click(); await visible(page.locator('#by'));
   await done();
+});
+
+test('a whole project comes in as a .zip, rises through the Omni layers in 2D to 5D, and its app is checked', { skip, timeout: 180000 }, async () => {
+  const dir = temp(), file = join(dir, 'corner-shop.zip');
+  writeFileSync(file, zip({
+    'corner-shop/README.md': '# Corner Shop\n\nOrders for a small corner shop, taken on the web and kept by the staff.\n',
+    'corner-shop/index.html': '<!doctype html><title>Order</title><h1>Order</h1><a href="about.html">About</a><form id="order"><input name="item" required><input name="quantity" type="number"><button>Send</button></form><script src="js/total.js"></script>',
+    'corner-shop/about.html': '<h1>About the shop</h1><p>Open every day.</p>',
+    'corner-shop/js/total.js': 'function total(price, n) { return price * n; }\nconsole.log(total(3, 4));\n',
+    'corner-shop/views/list.ejs': '<h1>Orders</h1><% orders.forEach((o) => { %><p><%= o.item %></p><% }) %>',
+    'corner-shop/db/schema.sql': 'CREATE TABLE stock (item TEXT NOT NULL, count INTEGER);\n',
+    'corner-shop/server/main.go': 'package main\n\nfunc main() {\n\tfor i := 0; i < 3; i++ {}\n}\n',
+    'corner-shop/tools/report.py': 'print(sum([1, 2, 3]))\n',
+    'corner-shop/styles/site.css': 'body { margin: 0 }',
+    'corner-shop/.env': 'KEY=1',
+  }));
+  for (const device of ['desktop', 'android']) {
+    const { page, done } = await open(device, '/studio.html#project');
+    await page.locator('input[type=file][accept*=zip]').setInputFiles(file);
+    const canvas = page.locator('canvas[data-omni]');
+    await page.locator('[data-project]').waitFor({ timeout: 30000 }); await canvas.and(page.locator('[data-done=yes]')).waitFor();
+    // Something was drawn, in each of the four views, and the replay and the change from old to new can be moved through.
+    const inked = () => canvas.evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i]) n++; return n; });
+    for (const [name, view] of [['3D layers', '3d'], ['2D map', '2d'], ['4D replay', '4d'], ['5D old → new', '5d']]) {
+      await page.getByRole('button', { name, exact: true }).click(); assert.equal(await canvas.getAttribute('data-omni'), view);
+      await page.waitForTimeout(400); assert.ok(await inked() > 500, `${device}: ${name} drew nothing`);
+    }
+    const when = page.getByRole('slider').first(); await when.fill('500'); assert.match(await page.locator('.omni .time').first().textContent(), /When: (Reading|Converting)/);
+    await page.getByRole('button', { name: '2D map', exact: true }).click();
+    const box = await canvas.boundingBox(); await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await visible(page.locator('.omni .tip code')); assert.match(await page.locator('.omni .tip').textContent(), /Converted|Read as words|Left out|Name and description/);
+    await page.getByRole('button', { name: '3D layers', exact: true }).click(); await canvas.focus(); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowUp');
+    assert.match(await canvas.getAttribute('aria-label'), /reached the words layer/);
+    await page.getByText('The same, as text and a table').click();
+    assert.match(await page.locator('.omni pre').textContent(), /index\.html {2}→ corner_shop\.omnifrax/); assert.ok(await page.locator('.omni table.langs tbody tr').count() >= 4);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${device}: the page is wider than the screen`);
+    await page.getByRole('button', { name: 'Check corner_shop.omnifrax' }).click(); await visible(page.locator('#by'));
+    await done();
+  }
 });
 
 test('"Test this device" passes on a desktop, phones, glasses and a headset', { skip, timeout: 240000 }, async () => {

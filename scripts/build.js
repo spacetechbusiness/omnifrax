@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFi
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import './make-schema.js';
+import './make-lexicon.js';
 import './make-icons.js';
 import { approve } from '../src/core/approve.js';
 import { writeDocument } from '../src/core/formats.js';
@@ -27,6 +28,8 @@ for (const [from, to] of [['page', 'studio'], ['glasses', 'glasses'], ['holo', '
   await build({ ...common, minify: true, entryPoints: [at(`src/site/${from}.js`)], outfile: at(`docs/${to}.js`), banner: { js: `${about(`${to} page`)} */` }, external: ['./omnifrax_*'] });
 }
 copyFileSync(at('schema/omnifrax.schema.json'), at('docs/omnifrax.schema.json'));
+// The lexicon of languages, and the layouts of it and of project.json, at the addresses their $id gives.
+for (const f of ['omnifrax-lexicon.json', 'omnifrax-lexicon.schema.json', 'omnifrax-project.schema.json']) copyFileSync(at(`schema/${f}`), at(`docs/${f}`));
 // The editor support checks .omnifrax files against the same schema, without going online.
 copyFileSync(at('schema/omnifrax.schema.json'), at('editors/vscode-omnifrax/schemas/omnifrax.schema.json'));
 copyFileSync(at('examples/clinic.omnifrax'), at('docs/demo.json'));

@@ -10,7 +10,11 @@ const idOf = (t) => (String(t).normalize('NFKD').replace(/([a-z])([A-Z])/g, '$1_
 /** A forgiving HTML reader: a tree of { tag, attrs, kids, line } and text. */
 export function readHtml(src) {
   const root = { tag: '#root', attrs: {}, kids: [], line: 1 }, stack = [root]; let line = 1, at = 0; const top = () => stack.at(-1), text = (s) => { if (s) top().kids.push({ text: s, line }); };
-  const re = /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?\]\]>|<![^>]*>|<\?[\s\S]*?(?:\?>|$)|<\/([A-Za-z][\w:-]*)[^>]*>|<([A-Za-z][\w:-]*)((?:\s+|\/(?!>)|[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*)\s*(\/?)>/g;
+  // A tag's name, its spaces, the names of its attributes and their bare values are each taken whole: (?=(x))\n takes
+  // all of x and can't give part of it back. Taken in pieces, a tag that doesn't close as it should, as in
+  // <x a="" ="">, was tried split every way its names can be split, which took minutes for one line.
+  // Groups: 1 the name of a closing tag, 2 the name of a tag, 3 its attributes, 7 the / of one that closes itself.
+  const re = /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?\]\]>|<![^>]*>|<\?[\s\S]*?(?:\?>|$)|<\/([A-Za-z][\w:-]*)[^>]*>|<(?=([A-Za-z][\w:-]*))\2((?:(?=(\s+))\4|\/(?!>)|(?=([^\s"'<>/=]+))\5(?:\s*=\s*(?:"[^"]*"|'[^']*'|(?=([^\s"'>]+))\6))?)*)\s*(\/?)>/g;
   for (let m; (m = re.exec(src)); ) {
     text(src.slice(at, m.index)); line += (src.slice(at, m.index).match(/\n/g) || []).length; at = re.lastIndex;
     if (m[0].startsWith('<?')) root.kids.push({ tag: '?', attrs: {}, kids: [], line, code: m[0] });
@@ -18,8 +22,8 @@ export function readHtml(src) {
     else if (m[2]) {
       const tag = m[2].toLowerCase(), attrs = {}; for (const a of m[3].matchAll(/([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) attrs[a[1].toLowerCase()] ??= plain(a[2] ?? a[3] ?? a[4] ?? '');
       const shut = { li: ['li'], p: ['p'], tr: ['tr', 'td', 'th'], td: ['td', 'th'], th: ['td', 'th'], option: ['option'], dt: ['dt', 'dd'], dd: ['dt', 'dd'] }[tag] || (/^(div|section|h[1-6]|ul|ol|table|form|p|pre|header|footer|main|nav|article)$/.test(tag) ? ['p'] : []); while (shut.includes(top().tag)) stack.pop();
-      const node = { tag, attrs, kids: [], line }; top().kids.push(node); if (RAW.has(tag) && !m[4]) { const end = new RegExp(`</${tag}\\s*>`, 'i').exec(src.slice(at)), stop = end ? at + end.index : src.length; node.raw = src.slice(at, stop); node.rawLine = line + (m[0].match(/\n/g) || []).length; at = re.lastIndex = end ? stop + end[0].length : src.length; line += (m[0] + node.raw).split('\n').length - 1; continue; }
-      if (!VOID.has(tag) && !m[4]) stack.push(node);
+      const node = { tag, attrs, kids: [], line }; top().kids.push(node); if (RAW.has(tag) && !m[7]) { const end = new RegExp(`</${tag}\\s*>`, 'i').exec(src.slice(at)), stop = end ? at + end.index : src.length; node.raw = src.slice(at, stop); node.rawLine = line + (m[0].match(/\n/g) || []).length; at = re.lastIndex = end ? stop + end[0].length : src.length; line += (m[0] + node.raw).split('\n').length - 1; continue; }
+      if (!VOID.has(tag) && !m[7]) stack.push(node);
     } line += (m[0].match(/\n/g) || []).length;
   }
   text(src.slice(at)); return root;
@@ -27,15 +31,20 @@ export function readHtml(src) {
 const words = (n) => n.text !== undefined ? n.text : ['script', 'style'].includes(n.tag) ? '' : n.tag === 'br' ? ' ' : n.kids.map(words).join('') + (n.raw && n.tag !== 'textarea' ? n.raw : '');
 const all = (n, test, out = []) => { for (const k of n.kids || []) { if (k.tag && test(k)) out.push(k); all(k, test, out); } return out; };
 
-export function fromHtml(src) {
+/** scripts(src), when given, finds the code of a script the page loads from its own project. Others stay gaps. */
+export function fromHtml(src, { scripts } = {}) {
   const notes = [], note = (level, text, n, source) => notes.push({ level, text, ...(n?.line && { line: n.line }), ...(source && { source: source.slice(0, 1000) }) });
   const tree = readHtml(src.replace(/\r/g, '')), data = {}, show = [], title = tidy(all(tree, (n) => n.tag === 'title')[0]?.raw || '') || tidy(words(all(tree, (n) => n.tag === 'h1')[0] || { text: '' })) || 'My page';
   const lang = all(tree, (n) => n.tag === 'html')[0]?.attrs.lang; let looks = 0; const calls = new Set(), logic = { functions: {}, kinds: {} }, start = [];
   const link = (u) => /^(https?:\/\/|mailto:|tel:|#|\.{0,2}\/|[A-Za-z0-9_-][A-Za-z0-9_./?=&%#-]*$)/.test(u) && !/^[a-z]+:/i.test(u.replace(/^(https?|mailto|tel):/i, ''));
   // Code first, so buttons know which functions there are.
   for (const s of all(tree, (n) => n.tag === 'script')) {
-    if (s.attrs.src !== undefined) { note('gap', `The page loads other code (${s.attrs.src}), which wasn't converted`, s); continue; } if (s.attrs.type && !/javascript|module/i.test(s.attrs.type)) { note('check', `A script of the kind ${s.attrs.type} was left out`, s); continue; }
-    const r = new JavaScript('\n'.repeat(s.rawLine - 1) + s.raw).convert(); Object.assign(logic.functions, r.logic.functions); Object.assign(logic.kinds, r.logic.kinds); start.push(...(r.logic.start || [])); notes.push(...r.notes);
+    if (s.attrs.type && !/javascript|module/i.test(s.attrs.type)) { note('check', `A script of the kind ${s.attrs.type} was left out`, s); continue; }
+    // A script from the same project is read as if it were written in the page. Its notes say which file they are about.
+    const own = s.attrs.src !== undefined ? scripts?.(s.attrs.src) : null;
+    if (s.attrs.src !== undefined && typeof own !== 'string') { note('gap', `The page loads other code (${s.attrs.src}), which wasn't converted`, s); continue; }
+    const r = new JavaScript(typeof own === 'string' ? own : '\n'.repeat(s.rawLine - 1) + s.raw).convert(); Object.assign(logic.functions, r.logic.functions); Object.assign(logic.kinds, r.logic.kinds); start.push(...(r.logic.start || []));
+    notes.push(...(typeof own === 'string' ? r.notes.map((n) => ({ ...n, text: `In ${s.attrs.src}: ${n.text}`.slice(0, 2000) })) : r.notes));
   }
   let run = []; const flush = () => { const s = tidy(run.map(words).join('')); run = []; if (s) show.push({ kind: 'text', text: s.slice(0, 20000) }); };
   const inline = new Set('a abbr b bdi bdo br cite code data del dfn em i ins kbd label mark q s samp small span strong sub sup time u var wbr'.split(' '));

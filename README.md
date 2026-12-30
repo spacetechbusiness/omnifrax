@@ -80,6 +80,21 @@ screen home "Book"
 end
 ```
 
+## Bring a whole project
+
+Give the address of a project on GitHub, GitLab, Bitbucket or Codeberg, or open a folder or a .zip, and all of it comes in. Its pages and tables become one app, each program becomes a document of its own, and a report says what became of every file. Code in 109 languages is read as words, and code in nine of them is converted. Nothing in it is run, and nothing is approved until you have read it.
+
+![A project rising through the Omni layers: files, words, meaning and app](docs/media/omni-layers.gif)
+
+The studio draws the project as it comes in: as a 2D map of its files, as 3D layers that each file climbs as far as it can, as a 4D replay of the migration in time, and in 5D, from the old project's folders to the new documents.
+
+```
+node bin/omnifrax.js tree https://github.com/owner/project
+node bin/omnifrax.js migrate https://github.com/owner/project -o project-omnifrax
+```
+
+[How it works](guides/moving-old-code.md#a-whole-project) · [19 real projects, brought in](guides/real-projects.md)
+
 ## The libraries
 
 Each one is a single file in `docs/`, served by GitHub Pages, with nothing else to install. Use them separately or together, in a browser or in Node.
@@ -89,7 +104,7 @@ Each one is a single file in `docs/`, served by GitHub Pages, with nothing else 
 | [`omnifrax_frontend.js`](https://spacetechbusiness.github.io/omnifrax/omnifrax_frontend.js) | 82 KB, React included | Draws the app on the web, on glasses and as floating panels |
 | [`omnifrax_backend.js`](https://spacetechbusiness.github.io/omnifrax/omnifrax_backend.js) | 40 KB | Roles, private fields, consent, receipts, limits, an audit log, live updates |
 | [`omnifrax_nosql.js`](https://spacetechbusiness.github.io/omnifrax/omnifrax_nosql.js) | 17 KB | Checks and keeps records, with JSON as the layout |
-| [`omnifrax_studio.js`](https://spacetechbusiness.github.io/omnifrax/omnifrax_studio.js) | 185 KB | Words, gestures and old code to JSON, approval, starters, and code in other languages |
+| [`omnifrax_studio.js`](https://spacetechbusiness.github.io/omnifrax/omnifrax_studio.js) | 223 KB | Words, gestures, old code and whole projects to JSON, approval, starters, and code in other languages |
 
 [How to use them](guides/libraries.md)
 
@@ -112,7 +127,7 @@ Everything was tested in a desktop browser imitating each device. None of it was
 | --- | --- | --- |
 | **Words to JSON** | English sentences about forms, lists, bookings, orders, expenses, tasks and more, and 13 starters, without any AI model | Other human languages, long free descriptions, payments, messages, photos, maps, personal accounts. You can [connect an AI model](guides/text-and-gestures.md) for freer speech |
 | **Gestures to JSON** | Eight hand shapes, by buttons or camera | The camera part was not tested on a real camera |
-| **Old code to JSON** | JavaScript, Python, Java, C, PHP, BASIC, COBOL, HTML and SQL, [with limits](guides/moving-old-code.md) | Other languages. You can [add one](guides/moving-old-code.md#add-a-language) |
+| **Old code to JSON** | JavaScript, Python, Java, C, PHP, BASIC, COBOL, HTML and SQL, [with limits](guides/moving-old-code.md). Whole projects from GitHub, GitLab, Bitbucket, Codeberg, a folder or a .zip, with 109 languages read as words, [tried on 19 real projects](guides/real-projects.md) | Converting other languages, such as Go, Rust, Kotlin, C# and Ruby, into steps. You can [add one](guides/moving-old-code.md#add-a-language) |
 | **JSON to code** | Omnifrax, JavaScript, Python and Java for logic, HTML for screens, SQL for data | C, C#, Go, Kotlin, Swift and others |
 | **Approval** | Tied to the exact JSON. Any change cancels it | Signatures that prove who approved |
 | **Backend** | Roles, private fields, consent, receipts, rate limits, an audit log you can check, live updates | One file for storage, so one server at a time. Database adapters are planned |
@@ -122,8 +137,9 @@ Everything was tested in a desktop browser imitating each device. None of it was
 
 ## How it was tested
 
-- `npm test` runs 153 checks with Node alone. Seven sample programs, one each in JavaScript, Python, Java, C, PHP, COBOL and BASIC, ran in their own language and as Omnifrax, and the outputs were compared line by line. Each was written out again as JavaScript, Python and Java and run. A sentence was turned into JSON, approved, built as an app, started, and used over HTTP. The checks that need a language this computer didn't have were skipped, and the output says which.
-- `npm run test:e2e` runs 9 checks in a real browser (Edge), as a computer, an iPhone, an Android phone, a 600 by 600 glasses window and a headset: the front page, the studio from words to a downloaded app, every file type, a starter used by a customer and its owner, old COBOL code, the device test, the glasses page, the floating panels, the studio offline, and a built app with its own server used from three devices at once.
+- `npm test` runs 170 checks with Node alone. Seven sample programs, one each in JavaScript, Python, Java, C, PHP, COBOL and BASIC, ran in their own language and as Omnifrax, and the outputs were compared line by line. Each was written out again as JavaScript, Python and Java and run. A sentence was turned into JSON, approved, built as an app, started, and used over HTTP. Whole projects came in from a .zip, and from GitHub, GitLab and Codeberg through a pretend connection, and every pattern that reads code was run on text made to slow it down. The checks that need a language this computer didn't have were skipped, and the output says which: here, 162 passed and 8 were skipped, for Java, PHP, C, COBOL and BASIC.
+- `npm run test:e2e` runs 10 checks in a real browser (Edge), as a computer, an iPhone, an Android phone, a 600 by 600 glasses window and a headset: the front page, the studio from words to a downloaded app, every file type, a starter used by a customer and its owner, old COBOL code, a whole project brought in as a .zip and drawn in every view of the Omni layers, the device test, the glasses page, the floating panels, the studio offline, and a built app with its own server used from three devices at once.
+- `node scripts/real-projects.js` brought in [19 real projects](guides/real-projects.md) from GitHub, GitLab and Codeberg.
 - The code samples on the front page, in [the libraries guide](guides/libraries.md) and in [the Hybrid DSA guide](guides/hybrid-dsa.md) are run by the tests, so they keep working as the code changes.
 
 ## Speed
@@ -144,7 +160,7 @@ Measured on one laptop with both versions taking turns. [Every measurement, how 
 ## Safe by default
 
 - Nothing becomes an app or code before a person approves it.
-- Old code is read, never run. Omnifrax logic runs in its own small engine with limits on time, depth and size, and no `eval`.
+- Old code is read, never run, and so is a whole project. Keys, certificates and password files in a project are never even read. Omnifrax logic runs in its own small engine with limits on time, depth and size, and no `eval`.
 - Private fields stay on the server. AI features never get personal fields, and their answers are labelled.
 - The rules in [Responsible AI](guides/responsible-ai.md) stop some apps, such as secret watching and social scoring.
 - The pages run only their own scripts, except the hand-reading model, fetched when someone turns the camera on. The front page runs no scripts at all.
@@ -160,15 +176,16 @@ These checks help. They aren't legal advice, and nobody outside the project has 
 5. [File formats](guides/file-formats.md)
 6. [The libraries](guides/libraries.md)
 7. [Words, voice and gestures](guides/text-and-gestures.md)
-8. [Moving old code](guides/moving-old-code.md)
-9. [One Omnifrax to many languages](guides/one-to-many.md)
-10. [Devices](guides/devices.md)
-11. [Glasses, parallel views and holographic displays](guides/glasses.md)
-12. [Responsible AI and rules](guides/responsible-ai.md)
-13. [Hybrid DSA](guides/hybrid-dsa.md)
-14. [Performance](guides/performance.md)
-15. [Put it on GitHub and GitHub Pages](guides/publish-on-github.md)
-16. [How it is built](guides/how-it-is-built.md)
+8. [Moving old code](guides/moving-old-code.md), one file or a whole project
+9. [Real projects, brought in](guides/real-projects.md)
+10. [One Omnifrax to many languages](guides/one-to-many.md)
+11. [Devices](guides/devices.md)
+12. [Glasses, parallel views and holographic displays](guides/glasses.md)
+13. [Responsible AI and rules](guides/responsible-ai.md)
+14. [Hybrid DSA](guides/hybrid-dsa.md)
+15. [Performance](guides/performance.md)
+16. [Put it on GitHub and GitHub Pages](guides/publish-on-github.md)
+17. [How it is built](guides/how-it-is-built.md)
 
 Every guide is also [a page on the website](https://spacetechbusiness.github.io/omnifrax/guides/), with each business starter in plain words.
 

@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spacetechbusiness.github.io/omnifrax/omnifrax-project.schema.json",
+  "title": "Omnifrax project",
+  "description": "A whole project brought into Omnifrax: the tree of its folders and files, the lexical layer of each code file, and what each file became.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "title",
+    "layers",
+    "counts",
+    "languages",
+    "documents",
+    "tree"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": [
+        "type",
+        "name",
+        "path"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "folder",
+            "file"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "language": {
+          "type": "string"
+        },
+        "use": {
+          "enum": [
+            "converted",
+            "words",
+            "about",
+            "left_out",
+            "failed"
+          ]
+        },
+        "layer": {
+          "enum": [
+            "files",
+            "words",
+            "meaning",
+            "app"
+          ]
+        },
+        "document": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        },
+        "lexical": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "language",
+            "lines",
+            "tokens",
+            "logic",
+            "defines",
+            "uses"
+          ],
+          "properties": {
+            "language": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "comments": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "blank": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "tokens": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "keywords": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "names": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "numbers": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "texts": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "symbols": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "logic": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "branches": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "loops": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "errors": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "defines": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "name",
+                  "line"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "uses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "omnifrax-project"
+    },
+    "version": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string"
+    },
+    "from": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string"
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "about"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "about": {
+            "type": "string"
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "language",
+          "files"
+        ],
+        "properties": {
+          "language": {
+            "type": "string"
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "converted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "words": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "left_out": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "code": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "comments": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "blank": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "defines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "branches": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "loops": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "errors": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "kind",
+          "from"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gaps": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "checks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "language": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tree": {
+      "$ref": "#/$defs/node"
+    }
+  }
+}

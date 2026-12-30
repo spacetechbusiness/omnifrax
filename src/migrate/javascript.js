@@ -1,7 +1,7 @@
 // JavaScript (ES2022) to Omnifrax logic. Reading is done by acorn, so the whole language is recognised,
 // and whatever has no match becomes a gap instead of a guess.
 import { parse } from 'acorn';
-import { Converter, t, ty, val, whole, nm, call, op, not, minus, simple, mentions, swap, arms, isNumber } from './common.js';
+import { Converter, Halt, t, ty, val, whole, nm, call, op, not, minus, simple, mentions, swap, arms, isNumber } from './common.js';
 
 const BOOL = new Set(['bool']);
 const MATH = { floor: 'floor', ceil: 'ceiling', round: 'round_half_up', abs: 'abs', sqrt: 'square_root', trunc: 'whole', log: 'log', log10: 'log10', exp: 'exp', sin: 'sine', cos: 'cosine', tan: 'tangent', atan: 'arc_tangent', sign: 'sign', min: 'smallest', max: 'largest' };
@@ -12,16 +12,29 @@ export class JavaScript extends Converter {
   go() {
     let tree; const o = { ecmaVersion: 2022, locations: true, allowReturnOutsideFunction: true, allowHashBang: true };
     try { tree = parse(this.source, { ...o, sourceType: 'module' }); } catch { try { tree = parse(this.source, { ...o, sourceType: 'script' }); } catch (e) { this.note('gap', `The JavaScript can't be read: ${e.message}`, e.loc?.line); return; } }
-    this.classes = {}; const body = tree.body.flatMap((n) => n.type.startsWith('Export') ? (n.declaration && n.declaration.type.endsWith('Declaration') ? [n.declaration] : []) : [n]);
-    for (const n of body) if (n.type === 'ClassDeclaration') this.classes[n.id.name] = new Set(n.body.body.filter((m) => m.type === 'MethodDefinition').map((m) => m.key.name));
+    this.classes = {};
+    const body = tree.body.flatMap((n) => {
+      if (!n.type.startsWith('Export')) return [n];
+      if (n.source) { this.note('gap', `This file passes on parts of another file or package (${n.source.value}), which wasn't converted`, n.loc.start.line, this.src(n)); return []; }
+      const d = n.declaration; if (!d || !d.type.endsWith('Declaration')) return [];
+      if ((d.type === 'FunctionDeclaration' || d.type === 'ClassDeclaration') && !d.id) { this.note('gap', `An unnamed ${d.type === 'ClassDeclaration' ? 'class' : 'function'} isn't supported. Give it a name`, n.loc.start.line, this.src(n)); return []; }
+      return [d];
+    });
+    const named = (d) => isFn(d.init) && d.id.type === 'Identifier';
+    for (const n of body) if (n.type === 'ClassDeclaration') this.classes[n.id.name] = new Set(n.body.body.filter((m) => m.type === 'MethodDefinition' && m.key.type === 'Identifier').map((m) => m.key.name));
     // Functions first: JavaScript lets code call them before they are written.
-    this.names = new Set(body.flatMap((n) => n.type === 'FunctionDeclaration' ? [n.id.name] : n.type === 'VariableDeclaration' ? n.declarations.filter((d) => isFn(d.init) && d.id.type === 'Identifier').map((d) => d.id.name) : []));
+    this.names = new Set(body.flatMap((n) => n.type === 'FunctionDeclaration' ? [n.id.name] : n.type === 'VariableDeclaration' ? n.declarations.filter(named).map((d) => d.id.name) : []));
     const later = [];
     for (const n of body) if (n.type === 'VariableDeclaration') for (const d of n.declarations) if (d.id.type === 'Identifier' && !isFn(d.init)) this.scopes[0].set(d.id.name, { id: this.id(d.id.name), type: this.known.fields[d.id.name] || 'unknown' });
+    // A function or class that holds code Omnifrax didn't expect is left out with a note, and the rest still comes over.
+    const alone = (n, make) => { const scopes = this.scopes, fn = this.fn, hoist = this.hoist; try { make(); } catch (e) { this.scopes = scopes; this.fn = fn; this.hoist = hoist; this.note('gap', unexpected(e), n.loc.start.line, this.src(n)); } };
     for (const n of body) {
-      if (n.type === 'FunctionDeclaration') this.func(n.id.name, n);
-      else if (n.type === 'VariableDeclaration' && n.declarations.every((d) => isFn(d.init) && d.id.type === 'Identifier')) n.declarations.forEach((d) => this.func(d.id.name, d.init));
-      else if (n.type === 'ClassDeclaration') this.kind(n); else later.push(n);
+      if (n.type === 'FunctionDeclaration') alone(n, () => this.func(n.id.name, n));
+      else if (n.type === 'VariableDeclaration' && n.declarations.some(named)) {
+        // const a = 1, total = (x) => x + a: the functions become functions, and the rest runs in its place.
+        n.declarations.filter(named).forEach((d) => alone(d, () => this.func(d.id.name, d.init)));
+        const rest = n.declarations.filter((d) => !named(d)); if (rest.length) later.push({ ...n, declarations: rest });
+      } else if (n.type === 'ClassDeclaration') alone(n, () => this.kind(n)); else later.push(n);
     }
     this.logic.start = later.flatMap((n) => this.stmt(n));
     for (const [k, v] of this.scopes[0]) if (v.type !== 'unknown') this.known.fields[k] = v.type;
@@ -63,7 +76,12 @@ export class JavaScript extends Converter {
   }
   block(n) { this.push(); const s = n.type === 'BlockStatement' ? n.body.flatMap((x) => this.stmt(x)) : this.stmt(n); this.pop(); return s; }
 
+  /** One statement. Code Omnifrax didn't expect becomes a gap for that statement alone, and the rest of the file still comes over. */
   stmt(n) {
+    const scopes = this.scopes, depth = scopes.length, fn = this.fn, hoist = this.hoist;
+    try { return this.step(n); } catch (e) { this.scopes = scopes; scopes.length = depth; this.fn = fn; this.hoist = hoist; return this.gapS(unexpected(e), n); }
+  }
+  step(n) {
     switch (n.type) {
       case 'EmptyStatement': return [];
       case 'BlockStatement': return this.block(n);
@@ -106,7 +124,7 @@ export class JavaScript extends Converter {
   declareOne(d, n) {
     if (d.id.type === 'Identifier') {
       if (d.init && /^require$/.test(d.init.callee?.name || '')) { this.note('gap', `This file uses a package (${this.src(d.init.arguments[0] || d.init)}), which wasn't converted`, d.loc.start.line, this.src(d)); return []; }
-      if (isFn(d.init)) { const f = this.inner(d.init); if (!f) return this.gapS('A function inside a function, longer than one line, isn\'t supported', n); const v = this.scopes.length > 1 || this.fn ? this.declare(d.id.name, 'function') : this.scopes[0].get(d.id.name); return [{ set: nm(v.id), to: f }]; }
+      if (isFn(d.init)) { const f = this.inner(d.init); if (!f) return this.gapS('A function inside a function, longer than one line, isn\'t supported', n); const v = (this.scopes.length === 1 && !this.fn && this.scopes[0].get(d.id.name)) || this.declare(d.id.name, 'function'); return [{ set: nm(v.id), to: f }]; }
       return this.withHoist(() => { const e = d.init ? this.expr(d.init) : val(null); const v = this.declare(d.id.name, d.init ? ty(e) : undefined); return [{ set: nm(v.id, v.type), to: e }]; });
     }
     if (d.id.type === 'ArrayPattern' && d.id.elements.every((e) => e?.type === 'Identifier')) { const e = this.expr(d.init); return [{ set: { list: d.id.elements.map((x) => nm(this.declare(x.name).id)) }, to: e }]; }
@@ -181,7 +199,7 @@ export class JavaScript extends Converter {
 
   /** A one-expression function as a value, or null. */
   inner(n) {
-    if (n.async || n.generator || !n.params.every((p) => p.type === 'Identifier')) return null;
+    if (!isFn(n) || n.async || n.generator || !n.params.every((p) => p.type === 'Identifier')) return null;
     let b = n.body; if (b.type === 'BlockStatement') { if (b.body.length !== 1 || b.body[0].type !== 'ReturnStatement' || !b.body[0].argument) return null; b = b.body[0].argument; }
     this.push(); const given = n.params.map((p) => this.declare(p.name).id), give = this.expr(b); this.pop(); return t({ given, give }, 'function');
   }
@@ -311,7 +329,7 @@ export class JavaScript extends Converter {
     if (name === 'Math') { if (m === 'pow') return op('^', ...args()); if (m === 'random') { this.note('check', 'This uses chance, so old and new can\'t be compared by their output', n.loc.start.line); return call('random', [], 'float'); } if (n.arguments[0]?.type === 'SpreadElement' && (m === 'min' || m === 'max')) return call(MATH[m], [this.expr(n.arguments[0].argument)], 'number'); if (MATH[m]) { const a = args(); return call(MATH[m], a, WHOLE.has(m) ? 'int' : ['min', 'max', 'abs'].includes(m) && a.every((x) => ty(x) === 'int') ? 'int' : 'float'); } return this.gap(`Math.${m} has no match in Omnifrax`, n); }
     if (name === 'Object' && ['keys', 'values', 'entries'].includes(m)) return call(m, args(), 'list'); if (name === 'Object' && m === 'assign' && n.arguments.length === 2) return call('merge', args(), 'record');
     if (name === 'Array' && m === 'isArray') return op('is', call('kind_of', args(), 'text'), val('list'));
-    if (name === 'Array' && m === 'from') { const a = n.arguments[0]; if (a.type === 'ObjectExpression' && a.properties[0]?.key.name === 'length') { const r = call('range', [this.expr(a.properties[0].value)], 'list'); if (!n.arguments[1]) return call('fill', [val(null), this.expr(a.properties[0].value)], 'list'); const f = this.inner(n.arguments[1]); if (!f) return this.gap('This function is too long to hand over', n); return call('map', [r, { given: [f.given[1] || 'i'], give: f.give }], 'list'); } const l = call('to_list', [this.expr(a)], 'list'); return n.arguments[1] ? call('map', [l, this.worker(n.arguments[1]).f], 'list') : l; }
+    if (name === 'Array' && m === 'from') { const a = n.arguments[0]; if (!a || a.type === 'SpreadElement') return this.gap('This Array.from isn\'t supported', n); if (a.type === 'ObjectExpression' && a.properties[0]?.key?.name === 'length') { const r = call('range', [this.expr(a.properties[0].value)], 'list'); if (!n.arguments[1]) return call('fill', [val(null), this.expr(a.properties[0].value)], 'list'); const f = this.inner(n.arguments[1]); if (!f) return this.gap(isFn(n.arguments[1]) ? 'This function is too long to hand over' : 'Here Array.from needs the function written inside it', n); return call('map', [r, { given: [f.given[1] || 'i'], give: f.give }], 'list'); } const l = call('to_list', [this.expr(a)], 'list'); return n.arguments[1] ? call('map', [l, this.worker(n.arguments[1]).f], 'list') : l; }
     if (name === 'Number' && ['isInteger', 'parseFloat', 'parseInt'].includes(m)) { const a = args(); return m === 'isInteger' ? op('is', call('whole', a), a[0]) : call(m === 'parseInt' ? 'to_whole' : 'to_number', a, m === 'parseInt' ? 'int' : 'float'); }
     if (name === 'String' && m === 'fromCharCode') return call('letter_of', args(), 'text');
     if (name) return this.gap(`${name} comes from outside this code`, n);
@@ -328,10 +346,10 @@ export class JavaScript extends Converter {
       case 'delete': return this.gap('delete is supported only on objects, as in delete box.key', n);
       case 'splice': if (n.arguments.length === 2 && n.arguments[1].value === 1) return t({ list: [call('remove_at', [o, this.expr(n.arguments[0])])] }, 'list'); return this.gap('This splice isn\'t supported', n);
       case 'fill': if (o.call === 'fill') return call('fill', [this.expr(n.arguments[0]), o.with[1]], 'list'); return this.gap('fill is supported only on a new list', n);
-      case 'charAt': { const [i] = args(); return call('part', [o, i, op('+', i, val(1))], 'text'); } case 'charCodeAt': case 'codePointAt': return call('code_of', [{ item: o, at: n.arguments[0] ? this.expr(n.arguments[0]) : val(0) }], 'int');
+      case 'charAt': { const i = n.arguments[0] ? this.expr(n.arguments[0]) : val(0); return call('part', [o, i, op('+', i, val(1))], 'text'); } case 'charCodeAt': case 'codePointAt': return call('code_of', [{ item: o, at: n.arguments[0] ? this.expr(n.arguments[0]) : val(0) }], 'int');
       case 'join': return call('join', [o, n.arguments[0] ? this.expr(n.arguments[0]) : val(',')], 'text'); case 'concat': return n.arguments.reduce((x, a) => op('+', x, this.expr(a)), o);
       case 'keys': case 'values': case 'entries': return call(m === 'entries' && y !== 'record' ? 'numbered' : m, [o], 'list');
-      case 'replace': case 'replaceAll': { const r = n.arguments[0].regex; if (r) { if (/[.*+?^${}()|[\]\\]/.test(r.pattern) || !/^g?$/.test(r.flags)) return this.gap('This text pattern isn\'t supported', n); return call(r.flags ? 'replace' : 'replace_first', [o, val(r.pattern), this.expr(n.arguments[1])], 'text'); } return call(m === 'replace' ? 'replace_first' : 'replace', [o, ...args()], 'text'); }
+      case 'replace': case 'replaceAll': { if (n.arguments.length !== 2) return this.gap(`This ${m} isn't supported`, n); const r = n.arguments[0].regex; if (r) { if (/[.*+?^${}()|[\]\\]/.test(r.pattern) || !/^g?$/.test(r.flags)) return this.gap('This text pattern isn\'t supported', n); return call(r.flags ? 'replace' : 'replace_first', [o, val(r.pattern), this.expr(n.arguments[1])], 'text'); } return call(m === 'replace' ? 'replace_first' : 'replace', [o, ...args()], 'text'); }
       case 'split': if (n.arguments[0]?.regex) return n.arguments[0].regex.pattern === '\\s+' ? call('split', [o], 'list') : this.gap('This text pattern isn\'t supported', n); return n.arguments.length === 1 ? call('split', [o, ...args()], 'list') : this.gap('This split isn\'t supported', n);
       case 'toString': return n.arguments.length ? this.gap('Writing numbers in another base isn\'t supported', n) : call('to_text', [o], 'text');
       default: {
@@ -345,6 +363,8 @@ export class JavaScript extends Converter {
   }
 }
 const isFn = (n) => n?.type === 'ArrowFunctionExpression' || n?.type === 'FunctionExpression';
+/** Why a statement stopped: a reason the converter gave, or code it didn't expect. */
+const unexpected = (e) => (e instanceof Halt ? e.message.charAt(0).toUpperCase() + e.message.slice(1) : 'Omnifrax couldn\'t convert this');
 const walk = (n, hit, stop) => { if (!n || typeof n !== 'object') return false; if (Array.isArray(n)) return n.some((x) => walk(x, hit, stop)); if (n.type && stop(n)) return false; if (n.type && hit(n)) return true; return Object.values(n).some((x) => typeof x === 'object' && walk(x, hit, stop)); };
 const hasReturn = (n) => walk(n, (x) => x.type === 'ReturnStatement', (x) => isFn(x));
 const hasBreak = (l) => walk(l, (x) => x.type === 'BreakStatement', (x) => isFn(x) || /^(For|While|DoWhile|Switch)/.test(x.type));
