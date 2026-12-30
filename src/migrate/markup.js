@@ -31,7 +31,19 @@ export function readHtml(src) {
 const words = (n) => n.text !== undefined ? n.text : ['script', 'style'].includes(n.tag) ? '' : n.tag === 'br' ? ' ' : n.kids.map(words).join('') + (n.raw && n.tag !== 'textarea' ? n.raw : '');
 const all = (n, test, out = []) => { for (const k of n.kids || []) { if (k.tag && test(k)) out.push(k); all(k, test, out); } return out; };
 
-/** scripts(src), when given, finds the code of a script the page loads from its own project. Others stay gaps. */
+// A script a page loads that the project has but leaves out, by why it does: each is a known part, told as one.
+const LEFT_SCRIPT = {
+  made: (src) => `The page loads ${src}, which a tool made from other code, so it is left out. What the page does with it is in its own scripts`,
+  folders: (src) => `The page loads ${src} from a folder of other people's code, so it is left out. What the page does with it is in its own scripts`,
+  worker: (src) => `The page loads ${src}, an offline worker: every Omnifrax web app has its own, so this one is left out`,
+  settings: (src) => `The page loads ${src}, a setting of the old project's tools, so it is left out`,
+};
+// Scripts a framework serves itself when the old app runs: they aren't in the project.
+const SERVED = [[/^\/?_framework\//, 'Blazor'], [/^\/?_next\//, 'Next.js'], [/^\/?socket\.io\/socket\.io(?:\.min)?\.js$/, 'Socket.IO'], [/^\/?__\/firebase\//, 'Firebase Hosting']];
+
+/** scripts(src), when given, finds the code of a script the page loads from its own project, or says with { words:
+ *  language } that the project has it in a language read as words only, or with { left: group } that the project
+ *  leaves it out. A script from another site, or one its framework serves, is a known part too. Others stay gaps. */
 export function fromHtml(src, { scripts } = {}) {
   const notes = [], note = (level, text, n, source) => notes.push({ level, text, ...(n?.line && { line: n.line }), ...(source && { source: source.slice(0, 1000) }) });
   const tree = readHtml(src.replace(/\r/g, '')), data = {}, show = [], title = tidy(all(tree, (n) => n.tag === 'title')[0]?.raw || '') || tidy(words(all(tree, (n) => n.tag === 'h1')[0] || { text: '' })) || 'My page';
@@ -42,7 +54,17 @@ export function fromHtml(src, { scripts } = {}) {
     if (s.attrs.type && !/javascript|module/i.test(s.attrs.type)) { note('check', `A script of the kind ${s.attrs.type} was left out`, s); continue; }
     // A script from the same project is read as if it were written in the page. Its notes say which file they are about.
     const own = s.attrs.src !== undefined ? scripts?.(s.attrs.src) : null;
-    if (s.attrs.src !== undefined && typeof own !== 'string') { note('gap', `The page loads other code (${s.attrs.src}), which wasn't converted`, s); continue; }
+    if (s.attrs.src !== undefined && typeof own !== 'string') {
+      // What the page loads is a known part when the project reads it as words or leaves it out for a reason, when it
+      // is another site's, or when its framework serves it. Each is told as what it is, rather than as a gap.
+      const src = s.attrs.src.trim(), host = /^(?:https?:)?\/\/([^/?#]+)/i.exec(src)?.[1], served = SERVED.find(([re]) => re.test(src.split(/[?#]/)[0]));
+      if (typeof own?.words === 'string') note('check', `The page starts its code from ${src}, written in ${own.words}. It is read as words with the project's other ${own.words} files, not converted, so the screens come from this page`, s);
+      else if (LEFT_SCRIPT[own?.left]) note('check', LEFT_SCRIPT[own.left](src), s);
+      else if (host && !own) note('check', `The page loads ${src.split(/[?#]/)[0]}, another site's code (${host}), which an Omnifrax app doesn't run. What the page does with it is in its own scripts`, s);
+      else if (served && !own) note('check', `The page loads ${src}, which ${served[1]} serves when the old app runs: it isn't in the project, and an Omnifrax app has its own`, s);
+      else note('gap', `The page loads other code (${src}), which wasn't converted`, s);
+      continue;
+    }
     const r = new JavaScript(typeof own === 'string' ? own : '\n'.repeat(s.rawLine - 1) + s.raw).convert(); Object.assign(logic.functions, r.logic.functions); Object.assign(logic.kinds, r.logic.kinds); start.push(...(r.logic.start || []));
     notes.push(...(typeof own === 'string' ? r.notes.map((n) => ({ ...n, text: `In ${s.attrs.src}: ${n.text}`.slice(0, 2000) })) : r.notes));
   }

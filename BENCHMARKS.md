@@ -384,15 +384,15 @@ Of 199 measurements, 165 are faster, 34 are about the same (within 10% either wa
 
 ## Size
 
-The four libraries and the page scripts, as a browser downloads them. They grew with the new features: the holographic panels in the frontend, the audit check and a plain-JavaScript SHA-256 for `http://` pages in the backend, indexes in the store, and starters, file formats and plain-words pages in the studio.
+The four libraries and the page scripts, as a browser downloads them. They grew with the new features: the holographic panels in the frontend, the audit check and a plain-JavaScript SHA-256 for `http://` pages in the backend, and indexes in the store. The studio grew most: starters, file formats, plain-words pages, and whole projects with the lexicon of 109 languages, which is 64 KB of it gzipped. Its page script draws the Omni layers.
 
 | File | 0.1.0 gzip | 0.2.0 gzip | 0.2.0 brotli | Added |
 | --- | ---: | ---: | ---: | ---: |
 | `omnifrax_frontend.js` | 79.7 KB | 81.9 KB | 71.1 KB | +2.3 KB |
-| `omnifrax_backend.js` | 33.5 KB | 40.0 KB | 35.6 KB | +6.5 KB |
+| `omnifrax_backend.js` | 33.5 KB | 40.0 KB | 35.5 KB | +6.5 KB |
 | `omnifrax_nosql.js` | 13.0 KB | 17.2 KB | 15.6 KB | +4.2 KB |
-| `omnifrax_studio.js` | 171.1 KB | 185.5 KB | 157.1 KB | +14.4 KB |
-| `studio.js` | 7.3 KB | 12.9 KB | 11.1 KB | +5.7 KB |
+| `omnifrax_studio.js` | 171.1 KB | 274.3 KB | 232.5 KB | +103.1 KB |
+| `studio.js` | 7.3 KB | 25.4 KB | 22.2 KB | +18.1 KB |
 | `glasses.js` | 0.4 KB | 0.4 KB | 0.3 KB | +0.0 KB |
 | `holo.js` | new | 0.7 KB | 0.6 KB |  |
 

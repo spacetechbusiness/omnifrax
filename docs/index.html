@@ -182,7 +182,7 @@ orders.column('amount').footprint();   // how many numbers it really keeps</code
       <figure class="shot "><img src="media/nosql.svg" alt="Inside the data store: records by id, indexes for &quot;one per&quot; promises, and number columns kept as runs with a start and a step, plus the few values that break a run." width="760" height="470" loading="lazy" decoding="async"></figure>
     </article>
       <article class="lib" id="lib-studio">
-      <div><h3><code>omnifrax_studio.js</code></h3><p class="soft">Makes, checks and moves apps, 222 KB gzipped</p>
+      <div><h3><code>omnifrax_studio.js</code></h3><p class="soft">Makes, checks and moves apps, 274 KB gzipped</p>
       <p>Turns words, gestures and old code into JSON, checks it against the schema and the rules, approves it, writes Omnifrax code, plain words, JavaScript, Python, Java, HTML and SQL, and packs the whole app as a zip.</p><p>It is the library behind the studio page and the command line.</p>
       <pre class="code" tabindex="0" aria-label="How to use omnifrax_studio.js"><code>import { understand, approve, writeDocument } from './omnifrax_studio.js';
 
@@ -190,7 +190,7 @@ const { doc, notes } = understand('A booking app for my salon. Clients pick a se
 const approved = await approve(doc, { by: 'Asha', acceptGaps: true });
 const code = await writeDocument(approved, 'of');   // Omnifrax code
 const words = await writeDocument(approved, 'md');  // plain words</code></pre>
-      <p><a href="omnifrax_studio.js" download>Download omnifrax_studio.js</a> <span class="soft">(708 KB, one file, no other downloads)</span></p></div>
+      <p><a href="omnifrax_studio.js" download>Download omnifrax_studio.js</a> <span class="soft">(870 KB, one file, no other downloads)</span></p></div>
       <figure class="shot "><a class="full" href="media/old-code.gif" title="Open the picture at full size"><picture><source srcset="media/old-code-still.png" media="(prefers-reduced-motion: reduce)"><img src="media/old-code.gif" alt="Old code coming in: a COBOL payroll program becomes JSON, the studio lists what it converted, runs the new program and shows it writes the same lines." width="1000" height="640" loading="lazy" decoding="async"></picture></a></figure>
     </article>
     </section>

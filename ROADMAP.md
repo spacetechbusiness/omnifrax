@@ -8,6 +8,7 @@ This is a direction, not a promise. The order can change with what people need.
 - Compile the starting point for Google's display glasses, and fix it.
 - Words in more human languages, starting with one or two chosen by the community.
 - Old code: more of C (structs and pointers), Java enums, regular expressions, reading typed input.
+- Whole projects: turn the largest families of gaps into steps, data and screens. First what scripts do to the page and the records they keep in the browser, then SQL sent from programs and what web frameworks such as Flask, Express, PHP and Spring give, then packages, then components written as JSX and TSX. [Making every part known](guides/known-parts.md#what-is-left-and-the-plan) has the plan, with the count of each family.
 - Storage in a real database, such as MongoDB, so several servers can share it.
 - More starters, suggested by the people who run those businesses.
 

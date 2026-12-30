@@ -15,7 +15,7 @@ They are standard JavaScript modules (`import`). In Node, name your file `.mjs` 
 | `omnifrax_frontend.js` | 82 KB, React included | Browsers | Draws the app on the web, on glasses and as floating panels |
 | `omnifrax_backend.js` | 40 KB | Node, browsers | Roles, private fields, consent, receipts, limits, the audit log, live updates |
 | `omnifrax_nosql.js` | 17 KB | Node, browsers | Checks and keeps records, with JSON as the layout |
-| `omnifrax_studio.js` | 223 KB | Node, browsers | Words, gestures, old code and whole projects to JSON, approval, starters, files and code in other languages |
+| `omnifrax_studio.js` | 274 KB | Node, browsers | Words, gestures, old code and whole projects to JSON, approval, starters, files and code in other languages |
 
 ## omnifrax_nosql.js
 
@@ -153,7 +153,10 @@ const files = await projectFiles(r);   // MIGRATION.md, project.json, corner_tas
 
 languageOf('server/main.go', 'package main');                              // 'Go'
 lexicalLayer('func main() {\n\tfor i := 0; i < 3; i++ {}\n}', 'Go').logic; // { branches: 0, loops: 1, errors: 0 }
+lexicalLayer('let n: number = 1;', 'TypeScript').tokens;                   // { keywords: 1, types: 1, literals: 0, names: 1, numbers: 1, texts: 0, symbols: 3 }
 ```
+
+`lexicalLayer` reads a file in any of the 109 languages of the lexicon. Each word it finds is a literal such as `true`, a built-in type, a keyword or a name, tried in that order, and each number, text and symbol is counted once. `omnifrax/lexicon` is the whole lexicon as JSON: for each language its words and symbols, its sources, how it writes texts, numbers and names, and notes. The studio carries the same without the sources, the notes and the ways of writing, so it loads faster.
 
 The same from a git host, a .zip or a folder chosen in the browser. Nothing from them is run:
 

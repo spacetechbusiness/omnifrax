@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Making every part known · Omnifrax</title>
+  <meta name="description" content="When a project comes in, a line that Omnifrax can't convert becomes a gap, Not understood. The new program stops there instead of guessing, and a person has to accept each gap by name before the…">
+  <meta name="theme-color" content="#0b6156">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <header class="bar">
+    <a class="brand" href="../index.html"><img src="../icons/icon.svg" alt="" width="28" height="28"> Omnifrax</a>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a> <a href="../guides/index.html">Guides</a> <a href="../index.html#starters">Starters</a> <a href="../guides/benchmarks.html">Speed</a> <a href="https://github.com/spacetechbusiness/omnifrax">GitHub</a>
+    </nav>
+    <a class="button small" href="../studio.html">Open the studio</a>
+  </header>
+  <div class="doc">
+    <main id="main" class="prose">
+<h1 id="making-every-part-known">Making every part known</h1>
+<p>When a project comes in, a line that Omnifrax can't convert becomes a gap, <strong>Not understood</strong>. The new program stops there instead of guessing, and a person has to accept each gap by name before the document can be approved. A gap is honest, but a thousand of them hide the few that matter. This page says how Omnifrax now tells most of them apart as known parts, what that changed on 19 real projects, and the plan for the rest.</p>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#known-not-converted">Known, not converted</a></li><li><a href="#words-first-the-lexicon">Words first: the lexicon</a></li><li><a href="#what-it-changed">What it changed</a></li><li><a href="#what-is-left-and-the-plan">What is left, and the plan</a></li></ol></nav>
+<h2 id="known-not-converted">Known, not converted</h2>
+<p>A part is known when Omnifrax can say what it is, even if it doesn't convert it. A known part is never a gap. It is read as words, left out with its reason, or given a note to check. Nothing is dropped without a word: project.json says what became of every file, and MIGRATION.md says why.</p>
+<div class="table"><table><thead><tr><th scope="col">What it is</th><th scope="col">How it is found</th><th scope="col">What happens to it</th></tr></thead><tbody>
+<tr><td>Tests</td><td>In a folder of tests anywhere, such as <code>tests</code>, <code>e2e</code>, <code>spec</code>, <code>cypress</code> or <code>__tests__</code>, or by a name such as <code>cart.test.js</code>, <code>test_cart.py</code>, <code>cart_test.go</code> or <code>CartTests.java</code></td><td>Read as words: what each one defines and uses, and its logic</td></tr>
+<tr><td>Tools that check, build or start the project</td><td>In a <code>scripts</code>, <code>tools</code> or <code>bench</code> folder at the top of a package, and Django's <code>manage.py</code> and Rake tasks</td><td>Read as words. A script that a page loads is the page's own code, wherever it is, and it is converted</td></tr>
+<tr><td>Settings written as code</td><td><code>vite.config.ts</code>, <code>webpack.prod.conf.js</code>, <code>babel.config.js</code>, <code>gulpfile.js</code>, Django's <code>settings.py</code>, and the <code>config</code> folder at the top of a package</td><td>Left out, as settings</td></tr>
+<tr><td>Code a tool wrote</td><td>The script a compiler writes beside a <code>.wasm</code> file, names such as <code>api.pb.go</code> or <code>Form1.Designer.cs</code>, and a file that says a tool wrote it</td><td>Left out, as made by a tool</td></tr>
+<tr><td>An offline worker</td><td><code>sw.js</code>, <code>service-worker.js</code> and the like</td><td>Left out. Every Omnifrax app for the web gets its own</td></tr>
+<tr><td>Reports of test runs</td><td><code>test-results</code>, <code>playwright-report</code>, <code>coverage</code> and other report folders</td><td>Left out as a whole folder, counted but not listed</td></tr>
+<tr><td>What a page loads</td><td>The address in its <code>&lt;script src&gt;</code></td><td>The page says what it is: see the next table</td></tr>
+</tbody></table></div>
+<p>Tests and tools aren't converted because an app doesn't run them: they check, build or start the old project. Before, they came over as programs, and nearly every line of them was a gap.</p>
+<h3 id="what-a-page-loads">What a page loads</h3>
+<p>A page names each script it loads. Omnifrax looks for that script in the project: beside the page, from the top of the site, in the folder a site serves its files from (such as <code>public</code>, <code>static</code> or <code>wwwroot</code>), and last, if only one file in the whole project ends with that path, there. Then the page says what it is.</p>
+<div class="table"><table><thead><tr><th scope="col">The script</th><th scope="col">What the page says</th></tr></thead><tbody>
+<tr><td>JavaScript in the project</td><td>Nothing: it is converted with the page, into the same screens</td></tr>
+<tr><td>Code in a language that is read as words, such as the TypeScript a Vite page starts with <code>/src/main.tsx</code></td><td><strong>Please check</strong>: the code is read as words, and the screens come from the page</td></tr>
+<tr><td>A file that is left out, such as Bootstrap in a folder of other people's code</td><td><strong>Please check</strong>, with the reason it was left out</td></tr>
+<tr><td>On another site, such as a CDN</td><td><strong>Please check</strong>: an Omnifrax app doesn't run another site's code</td></tr>
+<tr><td>Served by the page's framework: Blazor's <code>_framework/</code>, Next.js's <code>/_next/</code>, Socket.IO, Firebase Hosting's <code>/__/firebase/</code></td><td><strong>Please check</strong>: it isn't in the project, and an Omnifrax app has its own</td></tr>
+<tr><td>Not in the project at all</td><td><strong>Not understood</strong>: a gap</td></tr>
+</tbody></table></div>
+<p>A Flask or Django page names its files as <code>{{ url_for('static', filename='app.js') }}</code> or <code>{% static 'app.js' %}</code>. Both are read as <code>/static/app.js</code>, so the script comes over with the page.</p>
+<h2 id="words-first-the-lexicon">Words first: the lexicon</h2>
+<p>Before anything can be converted, each language has to be read the way it is written. So the words layer came first. The lexicon, <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/schema/omnifrax-lexicon.json">omnifrax-lexicon.json</a>, has the words of each of its 109 languages from that language's own specification, standard or reference manual, on the web or as a PDF. Examples are ECMAScript for JavaScript, the Python Language Reference, the Go specification, the Rust Reference, the C23 working draft N3220, the Java Language Specification, IBM's COBOL, PL/I and RPG references, J3's Fortran 2023 interpretation document, the Ada 2022 reference manual and R7RS for Scheme. Each language lists its sources with their addresses and the date they were checked, 30 December 2026.</p>
+<div class="table"><table><thead><tr><th scope="col">In the lexicon</th><th scope="col" class="right"></th></tr></thead><tbody>
+<tr><td>Languages</td><td class="right">109</td></tr>
+<tr><td>Words</td><td class="right">13,044</td></tr>
+<tr><td>Symbols, such as <code>===</code> and <code>:=</code></td><td class="right">4,573</td></tr>
+<tr><td>Sources, from 106 sites</td><td class="right">419</td></tr>
+</tbody></table></div>
+<p>Each word has a kind:</p>
+<div class="table"><table><thead><tr><th scope="col">Kind</th><th scope="col">Examples</th><th scope="col" class="right">Words</th></tr></thead><tbody>
+<tr><td>Reserved</td><td><code>if</code>, <code>class</code>, <code>return</code></td><td class="right">4,717</td></tr>
+<tr><td>Contextual: a keyword in some places, a name in others</td><td><code>match</code> and <code>case</code> in Python, <code>async</code> in C#</td><td class="right">4,985</td></tr>
+<tr><td>Built-in types</td><td><code>int</code> in Java, <code>number</code> in TypeScript</td><td class="right">2,199</td></tr>
+<tr><td>Word operators</td><td><code>and</code> in Python, <code>instanceof</code>, <code>Mod</code> in Visual Basic</td><td class="right">782</td></tr>
+<tr><td>Literals</td><td><code>true</code>, <code>null</code>, <code>nil</code> in Go and Ruby</td><td class="right">361</td></tr>
+</tbody></table></div>
+<p>Each language also says how its words are spelled, its symbols, and which words open a decision, a loop or an error handler:</p>
+<ul>
+<li>COBOL's <code>END-IF</code> and <code>100-MAIN</code> are one word each. So are Lisp's <code>let*</code>, PowerShell's <code>-eq</code> and R's <code>data.frame</code>.</li>
+<li><code>===</code> is one symbol, not three, and <code>1e-5</code> is one number.</li>
+<li><code>END IF</code>, <code>END DO</code> and <code>END LOOP</code> close a decision or a loop, so they don't count as another one. Neither do SQL's <code>IF NOT EXISTS</code> and Visual Basic's <code>Exit For</code>.</li>
+<li>A <code>#!</code> first line is a comment, except Rust's <code>#![</code>, which is code.</li>
+<li>A template counts logic only inside its tags. In EJS, <code>&lt;% if (x) { %&gt;</code> is JavaScript, and the text around it isn't.</li>
+<li>A contextual keyword can still name something: in Python, <code>def match(x):</code> defines <code>match</code>.</li>
+</ul>
+<p>The words and their sources are in <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/scripts/lexicon-words.json">scripts/lexicon-words.json</a>. <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/scripts/make-lexicon.js">scripts/make-lexicon.js</a> checks them and makes the lexicon from them. Every source must be an <code>https</code> address, every word is listed once, and every way of spelling a word reads its own examples. The tests read words in JavaScript, TypeScript, Python, Go, Rust, COBOL, Fortran, Ada, SQL, Visual Basic, PowerShell, Common Lisp, Nim and EJS, and check what each one counts.</p>
+<h2 id="what-it-changed">What it changed</h2>
+<p>The 19 public projects of <a href="real-projects.html">Real projects</a>, brought in from their hosts again on 30 December 2026, before and after:</p>
+<div class="table"><table><thead><tr><th scope="col"></th><th scope="col" class="right">Before</th><th scope="col" class="right">Now</th></tr></thead><tbody>
+<tr><td>Files</td><td class="right">601</td><td class="right">601</td></tr>
+<tr><td>Came over</td><td class="right">115</td><td class="right">86</td></tr>
+<tr><td>Read as words</td><td class="right">150</td><td class="right">129</td></tr>
+<tr><td>Left out, each with its reason</td><td class="right">314</td><td class="right">364</td></tr>
+<tr><td>Failed</td><td class="right">0</td><td class="right">0</td></tr>
+<tr><td>Documents</td><td class="right">85</td><td class="right">55</td></tr>
+<tr><td><strong>Not understood</strong> (gaps)</td><td class="right"><strong>871</strong></td><td class="right"><strong>668</strong></td></tr>
+<tr><td><strong>Please check</strong></td><td class="right">53</td><td class="right">59</td></tr>
+</tbody></table></div>
+<p>There are 203 fewer gaps, 23% of them, and nothing that was the projects' own app was lost. Fewer files came over because 29 of them were tests, tools and settings that had been converted as if they were the app. A known part is the honest answer for those: a build script that came over as a program with 28 gaps was never going to run in an Omnifrax app.</p>
+<div class="table"><table><thead><tr><th scope="col">Project</th><th scope="col" class="right">Before</th><th scope="col" class="right">Now</th><th scope="col">Why</th></tr></thead><tbody>
+<tr><td><a href="https://gitlab.com/sloan/js-todo-app-tutorials">sloan/js-todo-app-tutorials</a></td><td class="right">160</td><td class="right">4</td><td>Its webpack build scripts, settings and Karma tests had come over as 17 programs, with 156 gaps between them</td></tr>
+<tr><td><a href="https://github.com/tuanle03/Todo_app">tuanle03/Todo_app</a></td><td class="right">40</td><td class="right">17</td><td>Babel, PostCSS and webpack settings, and the Rails <code>config</code> folder</td></tr>
+<tr><td><a href="https://github.com/cjdebug/studymate-php">cjdebug/studymate-php</a></td><td class="right">46</td><td class="right">37</td><td><code>config/app.php</code> and <code>config/database.php</code> are settings</td></tr>
+<tr><td><a href="https://github.com/JoshH775/Java-Task-App">JoshH775/Java-Task-App</a></td><td class="right">30</td><td class="right">26</td><td><code>svelte.config.js</code> is a setting, a Spring test class is read as words, and the page that starts <code>/src/main.ts</code> says so</td></tr>
+<tr><td><a href="https://github.com/DemisoDaba/task-manager">DemisoDaba/task-manager</a></td><td class="right">74</td><td class="right">71</td><td>The page's <code>url_for('static', …)</code> script comes over with the page, and its two scripts from a CDN are checks</td></tr>
+<tr><td><a href="https://github.com/davidfowl/TodoApi">davidfowl/TodoApi</a></td><td class="right">5</td><td class="right">3</td><td>Entity Framework's <code>.Designer.cs</code> files are made by a tool, and its Blazor page finds Bootstrap in the client's <code>wwwroot</code></td></tr>
+<tr><td><a href="https://github.com/Cauebf/php-todo-list">Cauebf/php-todo-list</a></td><td class="right">43</td><td class="right">41</td><td><code>config/conn.php</code> is a setting</td></tr>
+<tr><td><a href="https://github.com/PriyankaCoder1/Todo-application">PriyankaCoder1/Todo-application</a></td><td class="right">39</td><td class="right">37</td><td>A Spring test class is read as words</td></tr>
+<tr><td><a href="https://github.com/Alkaison/Todo-JavaScript">Alkaison/Todo-JavaScript</a> and <a href="https://codeberg.org/fsbraun/dashboard">fsbraun/dashboard</a></td><td class="right">62 and 114</td><td class="right">61 and 113</td><td>Each page's script from a CDN, or from a vendor folder, is a check</td></tr>
+</tbody></table></div>
+<p>Every page in the 19 projects now says what each of its scripts is. Not one script a page loads is a gap any more.</p>
+<h2 id="what-is-left-and-the-plan">What is left, and the plan</h2>
+<p>The 668 gaps that are left are real code that does something. Most of them fall into a few families, and each family can become steps, data or screens that an Omnifrax app already has. Each gap is counted once, in the first family it fits, so the families add up to 668:</p>
+<div class="table"><table><thead><tr><th scope="col">Family</th><th scope="col" class="right">Gaps</th><th scope="col">Examples</th><th scope="col">What it can become</th></tr></thead><tbody>
+<tr><td>The page, from its scripts</td><td class="right">155</td><td><code>document</code>, <code>querySelector</code>, <code>addEventListener</code>, <code>appendChild</code>, <code>classList.add</code>, <code>cloneNode</code>, and buttons whose click does something</td><td>Screens, buttons and lists: what a click does is an Omnifrax action, and a list drawn from records is a list of records</td></tr>
+<tr><td>SQL from programs</td><td class="right">135</td><td>Python's <code>sqlite3</code> (<code>connect</code>, <code>cursor</code>, <code>execute</code>, <code>commit</code>, <code>fetchall</code>), PHP's PDO (<code>prepare</code>, <code>bindParam</code>, <code>execute</code>), Spring's <code>findAll</code>, <code>save</code> and <code>deleteById</code>, SQLAlchemy</td><td>The SQL inside the strings, read as it is in a <code>.sql</code> file: tables become data, and each query becomes a step on those records</td></tr>
+<tr><td>What a web framework gives</td><td class="right">96</td><td>Flask's <code>request.form</code>, <code>render_template</code>, <code>url_for</code> and <code>flash</code>; Express's <code>app.use</code> and <code>router.get</code>; PHP's <code>$_GET</code>, <code>$_SESSION</code> and <code>header()</code></td><td>Forms and screens: a route that shows a template is a screen, a form that posts to it is a form, and a redirect goes to another screen</td></tr>
+<tr><td>Packages</td><td class="right">76</td><td><code>require('express')</code>, <code>import sqlite3</code>, <code>require_once</code></td><td>A list of well-known packages and what each one is in Omnifrax. A package that isn't on it stays a gap, with its name</td></tr>
+<tr><td>Names from outside the file</td><td class="right">45</td><td><code>require</code>, <code>module</code> and <code>process</code> in Node, and values that another script made</td><td>Node's own names as what they are, and the project's own files read together, so a name made in one is known in the other</td></tr>
+<tr><td>Waiting: <code>async</code> and <code>await</code></td><td class="right">33</td><td><code>await fetch(…)</code>, <code>.then</code>, <code>.catch</code></td><td>Steps one after another, for the calls to the app's own server</td></tr>
+<tr><td>Records kept in the browser</td><td class="right">22</td><td><code>localStorage.getItem</code>, <code>localStorage.setItem</code></td><td>Records in the app's own data</td></tr>
+<tr><td>Decorators</td><td class="right">15</td><td>Flask's <code>@app.route</code></td><td>Read as what they are: a route, so a screen or a form</td></tr>
+<tr><td>The rest</td><td class="right">91</td><td>Functions as values, <code>this</code> in a handler, <code>?.</code>, <code>Date</code>, <code>except</code> and <code>with</code> in Python, and Spring's start-up</td><td>Fixed one by one in the converters, as each one is understood</td></tr>
+</tbody></table></div>
+<p>In order:</p>
+<ol>
+<li><strong>The page and the browser's records</strong>, 177 gaps. These are the most common, and they look the same in every plain JavaScript site.</li>
+<li><strong>SQL from programs, what web frameworks give, and decorators</strong>, 246 gaps. Then Flask, Express, PHP and Spring sites come over with their data and their forms, not only their screens.</li>
+<li><strong>Packages and names from outside the file</strong>, 121 gaps.</li>
+<li><strong>Waiting</strong>, 33 gaps.</li>
+<li><strong>Components written as JSX and TSX</strong>, as React, Preact and Solid apps write them. None of the 19 projects is one, but many apps are. Today their code is read as words, and the page that starts them says so. Next, each component that returns markup can become a screen, and a handler such as <code>onClick</code> an action.</li>
+</ol>
+<p>Each step is measured the same way: the same 19 projects, before and after, with <code>node scripts/real-projects.js</code>. A step is kept only when the gaps go down, and no part of a project's own app becomes a known part that should have been converted.</p>
+      <p class="source">This page is made from <a href="https://github.com/spacetechbusiness/omnifrax/blob/main/guides/known-parts.md">guides/known-parts.md</a>, and changes with it.</p>
+    </main>
+    <nav class="doc-nav" aria-label="Guides"><h2>Start here</h2><ul><li><a href="../guides/overview.html">Overview</a></li><li><a href="../guides/business-owners.html">For business owners</a></li><li><a href="../guides/learn.html">Learn in six lessons</a></li><li><a href="../guides/how-it-is-built.html">How it is built</a></li></ul><h2>Make apps</h2><ul><li><a href="../guides/text-and-gestures.html">Words, voice and gestures</a></li><li><a href="../guides/language.html">The language</a></li><li><a href="../guides/json-schema.html">The JSON layout</a></li><li><a href="../guides/file-formats.html">File formats</a></li><li><a href="../guides/devices.html">Devices</a></li><li><a href="../guides/glasses.html">Glasses and holographic displays</a></li><li><a href="../guides/responsible-ai.html">Responsible AI and rules</a></li></ul><h2>For developers</h2><ul><li><a href="../guides/libraries.html">The libraries</a></li><li><a href="../guides/moving-old-code.html">Moving old code</a></li><li><a href="../guides/real-projects.html">Real projects</a></li><li><a href="../guides/known-parts.html" aria-current="page">Making every part known</a></li><li><a href="../guides/one-to-many.html">One Omnifrax to many languages</a></li><li><a href="../guides/hybrid-dsa.html">Hybrid DSA</a></li><li><a href="../guides/performance.html">Performance</a></li><li><a href="../guides/editor.html">Editor support</a></li><li><a href="../guides/publish-on-github.html">Put it on GitHub Pages</a></li></ul><h2>The project</h2><ul><li><a href="../guides/benchmarks.html">Benchmarks</a></li><li><a href="../guides/changelog.html">What changed</a></li><li><a href="../guides/roadmap.html">Roadmap</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/contributing.html">Contributing</a></li></ul><h2>Business starters</h2><ul><li><a href="../guides/index.html#starters">All 13, in plain words</a></li></ul></nav>
+  </div>
+  <footer>
+    <p><strong>Omnifrax 0.2.0</strong>, a human-machine programming language. Apache-2.0. Copyright 2026 Kumaran Kanniappan.</p>
+    <p><a href="https://github.com/spacetechbusiness/omnifrax">Source code</a> <a href="../guides/index.html">Guides</a> <a href="../guides/changelog.html">What changed</a> <a href="../guides/security.html">Security</a> <a href="../studio.html">Studio</a> <a href="../holo.html">Floating panels</a> <a href="../glasses.html">Glasses</a> <a href="../omnifrax.schema.json">JSON Schema</a></p>
+  </footer>
+</body>
+</html>

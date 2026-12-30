@@ -108,7 +108,11 @@ Point at a tile, or tap it, to see the file, its language and what became of it.
 
 ### How each language is read
 
-The lexicon, [omnifrax-lexicon.json](../schema/omnifrax-lexicon.json), says how each of 109 languages writes its comments, texts and keywords, how it decides, repeats and handles errors, and what a definition and a use look like in it. 15 languages are checked against their own specifications. It is data, so anyone can read it or use it elsewhere, and a language is added in [scripts/make-lexicon.js](../scripts/make-lexicon.js), with no other code.
+The lexicon, [omnifrax-lexicon.json](../schema/omnifrax-lexicon.json), says how each of 109 languages writes its comments, texts and words, how it decides, repeats and handles errors, and what a definition and a use look like in it. Its 13,044 words and 4,573 symbols come from each language's own specification, standard or reference manual, on the web or as a PDF, and each language lists those sources and the date they were checked. Each word has a kind: reserved, contextual (such as `match` in Python, which can still name a function), a built-in type, a word operator or a literal. It is data, so anyone can read it or use it elsewhere. A language is added in [scripts/make-lexicon.js](../scripts/make-lexicon.js), and its words in [scripts/lexicon-words.json](../scripts/lexicon-words.json), with no other code. [Making every part known](known-parts.md#words-first-the-lexicon) says more.
+
+### What isn't converted
+
+A test, a build tool, a settings file or an offline worker isn't part of the app, so it is a known part: read as words or left out, each with its reason, never a gap. A page says what each script it loads is, and only a script that isn't in the project at all is a gap. [Making every part known](known-parts.md) lists every rule, what they changed on 19 real projects (871 gaps before, 668 now), and the plan for the rest.
 
 ### Limits
 

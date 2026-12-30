@@ -148,6 +148,7 @@ const GUIDES = [ // [file, its name in the lists, what it is about]
     ['guides/libraries.md', 'The libraries', 'The four JavaScript libraries, with code you can copy.'],
     ['guides/moving-old-code.md', 'Moving old code', 'One file or a whole project, from GitHub, GitLab, Codeberg, a folder or a .zip, drawn in its Omni layers.'],
     ['guides/real-projects.md', 'Real projects', '19 public projects from GitHub, GitLab and Codeberg, brought in, and what came over of each.'],
+    ['guides/known-parts.md', 'Making every part known', 'What isn\'t converted, how most of it became known parts, the lexicon behind it, and the plan for the rest.'],
     ['guides/one-to-many.md', 'One Omnifrax to many languages', 'An approved app out to JavaScript, Python, Java, HTML and SQL.'],
     ['guides/hybrid-dsa.md', 'Hybrid DSA', 'Number columns kept as rules, and how they answer from them.'],
     ['guides/performance.md', 'Performance', 'How fast version 0.2 is, why, and what it means for your app.'],

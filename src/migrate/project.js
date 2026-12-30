@@ -17,15 +17,16 @@ export const PROJECT_LIMITS = { files: 500, bytes: 25_000_000, fileBytes: 2_000_
 
 /** Why files are left out, in the order the report lists them: [title, why]. */
 export const LEFT_OUT = {
-  made: ['Made by a tool', 'Minified, bundled or compiled files are made from other files, and those are read instead'],
+  made: ['Made by a tool', 'Minified, bundled, compiled and generated files are made from other files, and those are read instead. So is the code a compiler writes around WebAssembly, and a file that says a tool wrote it'],
   library: ['Libraries copied in', 'Builds of other projects, such as Bootstrap or jQuery, kept in this one. They aren\'t this project\'s own code, so they aren\'t converted. An app gets its own when it is built'],
-  folders: ['Dependency and build folders', 'Other people\'s code, or files made from the source. The app gets its own when it is built'],
+  folders: ['Dependency, build and report folders', 'Other people\'s code, files made from the source, and the reports test runs leave. The app gets its own when it is built'],
   styles: ['Styles', 'Colours, fonts and layout are left out. Omnifrax draws every app in its own style, so it also fits phones, glasses and headsets'],
   pictures: ['Pictures', 'Pictures aren\'t copied. A page that shows one keeps its address'],
   media: ['Sound, video and fonts', 'They aren\'t copied'],
   data: ['Data files', 'Records kept in files aren\'t brought over yet. Tables written in SQL are'],
   writing: ['Writing for people', 'Not converted. The README gives the app its name and description'],
-  settings: ['Settings and tools', 'They set up the old project. An Omnifrax app keeps what it needs in its own document'],
+  settings: ['Settings and tools', 'They set up the old project and its tools, such as vite.config.ts or a package\'s config folder. An Omnifrax app keeps what it needs in its own document'],
+  worker: ['Offline workers', 'A service worker keeps a site working offline. Every Omnifrax app built for the web gets its own, so the old one isn\'t converted'],
   secrets: ['Keys, certificates and passwords', 'Never read, so they can\'t end up in an app. Keep them out of code you share'],
   documents: ['Office documents', 'Not read'],
   archives: ['Packed files', 'Archives and app packages aren\'t opened. Bring what is inside as a folder'],
@@ -38,11 +39,32 @@ export const LEFT_OUT = {
 export const AS_WORDS = {
   piece: 'Pieces of pages: layouts and parts that other pages include. The pages themselves are converted',
   included: 'Parts that programs include: C headers and COBOL copybooks mean something only inside those programs',
+  tool: 'Tests and tools: they check, build or start the old project, and an app doesn\'t run them. So they are read as words, not converted: what each defines and uses, and its logic',
 };
-const wordsWhy = (f) => (f.piece ? AS_WORDS.piece : f.included ? AS_WORDS.included : `Omnifrax reads ${f.language} as words: what each file defines and uses, and its logic. It doesn't convert ${f.language} into steps yet`);
-// Folders of other people's code or of built files: anywhere, and only at the top (where a name like build is safe to read so).
-const ANYWHERE = new Set(['.git', '.hg', '.svn', 'node_modules', 'bower_components', 'jspm_packages', '__pycache__', '.venv', 'venv', '.tox', '.nox', '.mypy_cache', '.pytest_cache', '.ruff_cache', '.gradle', '.idea', '.vscode', '.vs', 'Pods', 'DerivedData', '.next', '.nuxt', '.svelte-kit', '.cache', '.parcel-cache', '.turbo', '.terraform', '.serverless', 'site-packages', 'coverage', '.nyc_output', 'htmlcov']);
+const wordsWhy = (f) => (f.piece ? AS_WORDS.piece : f.included ? AS_WORDS.included : f.tool ? AS_WORDS.tool : `Omnifrax reads ${f.language} as words: what each file defines and uses, and its logic. It doesn't convert ${f.language} into steps yet`);
+// Folders of other people's code, of built files and of test reports: anywhere. And folders that hold them only at the
+// top of a package, beside its package.json or pom.xml, where a name like build is safe to read so.
+const ANYWHERE = new Set(['.git', '.hg', '.svn', 'node_modules', 'bower_components', 'jspm_packages', '__pycache__', '.venv', 'venv', '.tox', '.nox', '.mypy_cache', '.pytest_cache', '.ruff_cache', '.gradle', '.idea', '.vscode', '.vs', 'Pods', 'DerivedData', '.next', '.nuxt', '.svelte-kit', '.cache', '.parcel-cache', '.turbo', '.terraform', '.serverless', 'site-packages', 'coverage', '.nyc_output', 'htmlcov',
+  'test-results', 'playwright-report', 'blob-report', 'allure-results', 'allure-report', 'lcov-report', 'mochawesome-report', 'storybook-static']);
 const AT_TOP = new Set(['vendor', 'third_party', 'thirdparty', 'external', 'dist', 'build', 'out', 'target', 'deps', '_build', 'Carthage', '_site']);
+// The file that starts a package. The folder it is in is the top of that package, as the project's own top is.
+const MANIFEST = /^(?:package\.json|deno\.jsonc?|composer\.json|pyproject\.toml|setup\.py|setup\.cfg|pipfile|cargo\.toml|go\.mod|pom\.xml|build\.gradle(?:\.kts)?|settings\.gradle(?:\.kts)?|build\.sbt|gemfile|mix\.exs|pubspec\.yaml|package\.swift|project\.clj|deps\.edn|shard\.yml|gleam\.toml|elm\.json|stack\.yaml|dune-project|rebar\.config|cmakelists\.txt|meson\.build|[^/]+\.(?:csproj|fsproj|vbproj|cabal|nimble|gemspec))$/i;
+// Tests: in a folder of tests anywhere, or named as one. Tools: in a folder of them at the top of a package.
+const TESTS = /^(?:tests?|__tests__|__mocks__|__snapshots__|__fixtures__|e2e|spec|specs|cypress|playwright|testdata|androidtest|unittests?|integrationtests?)$|[._-](?:unit|integration|functional|e2e|acceptance|ui)?[._-]?tests?$/i;
+const TEST_FILE = /\.(?:test|tests|spec|specs|e2e|cy|stories|story|bench)\.[a-z0-9]+$|^test_[^/]+\.py$|_test\.(?:py|go|rb|exs?|dart|c|cc|cpp|rs|js|ts|lua|php|kt|swift|zig|nim|cr|jl|r)$|_spec\.(?:rb|lua|cr)$|^(?:conftest|setup_?tests?|jest\.setup|vitest\.setup|test[-_]setup|test[-_]helper|spec[-_]helper|rails_helper)\.[a-z]+$/i;
+// A test class: TaskTests.java, OrderSpec.scala, UserIT.java. Case counts: Latest.java isn't one.
+const TEST_CLASS = /[a-z0-9](?:Tests?|Spec|IT)\.(?:java|kt|kts|scala|groovy|cs|fs|vb|swift|php|m|mm)$/;
+const TOOLS = new Set(['scripts', 'script', 'tools', 'tooling', 'hack', 'bench', 'benchmark', 'benchmarks', 'devtools', 'dev-tools', 'build-tools', 'buildsrc']);
+// Settings written as code: vite.config.ts, webpack.prod.conf.js, gulpfile.js, Django's settings.py. And the config
+// folder at the top of a package. A file called just config.js is often the app's own, so it is converted.
+const SETTINGS_FILE = /^(?:[\w-]+\.)+(?:config|conf)\.(?:[cm]?[jt]s|coffee|py|rb)$|^(?:gulpfile|gruntfile|jakefile|brocfile|ember-cli-build|webpack\.mix|gatsby-(?:node|browser|ssr|config)|settings|wsgi|asgi)\.(?:[cm]?[jt]s|coffee|py)$/i;
+const SET_UP = new Set(['config', 'configs', 'conf']);
+// The tools Django and Rails keep: manage.py and Rake's tasks run the project. They aren't part of the app.
+const TOOL_FILE = /^(?:manage|fabfile|noxfile)\.py$|\.rake$/i;
+// A service worker, by its usual names. One with another name is found once it is read.
+const WORKER_FILE = /^(?:sw|service-?worker|serviceworker|ngsw-worker|firebase-messaging-sw|onesignalsdkworker)\.(?:[cm]?js|ts)$/i;
+// Files a tool writes, by their names: foo.pb.go, foo_pb2.py, foo.g.dart, Form1.Designer.cs, api.generated.ts.
+const MADE_NAME = /\.min\.(?:js|mjs|css)$|[.-]bundle\.js$|-min\.js$|\.(?:g|gen|generated|designer|freezed|pb|pb\.gw)\.[a-z]+$|_pb2(?:_grpc)?\.py$|_(?:grpc_)?pb\.(?:js|ts)$/i;
 // Inside the folder a site serves its files from, these hold other people's code or built files, at any depth:
 // wwwroot/lib/jquery (as ASP.NET keeps it), public/vendor, static/bootstrap/dist.
 const SERVED = new Set(['public', 'static', 'assets', 'www', 'wwwroot', 'web']);
@@ -107,32 +129,56 @@ export function isPiece(path) {
   return low.startsWith('_') || low.startsWith('+layout') || /^(base|layout|master|header|footer|nav|navbar|navigation|sidebar|head|menu|macros?)([._-]|$)/.test(low) || segs.slice(0, -1).some((s) => PIECES.has(s.toLowerCase()));
 }
 
+const TOP = new Set(['']);
+/** The folders packages start in: the top, and each folder that holds a package's file, such as package.json or pom.xml. */
+export function packageRoots(paths) {
+  const roots = new Set(['']);
+  for (const x of paths) { const p = cleanPath(x), i = p.lastIndexOf('/'); if (MANIFEST.test(p.slice(i + 1))) roots.add(i < 0 ? '' : p.slice(0, i)); }
+  return roots;
+}
+
 /** What becomes of a file, from its path and size alone: { use: 'code', language } is read and converted, 'words' is
  *  read as words in its own language, 'about' is read for the name and description, 'look' is read to see if its first
- *  line names its language, and 'skip' is left out, for the reason its group gives. */
-export function sortPath(path, size = 0) {
-  const p = cleanPath(path), segs = p.split('/'), name = segs.at(-1), low = name.toLowerCase(), ext = extOf(low);
+ *  line names its language, and 'skip' is left out, for the reason its group gives. A test or a tool has tool: true:
+ *  it is read as words, unless a page loads it or the project has nothing else. roots are the folders packages start
+ *  in, as packageRoots gives them: folders such as build and scripts are known by name at the top of each. */
+export function sortPath(path, size = 0, roots = TOP) {
+  const p = cleanPath(path), segs = p.split('/'), name = segs.at(-1), low = name.toLowerCase(), ext = extOf(low), dirs = segs.slice(0, -1);
   const read = (what) => (size > PROJECT_LIMITS.fileBytes ? { use: 'skip', group: 'large', ...(what.language && { language: what.language }), ...(what.template && { template: what.template }) } : what);
-  for (let i = 0; i < segs.length - 1; i++) if (ANYWHERE.has(segs[i]) || (i === 0 && AT_TOP.has(segs[i]))) return { use: 'skip', group: 'folders', folder: `${segs.slice(0, i + 1).join('/')}/` };
+  // True when the folder at segs[i] is straight inside the top of a package.
+  const topOf = (i) => roots.has(segs.slice(0, i).join('/'));
+  for (let i = 0; i < dirs.length; i++) if (ANYWHERE.has(segs[i]) || (AT_TOP.has(segs[i]) && topOf(i))) return { use: 'skip', group: 'folders', folder: `${segs.slice(0, i + 1).join('/')}/` };
   if (SECRET.test(name)) return { use: 'skip', group: 'secrets' };
   const lent = lentFolder(segs); if (lent) return { use: 'skip', group: 'folders', folder: lent };
   if (segs.length === 1 && (/^readme(\.(md|markdown|rst|txt|adoc))?$/i.test(name) || ABOUT.has(low))) return { use: 'about' };
   if (low.endsWith('.omnifrax') || low.endsWith('.omnifrax.json')) return read({ use: 'code', language: 'omnifrax' });
   if (segs.some((s) => s.startsWith('.'))) return { use: 'skip', group: 'settings' };
-  if (/\.min\.(js|mjs|css)$|[.-]bundle\.js$|-min\.js$/.test(low)) return { use: 'skip', group: 'made' };
+  if (MADE_NAME.test(low)) return { use: 'skip', group: 'made' };
+  const what = sortCode(p, low, ext);
+  if (what.use === 'skip') return what;
+  // What the file is for: settings for the old project's tools, its offline worker, or one of its tests and tools.
+  if (!what.piece && !what.included) {
+    if (SETTINGS_FILE.test(name) || dirs.some((d, i) => SET_UP.has(d.toLowerCase()) && topOf(i))) return { use: 'skip', group: 'settings' };
+    if (WORKER_FILE.test(low)) return { use: 'skip', group: 'worker' };
+    if (TEST_FILE.test(name) || TEST_CLASS.test(name) || TOOL_FILE.test(name) || dirs.some((d) => TESTS.test(d)) || dirs.some((d, i) => TOOLS.has(d.toLowerCase()) && topOf(i))) what.tool = true;
+  }
+  return what.use === 'look' ? what : read(what);
+}
+/** The language of a file that isn't left out by its folder or name. */
+function sortCode(p, low, ext) {
   const lexed = languageOf(p, undefined, { names: false }), lang = lexed && lexiconLanguage(lexed);
   // Pages written as templates (EJS, Jinja, Vue and their kin) are converted as pages. Their pieces are read as words.
-  if (lang?.page && !lang.converts) return read(isPiece(p) ? { use: 'words', language: lexed, piece: true } : { use: 'code', language: 'html', template: lexed });
-  if (ext === 'h' || ext === 'cpy') return read({ use: 'words', language: ext === 'h' ? 'C' : 'COBOL', included: true });
+  if (lang?.page && !lang.converts) return isPiece(p) ? { use: 'words', language: lexed, piece: true } : { use: 'code', language: 'html', template: lexed };
+  if (ext === 'h' || ext === 'cpy') return { use: 'words', language: ext === 'h' ? 'C' : 'COBOL', included: true };
   const language = codeLanguage(ext);
-  if (language) return read({ use: 'code', language });
+  if (language) return { use: 'code', language };
   if (NAMED[low]) return { use: 'skip', group: NAMED[low] };
-  if (lexed && !KIND[ext]) return read({ use: 'words', language: lexed });
+  if (lexed && !KIND[ext]) return { use: 'words', language: lexed };
   if (KIND[ext]) return { use: 'skip', group: KIND[ext] };
   const bare = ext ? low.slice(0, -ext.length - 1) : low;
   if (NAMED[bare]) return { use: 'skip', group: NAMED[bare] };
   const named = languageOf(p);
-  if (named) return read({ use: 'words', language: named });
+  if (named) return { use: 'words', language: named };
   return ext ? { use: 'skip', group: 'other' } : { use: 'look' };
 }
 
@@ -153,6 +199,18 @@ function asText(x) {
   return new TextDecoder('utf-8').decode(b).replace(/^\uFEFF/, '');
 }
 const minified = (t) => { if (t.length < 5000) return false; const lines = t.split('\n'); return lines.some((l) => l.length > 3000) && t.length / lines.length > 250; };
+// A file a tool wrote says so in a comment near its top: "Code generated by protoc-gen-go. DO NOT EDIT.", "@generated",
+// "This file is automatically generated", "Generated by Django 4.2 on 2026-01-01". A comment about something else,
+// such as "id is auto-generated", doesn't count. Nor does one that names an AI assistant: a person asked for that
+// code and owns it, so it is converted.
+const COMMENT_LINE = /^[ \t]*(?:\/\/|\/\*|\*|#|--|;|<!--|\{-|\(\*|')[ \t!*/#-]*(.*)$/;
+const TOOL_SAYS = /\bdo not (?:edit|modify)\b|@generated\b|^(?:this (?:file|code|module|source)(?: file)? (?:is|was|has been) (?:auto-?|automatically )?generated\b|(?:auto-?generated|automatically generated|machine[- ]generated)\b|(?:code )?generated (?:by|from|with|using) (?:django|the protocol buffer compiler|protoc|swagger|openapi|graphql-codegen|prisma|sqlc|cython|bison|flex|antlr|thrift|flatc|quicktype|jooq|wasm-bindgen|emscripten)\b)/i;
+const ASSISTANT = /\b(?:ai|chatgpt|gpt|copilot|claude|gemini|cursor|codeium|tabnine|codex|llm|openai|anthropic|assistant)\b/i;
+// The code Emscripten and wasm-bindgen write to load WebAssembly, found by the names only they use.
+const WASM_GLUE = (t) => (/\bENVIRONMENT_IS_(?:WEB|NODE|WORKER|SHELL)\b/.test(t) && /\b(?:wasmBinary|wasmMemory|HEAPU8)\b/.test(t)) || /\b__wbindgen_[a-z]|\b__wbg_[a-z]/.test(t);
+const generated = (t, language) => t.slice(0, 2000).split('\n', 15).some((l) => { const said = COMMENT_LINE.exec(l)?.[1]; return !!said && TOOL_SAYS.test(said) && !ASSISTANT.test(said); }) || (language === 'javascript' && WASM_GLUE(t));
+// A service worker answers the browser's install and fetch events itself, and keeps files in its caches.
+const worker = (t) => /\bself\.addEventListener\(\s*['"`](?:install|fetch|activate)['"`]/.test(t) && /\bcaches\.|\bskipWaiting\(|\bclients\.claim\(|\bimportScripts\([^)]*workbox|\bworkbox\./.test(t);
 const shebang = (t) => { const m = /^#!([^\n]*)/.exec(t || ''); if (!m) return {}; const hit = SHEBANG.find(([re]) => re.test(m[1])); return !hit ? {} : LANGUAGES[hit[1]] ? { id: hit[1] } : { name: hit[1] }; };
 /** True for a PHP file that is mostly a page: HTML with some PHP in it, rather than PHP that writes a page. */
 const phpPage = (t) => { const p = pageOf(t, 'PHP'); return !!p && /<(?:html|body|main|div|form|table|ul|ol|section|nav|header|h[1-6]|p|input|button)\b/i.test(p.html) && p.html.replace(/\s+/g, '').length >= 40; };
@@ -290,12 +348,17 @@ const safeName = (p) => p.split('/').map((s) => (s.replace(/[<>:"|?*\u0000-\u001
  */
 export async function bringProject(source, options = {}) {
   const { onProgress = () => {}, limits = PROJECT_LIMITS, at = new Date() } = options, notes = [...(source.notes || [])], files = [];
-  for (const e of await source.list()) {
-    const path = cleanPath(e.path); if (!path) continue;
-    files.push(e.folder ? { path: path.replace(/\/*$/, '/'), size: 0, use: 'skip', group: 'folders', folder: path.replace(/\/*$/, '/') } : { path, size: e.size || 0, ...sortPath(path, e.size || 0) });
+  const listed = (await source.list()).map((e) => ({ ...e, path: cleanPath(e.path) })).filter((e) => e.path), roots = packageRoots(listed.filter((e) => !e.folder).map((e) => e.path));
+  for (const e of listed) {
+    const { path } = e;
+    files.push(e.folder ? { path: path.replace(/\/*$/, '/'), size: 0, use: 'skip', group: 'folders', folder: path.replace(/\/*$/, '/') } : { path, size: e.size || 0, ...sortPath(path, e.size || 0, roots) });
   }
   if (!files.length) throw new Error('This project has no files');
   files.sort(byPath);
+  // A script beside a .wasm file of the same name is the code its compiler wrote to load it: Emscripten's x.js for
+  // x.wasm, wasm-bindgen's x.js for x_bg.wasm.
+  const wasm = new Set(files.filter((f) => /\.wasm$/i.test(f.path)).map((f) => f.path.toLowerCase().replace(/(?:_bg)?\.wasm$/, '')));
+  for (const f of files) if ((f.use === 'code' || f.use === 'words') && /\.[cm]?js$/i.test(f.path) && wasm.has(f.path.toLowerCase().replace(/\.[cm]?js$/, ''))) Object.assign(f, { use: 'skip', group: 'made' });
   // Read the project's words about itself, its code, and the files without an ending whose first line may name their language.
   let count = 0, size = 0, looks = 0, wordCount = 0, wordSize = 0;
   for (const f of files) {
@@ -324,6 +387,8 @@ export async function bringProject(source, options = {}) {
     else if (isCode ? (size += n) > limits.bytes : (wordSize += n) > limits.wordsBytes) Object.assign(f, { use: 'skip', group: 'limit' });
     else if (f.language === 'javascript' && minified(f.text)) Object.assign(f, { use: 'skip', group: 'made' });
     else if (f.language === 'javascript' && library(f.text)) Object.assign(f, { use: 'skip', group: 'library' });
+    else if (!f.piece && !f.included && generated(f.text, f.language)) Object.assign(f, { use: 'skip', group: 'made' });
+    else if (f.language === 'javascript' && worker(f.text)) Object.assign(f, { use: 'skip', group: 'worker' });
     // A page in HTML may be a template (Flask, Django and Jekyll keep theirs in .html), and a PHP file may be a page.
     else if (isCode && f.language === 'html' && !f.template) { const t = templateOf(f.text); if (t) { f.template = t; if (isPiece(f.path)) Object.assign(f, { use: 'words', language: t, piece: true }); } }
     else if (isCode && f.language === 'php' && phpPage(f.text)) Object.assign(f, { language: 'html', template: 'PHP' });
@@ -343,14 +408,37 @@ export async function bringProject(source, options = {}) {
   const told = { ...describeProject(files.filter((f) => f.use === 'about'), { title: options.title, about: options.about ?? source.about, name: source.name }), from: source.address || source.name || 'a project' };
   // Convert: pages first, so the scripts they load come with them; then tables; then programs and Omnifrax files.
   const code = files.filter((f) => f.use === 'code'), byName = new Map(files.map((f) => [f.path, f])), pages = [], tables = [], programs = [], kept = [];
-  const scriptFor = (from, src) => { const p = resolveLink(from, src); if (p === null) return null; let s = byName.get(p); if (!s && String(src).trim().startsWith('/')) for (const root of STATIC) if ((s = byName.get(`${root}/${p}`))) break; return s; };
+  const scriptFor = (from, src) => {
+    const p = resolveLink(from, src); if (p === null) return null;
+    let s = byName.get(p); const fromRoot = String(src).trim().startsWith('/');
+    // A page its server serves from its own folder, as Vite does client/index.html, finds /src/main.ts beside it.
+    if (!s && fromRoot) { const dir = cleanPath(from).split('/').slice(0, -1).join('/'); if (dir) s = byName.get(`${dir}/${p}`); }
+    if (!s && fromRoot) for (const root of STATIC) if ((s = byName.get(`${root}/${p}`))) break;
+    // Last, the one file whose path ends as the page wrote it: bootstrap/dist/js/bootstrap.min.js in another part's
+    // wwwroot, which a Blazor page's <base href="/"> serves from the top.
+    const tail = s ? null : resolveLink('', String(src).trim().replace(/^(?:\.{1,2}\/)+/, ''));
+    if (tail?.includes('/')) { const end = `/${tail}`, found = files.filter((x) => x.path === tail || x.path.endsWith(end)); if (found.length === 1) [s] = found; }
+    return s;
+  };
   let converted = 0;
   const order = [...code.filter((f) => f.language === 'html'), ...code.filter((f) => f.language === 'sql'), ...code.filter((f) => f.language !== 'html' && f.language !== 'sql')];
+  // Tests and tools are read as words, not converted: unless a page loads one (scripts/app.js may be the page's own
+  // code), or the project is nothing but them. The pages come first in order, so by then each script knows its pages.
+  const onlyTools = !files.some((f) => (f.use === 'code' || f.use === 'words') && !f.tool);
   for (const f of order) {
+    if (f.tool && !onlyTools && !f.usedBy) {
+      Object.assign(f, { use: 'words', language: languageName(f) }); delete f.text;
+      onProgress({ step: 'convert', done: ++converted, total: order.length, path: f.path, use: f.use }); continue;
+    }
     try {
       if (f.language === 'html') {
         const t = f.template ? pageOf(f.text, f.template) : null, loads = [];
-        const r = migrate(t ? t.html : f.text, { file: f.path, language: 'html', scripts: (src) => { const s = scriptFor(f.path, src); if (s?.use !== 'code' || s.language !== 'javascript' || typeof s.text !== 'string') return null; loads.push(s); return s.text; } });
+        const r = migrate(t ? t.html : f.text, { file: f.path, language: 'html', scripts: (src) => {
+          const s = scriptFor(f.path, src);
+          if (s?.use === 'words') return { words: s.language };
+          if (s?.use === 'skip') return { left: s.group };
+          if (s?.use !== 'code' || s.language !== 'javascript' || typeof s.text !== 'string') return null; loads.push(s); return s.text;
+        } });
         if (t?.tags) r.notes.unshift({ level: 'check', text: pageNote(f.template, t) });
         pages.push({ f, ...r, loads, filled: t?.filled || [] }); for (const s of loads) (s.usedBy ||= new Set()).add(f.path);
       } else if (f.language === 'sql') tables.push({ f, ...migrate(f.text, { file: f.path, language: 'sql' }) });
@@ -378,6 +466,8 @@ export async function bringProject(source, options = {}) {
   for (const k of kept) parts.push({ kind: 'document', file: fileFor(k.f.path), doc: k.doc, from: [k.f.path], language: 'omnifrax', ...tally(k.doc) });
   const documents = main ? [main, ...parts] : parts;
   for (const d of documents) for (const p of d.from) { const f = byName.get(p); if (f) Object.assign(f, { use: 'done', into: d.file }); }
+  // A test or a tool that came over with a page, or was left out, is told as what became of it.
+  for (const f of files) if (f.use !== 'words') delete f.tool;
   // What was left out, by reason, and what was read as words, by language.
   const left = [], groups = Object.keys(LEFT_OUT), asWords = [];
   for (const f of files.filter((x) => x.use === 'skip')) {
@@ -387,7 +477,7 @@ export async function bringProject(source, options = {}) {
   }
   left.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || b.files.length - a.files.length);
   for (const f of files.filter((x) => x.use === 'words')) {
-    const key = f.piece ? `piece:${f.language}` : f.included ? `included:${f.language}` : f.language; let g = asWords.find((x) => x.key === key);
+    const key = f.piece ? `piece:${f.language}` : f.included ? `included:${f.language}` : f.tool ? `tool:${f.language}` : f.language; let g = asWords.find((x) => x.key === key);
     if (!g) asWords.push(g = { key, language: f.language, why: wordsWhy(f), files: [], defines: 0 });
     g.files.push(f.path); g.defines += f.lexical?.defines.length || 0;
   }

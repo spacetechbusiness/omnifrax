@@ -4957,249 +4957,6 @@
    "gain": 154.89182951527897
   },
   {
-   "suite": "size",
-   "case": "omnifrax_frontend.js raw",
-   "op": "omnifrax_frontend.js raw",
-   "unit": "KB",
-   "before": {
-    "median": 256.9951171875
-   },
-   "after": {
-    "median": 263.8232421875
-   }
-  },
-  {
-   "suite": "size",
-   "case": "omnifrax_frontend.js gzip",
-   "op": "omnifrax_frontend.js gzip",
-   "unit": "KB",
-   "before": {
-    "median": 79.6611328125
-   },
-   "after": {
-    "median": 81.9150390625
-   }
-  },
-  {
-   "suite": "size",
-   "case": "omnifrax_frontend.js brotli",
-   "op": "omnifrax_frontend.js brotli",
-   "unit": "KB",
-   "before": {
-    "median": 69.0439453125
-   },
-   "after": {
-    "median": 71.103515625
-   }
-  },
-  {
-   "suite": "size",
-   "case": "omnifrax_backend.js raw",
-   "op": "omnifrax_backend.js raw",
-   "unit": "KB",
-   "before": {
-    "median": 96.2060546875
-   },
-   "after": {
-    "median": 112.009765625
-   }
-  },
-  {
-   "suite": "size",
-   "case": "omnifrax_backend.js gzip",
-   "op": "omnifrax_backend.js gzip",
-   "unit": "KB",
-   "before": {
-    "median": 33.5126953125
-   },
-   "after": {
-    "median": 40.013671875
-   }
-  },
-  {
-   "suite": "size",
-   "case": "omnifrax_backend.js brotli",
-   "op": "omnifrax_backend.js brotli",
-   "unit": "KB",
-   "before": {
-    "median": 30.060546875
-   },
-   "after": {
-    "median": 35.6328125
-   }
-  },
-  {
-   "suite": "size",
-   "case": "omnifrax_nosql.js raw",
-   "op": "omnifrax_nosql.js raw",
-   "unit": "KB",
-   "before": {
-    "median": 34.7451171875
-   },
-   "after": {
-    "median": 46.1943359375
-   }
-  },
-  {
-   "suite": "size",
-   "case": "omnifrax_nosql.js gzip",
-   "op": "omnifrax_nosql.js gzip",
-   "unit": "KB",
-   "before": {
-    "median": 12.9765625
-   },
-   "after": {
-    "median": 17.1552734375
-   }
-  },
-  {
-   "suite": "size",
-   "case": "omnifrax_nosql.js brotli",
-   "op": "omnifrax_nosql.js brotli",
-   "unit": "KB",
-   "before": {
-    "median": 11.828125
-   },
-   "after": {
-    "median": 15.62890625
-   }
-  },
-  {
-   "suite": "size",
-   "case": "omnifrax_studio.js raw",
-   "op": "omnifrax_studio.js raw",
-   "unit": "KB",
-   "before": {
-    "median": 540.3388671875
-   },
-   "after": {
-    "median": 583.38671875
-   }
-  },
-  {
-   "suite": "size",
-   "case": "omnifrax_studio.js gzip",
-   "op": "omnifrax_studio.js gzip",
-   "unit": "KB",
-   "before": {
-    "median": 171.130859375
-   },
-   "after": {
-    "median": 185.517578125
-   }
-  },
-  {
-   "suite": "size",
-   "case": "omnifrax_studio.js brotli",
-   "op": "omnifrax_studio.js brotli",
-   "unit": "KB",
-   "before": {
-    "median": 145.033203125
-   },
-   "after": {
-    "median": 157.11328125
-   }
-  },
-  {
-   "suite": "size",
-   "case": "studio.js raw",
-   "op": "studio.js raw",
-   "unit": "KB",
-   "before": {
-    "median": 17.73828125
-   },
-   "after": {
-    "median": 31.5078125
-   }
-  },
-  {
-   "suite": "size",
-   "case": "studio.js gzip",
-   "op": "studio.js gzip",
-   "unit": "KB",
-   "before": {
-    "median": 7.2529296875
-   },
-   "after": {
-    "median": 12.9287109375
-   }
-  },
-  {
-   "suite": "size",
-   "case": "studio.js brotli",
-   "op": "studio.js brotli",
-   "unit": "KB",
-   "before": {
-    "median": 6.2822265625
-   },
-   "after": {
-    "median": 11.103515625
-   }
-  },
-  {
-   "suite": "size",
-   "case": "glasses.js raw",
-   "op": "glasses.js raw",
-   "unit": "KB",
-   "before": {
-    "median": 0.587890625
-   },
-   "after": {
-    "median": 0.609375
-   }
-  },
-  {
-   "suite": "size",
-   "case": "glasses.js gzip",
-   "op": "glasses.js gzip",
-   "unit": "KB",
-   "before": {
-    "median": 0.396484375
-   },
-   "after": {
-    "median": 0.4130859375
-   }
-  },
-  {
-   "suite": "size",
-   "case": "glasses.js brotli",
-   "op": "glasses.js brotli",
-   "unit": "KB",
-   "before": {
-    "median": 0.3310546875
-   },
-   "after": {
-    "median": 0.3486328125
-   }
-  },
-  {
-   "suite": "size",
-   "case": "holo.js raw",
-   "op": "holo.js raw",
-   "unit": "KB",
-   "after": {
-    "median": 1.1591796875
-   }
-  },
-  {
-   "suite": "size",
-   "case": "holo.js gzip",
-   "op": "holo.js gzip",
-   "unit": "KB",
-   "after": {
-    "median": 0.7314453125
-   }
-  },
-  {
-   "suite": "size",
-   "case": "holo.js brotli",
-   "op": "holo.js brotli",
-   "unit": "KB",
-   "after": {
-    "median": 0.6455078125
-   }
-  },
-  {
    "unit": "ms",
    "suite": "migrate",
    "case": "Bank.java (127 lines)",
@@ -5564,6 +5321,249 @@
     "iters": 154
    },
    "gain": 1.047777562284345
+  },
+  {
+   "suite": "size",
+   "case": "omnifrax_frontend.js raw",
+   "op": "omnifrax_frontend.js raw",
+   "unit": "KB",
+   "before": {
+    "median": 256.9951171875
+   },
+   "after": {
+    "median": 263.8232421875
+   }
+  },
+  {
+   "suite": "size",
+   "case": "omnifrax_frontend.js gzip",
+   "op": "omnifrax_frontend.js gzip",
+   "unit": "KB",
+   "before": {
+    "median": 79.6611328125
+   },
+   "after": {
+    "median": 81.9150390625
+   }
+  },
+  {
+   "suite": "size",
+   "case": "omnifrax_frontend.js brotli",
+   "op": "omnifrax_frontend.js brotli",
+   "unit": "KB",
+   "before": {
+    "median": 69.0439453125
+   },
+   "after": {
+    "median": 71.103515625
+   }
+  },
+  {
+   "suite": "size",
+   "case": "omnifrax_backend.js raw",
+   "op": "omnifrax_backend.js raw",
+   "unit": "KB",
+   "before": {
+    "median": 96.2060546875
+   },
+   "after": {
+    "median": 112.01953125
+   }
+  },
+  {
+   "suite": "size",
+   "case": "omnifrax_backend.js gzip",
+   "op": "omnifrax_backend.js gzip",
+   "unit": "KB",
+   "before": {
+    "median": 33.5126953125
+   },
+   "after": {
+    "median": 40.0185546875
+   }
+  },
+  {
+   "suite": "size",
+   "case": "omnifrax_backend.js brotli",
+   "op": "omnifrax_backend.js brotli",
+   "unit": "KB",
+   "before": {
+    "median": 30.060546875
+   },
+   "after": {
+    "median": 35.5048828125
+   }
+  },
+  {
+   "suite": "size",
+   "case": "omnifrax_nosql.js raw",
+   "op": "omnifrax_nosql.js raw",
+   "unit": "KB",
+   "before": {
+    "median": 34.7451171875
+   },
+   "after": {
+    "median": 46.1943359375
+   }
+  },
+  {
+   "suite": "size",
+   "case": "omnifrax_nosql.js gzip",
+   "op": "omnifrax_nosql.js gzip",
+   "unit": "KB",
+   "before": {
+    "median": 12.9765625
+   },
+   "after": {
+    "median": 17.1552734375
+   }
+  },
+  {
+   "suite": "size",
+   "case": "omnifrax_nosql.js brotli",
+   "op": "omnifrax_nosql.js brotli",
+   "unit": "KB",
+   "before": {
+    "median": 11.828125
+   },
+   "after": {
+    "median": 15.62890625
+   }
+  },
+  {
+   "suite": "size",
+   "case": "omnifrax_studio.js raw",
+   "op": "omnifrax_studio.js raw",
+   "unit": "KB",
+   "before": {
+    "median": 540.3388671875
+   },
+   "after": {
+    "median": 869.8115234375
+   }
+  },
+  {
+   "suite": "size",
+   "case": "omnifrax_studio.js gzip",
+   "op": "omnifrax_studio.js gzip",
+   "unit": "KB",
+   "before": {
+    "median": 171.130859375
+   },
+   "after": {
+    "median": 274.265625
+   }
+  },
+  {
+   "suite": "size",
+   "case": "omnifrax_studio.js brotli",
+   "op": "omnifrax_studio.js brotli",
+   "unit": "KB",
+   "before": {
+    "median": 145.033203125
+   },
+   "after": {
+    "median": 232.50390625
+   }
+  },
+  {
+   "suite": "size",
+   "case": "studio.js raw",
+   "op": "studio.js raw",
+   "unit": "KB",
+   "before": {
+    "median": 17.73828125
+   },
+   "after": {
+    "median": 63.6123046875
+   }
+  },
+  {
+   "suite": "size",
+   "case": "studio.js gzip",
+   "op": "studio.js gzip",
+   "unit": "KB",
+   "before": {
+    "median": 7.2529296875
+   },
+   "after": {
+    "median": 25.388671875
+   }
+  },
+  {
+   "suite": "size",
+   "case": "studio.js brotli",
+   "op": "studio.js brotli",
+   "unit": "KB",
+   "before": {
+    "median": 6.2822265625
+   },
+   "after": {
+    "median": 22.24609375
+   }
+  },
+  {
+   "suite": "size",
+   "case": "glasses.js raw",
+   "op": "glasses.js raw",
+   "unit": "KB",
+   "before": {
+    "median": 0.587890625
+   },
+   "after": {
+    "median": 0.609375
+   }
+  },
+  {
+   "suite": "size",
+   "case": "glasses.js gzip",
+   "op": "glasses.js gzip",
+   "unit": "KB",
+   "before": {
+    "median": 0.396484375
+   },
+   "after": {
+    "median": 0.4130859375
+   }
+  },
+  {
+   "suite": "size",
+   "case": "glasses.js brotli",
+   "op": "glasses.js brotli",
+   "unit": "KB",
+   "before": {
+    "median": 0.3310546875
+   },
+   "after": {
+    "median": 0.3486328125
+   }
+  },
+  {
+   "suite": "size",
+   "case": "holo.js raw",
+   "op": "holo.js raw",
+   "unit": "KB",
+   "after": {
+    "median": 1.1591796875
+   }
+  },
+  {
+   "suite": "size",
+   "case": "holo.js gzip",
+   "op": "holo.js gzip",
+   "unit": "KB",
+   "after": {
+    "median": 0.7314453125
+   }
+  },
+  {
+   "suite": "size",
+   "case": "holo.js brotli",
+   "op": "holo.js brotli",
+   "unit": "KB",
+   "after": {
+    "median": 0.6455078125
+   }
   }
  ]
 }

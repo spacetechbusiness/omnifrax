@@ -104,7 +104,7 @@ Each one is a single file in `docs/`, served by GitHub Pages, with nothing else 
 | [`omnifrax_frontend.js`](https://spacetechbusiness.github.io/omnifrax/omnifrax_frontend.js) | 82 KB, React included | Draws the app on the web, on glasses and as floating panels |
 | [`omnifrax_backend.js`](https://spacetechbusiness.github.io/omnifrax/omnifrax_backend.js) | 40 KB | Roles, private fields, consent, receipts, limits, an audit log, live updates |
 | [`omnifrax_nosql.js`](https://spacetechbusiness.github.io/omnifrax/omnifrax_nosql.js) | 17 KB | Checks and keeps records, with JSON as the layout |
-| [`omnifrax_studio.js`](https://spacetechbusiness.github.io/omnifrax/omnifrax_studio.js) | 223 KB | Words, gestures, old code and whole projects to JSON, approval, starters, and code in other languages |
+| [`omnifrax_studio.js`](https://spacetechbusiness.github.io/omnifrax/omnifrax_studio.js) | 274 KB | Words, gestures, old code and whole projects to JSON, approval, starters, and code in other languages |
 
 [How to use them](guides/libraries.md)
 
@@ -137,7 +137,7 @@ Everything was tested in a desktop browser imitating each device. None of it was
 
 ## How it was tested
 
-- `npm test` runs 170 checks with Node alone. Seven sample programs, one each in JavaScript, Python, Java, C, PHP, COBOL and BASIC, ran in their own language and as Omnifrax, and the outputs were compared line by line. Each was written out again as JavaScript, Python and Java and run. A sentence was turned into JSON, approved, built as an app, started, and used over HTTP. Whole projects came in from a .zip, and from GitHub, GitLab and Codeberg through a pretend connection, and every pattern that reads code was run on text made to slow it down. The checks that need a language this computer didn't have were skipped, and the output says which: here, 162 passed and 8 were skipped, for Java, PHP, C, COBOL and BASIC.
+- `npm test` runs 173 checks with Node alone. Seven sample programs, one each in JavaScript, Python, Java, C, PHP, COBOL and BASIC, ran in their own language and as Omnifrax, and the outputs were compared line by line. Each was written out again as JavaScript, Python and Java and run. A sentence was turned into JSON, approved, built as an app, started, and used over HTTP. Whole projects came in from a .zip, and from GitHub, GitLab and Codeberg through a pretend connection, and every pattern that reads code was run on text made to slow it down. The checks that need a language this computer didn't have were skipped, and the output says which: here, 165 passed and 8 were skipped, for Java, PHP, C, COBOL and BASIC.
 - `npm run test:e2e` runs 10 checks in a real browser (Edge), as a computer, an iPhone, an Android phone, a 600 by 600 glasses window and a headset: the front page, the studio from words to a downloaded app, every file type, a starter used by a customer and its owner, old COBOL code, a whole project brought in as a .zip and drawn in every view of the Omni layers, the device test, the glasses page, the floating panels, the studio offline, and a built app with its own server used from three devices at once.
 - `node scripts/real-projects.js` brought in [19 real projects](guides/real-projects.md) from GitHub, GitLab and Codeberg.
 - The code samples on the front page, in [the libraries guide](guides/libraries.md) and in [the Hybrid DSA guide](guides/hybrid-dsa.md) are run by the tests, so they keep working as the code changes.
@@ -178,14 +178,15 @@ These checks help. They aren't legal advice, and nobody outside the project has 
 7. [Words, voice and gestures](guides/text-and-gestures.md)
 8. [Moving old code](guides/moving-old-code.md), one file or a whole project
 9. [Real projects, brought in](guides/real-projects.md)
-10. [One Omnifrax to many languages](guides/one-to-many.md)
-11. [Devices](guides/devices.md)
-12. [Glasses, parallel views and holographic displays](guides/glasses.md)
-13. [Responsible AI and rules](guides/responsible-ai.md)
-14. [Hybrid DSA](guides/hybrid-dsa.md)
-15. [Performance](guides/performance.md)
-16. [Put it on GitHub and GitHub Pages](guides/publish-on-github.md)
-17. [How it is built](guides/how-it-is-built.md)
+10. [Making every part known](guides/known-parts.md): what isn't converted, and the plan for it
+11. [One Omnifrax to many languages](guides/one-to-many.md)
+12. [Devices](guides/devices.md)
+13. [Glasses, parallel views and holographic displays](guides/glasses.md)
+14. [Responsible AI and rules](guides/responsible-ai.md)
+15. [Hybrid DSA](guides/hybrid-dsa.md)
+16. [Performance](guides/performance.md)
+17. [Put it on GitHub and GitHub Pages](guides/publish-on-github.md)
+18. [How it is built](guides/how-it-is-built.md)
 
 Every guide is also [a page on the website](https://spacetechbusiness.github.io/omnifrax/guides/), with each business starter in plain words.
 

@@ -4,32 +4,16 @@
   "title": "Omnifrax project",
   "description": "A whole project brought into Omnifrax: the tree of its folders and files, the lexical layer of each code file, and what each file became.",
   "type": "object",
-  "required": [
-    "format",
-    "version",
-    "title",
-    "layers",
-    "counts",
-    "languages",
-    "documents",
-    "tree"
-  ],
+  "required": ["format","version","title","layers","counts","languages","documents","tree"],
   "additionalProperties": false,
   "$defs": {
     "node": {
       "type": "object",
-      "required": [
-        "type",
-        "name",
-        "path"
-      ],
+      "required": ["type","name","path"],
       "additionalProperties": false,
       "properties": {
         "type": {
-          "enum": [
-            "folder",
-            "file"
-          ]
+          "enum": ["folder","file"]
         },
         "name": {
           "type": "string"
@@ -49,21 +33,10 @@
           "type": "string"
         },
         "use": {
-          "enum": [
-            "converted",
-            "words",
-            "about",
-            "left_out",
-            "failed"
-          ]
+          "enum": ["converted","words","about","left_out","failed"]
         },
         "layer": {
-          "enum": [
-            "files",
-            "words",
-            "meaning",
-            "app"
-          ]
+          "enum": ["files","words","meaning","app"]
         },
         "document": {
           "type": "string"
@@ -77,14 +50,7 @@
         "lexical": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "language",
-            "lines",
-            "tokens",
-            "logic",
-            "defines",
-            "uses"
-          ],
+          "required": ["language","lines","tokens","logic","defines","uses"],
           "properties": {
             "language": {
               "type": "string"
@@ -110,8 +76,17 @@
             "tokens": {
               "type": "object",
               "additionalProperties": false,
+              "description": "Each word, number, text and symbol once: a word is a literal, a type, a keyword or a name, in that order",
               "properties": {
                 "keywords": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "types": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "literals": {
                   "type": "integer",
                   "minimum": 0
                 },
@@ -156,11 +131,7 @@
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "kind",
-                  "name",
-                  "line"
-                ],
+                "required": ["kind","name","line"],
                 "properties": {
                   "kind": {
                     "type": "string"
@@ -218,10 +189,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "name",
-          "about"
-        ],
+        "required": ["name","about"],
         "additionalProperties": false,
         "properties": {
           "name": {
@@ -249,10 +217,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "language",
-          "files"
-        ],
+        "required": ["language","files"],
         "properties": {
           "language": {
             "type": "string"
@@ -309,11 +274,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "file",
-          "kind",
-          "from"
-        ],
+        "required": ["file","kind","from"],
         "properties": {
           "file": {
             "type": "string"

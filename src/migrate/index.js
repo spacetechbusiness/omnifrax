@@ -38,7 +38,8 @@ export function detectLanguage(src, file = '') {
 const nice = (s) => { s = s.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
 
 /** { doc, notes, language, gaps }. The doc still needs a person's approval before it can become Omnifrax code.
- *  scripts(src) gives the code of a script a page loads, when it is part of the same project, or null. */
+ *  scripts(src) gives the code of a script a page loads, when it is part of the same project; { words: language } when
+ *  the project has it in a language read as words only, such as TypeScript; or null. */
 export function migrate(source, { language, file = '', title, scripts } = {}) {
   source = String(source); if (source.length > 2_000_000) throw new Error('This file is too large. Convert it in parts');
   const id = language || detectLanguage(source, file); if (!id) throw new Error('Omnifrax can\'t tell which language this is. Choose one'); if (!Object.hasOwn(LANGUAGES, id)) throw new Error(`Omnifrax can't read ${id} yet. It reads ${Object.values(LANGUAGES).map((l) => l.title).join(', ')}`);

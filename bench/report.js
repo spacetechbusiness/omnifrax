@@ -262,7 +262,7 @@ ${slowerSection()}
 
 ## Size
 
-The four libraries and the page scripts, as a browser downloads them. They grew with the new features: the holographic panels in the frontend, the audit check and a plain-JavaScript SHA-256 for \`http://\` pages in the backend, indexes in the store, and starters, file formats and plain-words pages in the studio.
+The four libraries and the page scripts, as a browser downloads them. They grew with the new features: the holographic panels in the frontend, the audit check and a plain-JavaScript SHA-256 for \`http://\` pages in the backend, and indexes in the store. The studio grew most: starters, file formats, plain-words pages, and whole projects with the lexicon of 109 languages, which is 64 KB of it gzipped. Its page script draws the Omni layers.
 
 ${sizeSection()}
 

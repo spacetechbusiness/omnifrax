@@ -43,21 +43,66 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // A pattern inside one larger pattern can't have groups of its own: they would shift the others.
 const noGroups = (src) => src.replace(/\\.|\((?!\?)/g, (m) => (m === '(' ? '(?:' : m));
 const CACHE = new Map();
+// A number: a digit, then letters, digits, _ and dots, and a power of ten or of two with its sign: 1e-5, 0x1p+3, 2.5f.
+const NUMBER = '\\p{N}(?:[eEpP][+-]?\\p{N}|[\\p{L}\\p{N}_.])*';
+const lower = (t) => t.toLowerCase();
+
+/** The language and those it builds on, each once: JSX takes JavaScript's words, Astro JavaScript's and TypeScript's. */
+function chainOf(l) {
+  const out = [], visit = (x) => { if (x && !out.includes(x)) { out.push(x); for (const b of x.base || []) visit(BY_NAME.get(b)); } };
+  visit(l); return out;
+}
+
+/** The words of an entry of the lexicon as the reader meets them in code, in the shape the language writes words in:
+ *  #if, @foreach, .and., -eq and %define are if, foreach, and, eq and define; Smalltalk's to:do: is to and do; yield from
+ *  is two words. A qualified name such as jsp:useBean or client:load is an attribute, not a word of the language. */
+function wordsOf(entry, whole) {
+  const s = String(entry).trim();
+  if (!s) return [];
+  if (whole.test(s)) return [s];
+  let parts;
+  if (/:$/.test(s)) parts = s.split(':');
+  else if (/^[^\s:]+::?[^\s:]/.test(s)) return [];
+  else parts = s.replace(/^[@#$%:/.!?'`*\\{[(<-]+/, '').replace(/[.:}\])>]+$/, '').split(/\s+/);
+  const out = [];
+  for (const p of parts) {
+    const t = whole.test(p) ? p : p.replace(/[?!#]+$/, '');
+    if (t && [...t].length > 1 && whole.test(t)) out.push(t);
+  }
+  return out;
+}
 
 /** A language of the lexicon, ready to read with: its marks, its words as sets, and its patterns compiled. */
 function compile(l) {
   let c = CACHE.get(l.name); if (c) return c;
-  const fam = lexicon.families[l.family] || lexicon.families.plain, ci = !!l.ci, fold = ci ? (t) => t.toLowerCase() : (t) => t;
-  const set = (list) => new Set((list || []).map(fold)), logic = lexicon.logic[l.logic || 'common'] || lexicon.logic.common;
+  const fam = lexicon.families[l.family] || lexicon.families.plain, ci = !!l.ci, fold = ci ? lower : (t) => t;
   const pat = (p) => ({ kind: p.kind, re: new RegExp(p.pattern, p.flags || ''), where: p.where || 'any', text: !!p.text, block: p.block && [new RegExp(p.block[0], p.flags || ''), new RegExp(p.block[1], p.flags || '')] });
+  // Its words, with those of the languages it builds on. A word on two lists is a literal before a type, and a type
+  // before a keyword: int is a type in C, and true a literal. Only a reserved word or a literal can't be a name.
+  const shape = (lexicon.shapes[l.word] || lexicon.shapes.plain).pattern, whole = new RegExp(`^(?:${shape})$`, 'u');
+  const chain = chainOf(l), withCode = l.code ? [...chain, ...chainOf(BY_NAME.get(l.code))] : chain;
+  const kinds = new Map(), notNames = new Set(), RANK = { keyword: 1, type: 2, literal: 3 };
+  for (const x of chain) for (const [list, entries] of Object.entries(x.words || {})) {
+    const kind = list === 'types' ? 'type' : list === 'literals' ? 'literal' : 'keyword';
+    for (const e of entries) for (const word of wordsOf(e, whole)) {
+      const k = fold(word); if ((RANK[kinds.get(k)] || 0) < RANK[kind]) kinds.set(k, kind);
+      if (list === 'reserved' || list === 'literals') notNames.add(k);
+    }
+  }
+  // The words of its logic, and of the language its tags hold code in when it is a template.
+  const logic = (k) => new Set(withCode.flatMap((x) => x.logic?.[k] || []).flatMap((e) => wordsOf(e, whole)).map(fold));
+  // Its marks of more than one character, longest first, so === is one symbol and not three.
+  const symbols = [...new Set(chain.flatMap((x) => x.symbols || []))].filter((s) => [...s].length > 1 && !/["'`\s\p{L}\p{N}]/u.test(s)).sort((a, b) => b.length - a.length);
   c = {
     name: l.name, ci, fold, braces: !!fam.braces, special: new Set(l.special || []), nest: !!l.nest,
     line: [...(fam.line || []), ...(l.line || [])], lineStart: [...(fam.lineStart || []), ...(l.lineStart || [])],
     block: [...(fam.block || []), ...(l.block || [])], long: [...(fam.long || []), ...(l.long || [])], quote: l.quote || fam.quote || [],
-    char: !!fam.char, doc: !!fam.doc, wordHash: !!fam.wordHash, atStart: fam.atStart || [], end: fam.end || [], rem: !!fam.rem, column7: !!fam.column7,
+    char: !!fam.char, doc: !!fam.doc, wordHash: !!fam.wordHash, atStart: [...(fam.atStart || []), ...(l.atStart || [])], end: fam.end || [], rem: !!fam.rem, column7: !!(l.column7 ?? fam.column7),
     span: !!fam.span, escape: fam.escape ?? '\\', spaced: l.family === 'rb' || l.family === 'perl',
-    keywords: set((l.keywords || []).flatMap((k) => lexicon.keywords[k] || [])),
-    branches: set(logic.branches), loops: set(logic.loops), errors: set(logic.errors),
+    kinds, notNames,
+    tokens: new RegExp(`(${noGroups(shape)})|(${NUMBER})|(${symbols.map(esc).join('|')}${symbols.length ? '|' : ''}[^\\s\\p{L}\\p{N}_"'\`])`, 'gu'),
+    branches: logic('branches'), loops: logic('loops'), errors: logic('errors'),
+    notAfter: new Set([...(lexicon.notAfter || []), ...withCode.flatMap((x) => x.logic?.notAfter || [])].map(lower)),
     defines: (l.defines || []).map(pat), uses: (l.uses || []).map(pat),
     heredoc: l.heredoc ? new RegExp(l.heredoc.pattern, 'y') : null, sniff: l.sniff ? new RegExp(l.sniff.pattern, l.sniff.flags || '') : null,
     page: l.page || null, notebook: !!l.notebook,
@@ -139,6 +184,9 @@ function scan(text, c) {
     for (let j = i + 1; j < stop; j++) { const ch = text[j]; if (ch === '\\') { j++; continue; } if (ch === '[') cls = true; else if (ch === ']') cls = false; else if (ch === '/' && !cls) { j++; while (j < stop && /[a-z]/i.test(text[j])) j++; return j; } }
     return -1;
   };
+  // A first line that starts with #! says which program runs the file: a comment in every language. Rust's #![...] is
+  // an attribute.
+  if (/^#!(?!\s*\[)/.test(text)) comment(0, lineEnd(0));
   if (F) for (;;) {
     F.re.lastIndex = at; const m = F.re.exec(text);
     // A heredoc's text starts on the line after it: it is taken once the scan gets there.
@@ -204,8 +252,20 @@ const OPEN_TYPE = /\b(?:class|struct|interface|enum|record|namespace|module|obje
 const CONTROL = /^(?:else|try|do|finally|unsafe|loop|static|synchronized|if|for|while|switch|catch|when|match|foreach|with|lock|using|fixed|select|elif|guard|defer|async\s*$)\b/;
 const FN_HEAD = /\)\s*(?:->|:|throws\b|where\b|const\b|noexcept\b|override\b|mutating\b|async\b|=>|$)|=>\s*$|\b(?:func|fn|fun|function|def|sub|get|set|init|deinit)\b/;
 const NOT_NAMES = /^(?:if|for|while|switch|catch|return|new|throw|else|elif|sizeof|typeof|await|yield|case|do|try|super|this|function|constructor)$/;
-const WORDS = /[\p{L}_$][\p{L}\p{N}_$]*|\p{N}[\p{L}\p{N}_.]*|[^\s\p{L}\p{N}_"'`]/gu;
 const LIMIT = 4_000_000;
+
+/** Counts the words of logic in some code. A word right after one of notAfter on the same line closes or leaves what
+ *  was counted (END IF, Exit For) or guards a statement (CREATE TABLE IF NOT EXISTS), so it isn't counted. */
+function tallyLogic(text, c, logic) {
+  let prev = null, nl = text.indexOf('\n');
+  for (const m of text.matchAll(c.tokens)) {
+    if (nl >= 0 && m.index > nl) { prev = null; nl = text.indexOf('\n', m.index); }
+    if (m[1] === undefined) { prev = null; continue; }
+    const k = c.fold(m[1]);
+    if (prev === null || !c.notAfter.has(prev)) { if (c.branches.has(k)) logic.branches++; else if (c.loops.has(k)) logic.loops++; else if (c.errors.has(k)) logic.errors++; }
+    prev = lower(m[1]);
+  }
+}
 
 /** The code of a Jupyter notebook: its code cells, with the writing cells as comments. Null when it isn't one. */
 function notebookText(t) {
@@ -216,9 +276,10 @@ function notebookText(t) {
 }
 
 /**
- * The lexical layer of one file: { language, lines: { code, comments, blank }, tokens: { keywords, names, numbers,
- * texts, symbols }, logic: { branches, loops, errors }, defines: [{ kind, name, line }], uses: [name] }, or null for a
- * language the lexicon doesn't know.
+ * The lexical layer of one file: { language, lines: { code, comments, blank }, tokens: { keywords, types, literals,
+ * names, numbers, texts, symbols }, logic: { branches, loops, errors }, defines: [{ kind, name, line }], uses: [name] },
+ * or null for a language the lexicon doesn't know. Each word counts once: a literal (true), a type (int), a keyword
+ * (reserved, contextual, or an operator written as a word) or a name. A symbol of several marks, such as ===, is one.
  */
 export function lexicalLayer(text, language) {
   const l = BY_NAME.get(language); if (!l || typeof text !== 'string') return null;
@@ -227,16 +288,15 @@ export function lexicalLayer(text, language) {
   const lines = { code: 0, comments: 0, blank: 0 };
   for (const x of s.flags) if (x === 2) lines.code++; else if (x === 1) lines.comments++; else lines.blank++;
   if (src.endsWith('\n') && lines.blank) lines.blank--;
-  const tokens = { keywords: 0, names: 0, numbers: 0, texts: s.texts, symbols: 0 }, logic = { branches: 0, loops: 0, errors: 0 };
-  const tally = (k) => { if (c.branches.has(k)) logic.branches++; else if (c.loops.has(k)) logic.loops++; else if (c.errors.has(k)) logic.errors++; };
-  // In a page template the logic is in its tags, not in the words of the page.
-  const tagged = l.family === 'template' && c.page;
-  for (const [t] of s.bare.matchAll(WORDS)) {
-    if (/^\p{N}/u.test(t)) tokens.numbers++;
-    else if (/^[\p{L}_$]/u.test(t)) { const k = fold(t); if (c.keywords.has(k)) tokens.keywords++; else tokens.names++; if (!tagged) tally(k); }
+  const tokens = { keywords: 0, types: 0, literals: 0, names: 0, numbers: 0, texts: s.texts, symbols: 0 }, logic = { branches: 0, loops: 0, errors: 0 };
+  for (const m of s.bare.matchAll(c.tokens)) {
+    if (m[1] !== undefined) { const kind = c.kinds.get(fold(m[1])); if (kind === 'literal') tokens.literals++; else if (kind === 'type') tokens.types++; else if (kind) tokens.keywords++; else tokens.names++; }
+    else if (m[2] !== undefined) tokens.numbers++;
     else tokens.symbols++;
   }
-  if (tagged) for (const inner of tagsOf(src, c.page)) for (const [t] of inner.matchAll(WORDS)) if (/^[\p{L}_]/u.test(t)) tally(fold(t));
+  // In a page template the logic is in its tags, not in the words of the page.
+  if (l.family === 'template' && c.page) for (const inner of tagsOf(src, c.page)) tallyLogic(inner, c, logic);
+  else tallyLogic(s.bare, c, logic);
   // What the file defines and uses, line by line. In languages with braces, where each line sits: in a function body,
   // right inside a class, or outside both.
   const out = [], used = new Set(), codeLines = s.code.split('\n'), bareLines = s.bare.split('\n'), stack = [], state = new Map();
@@ -247,7 +307,7 @@ export function lexicalLayer(text, language) {
     if (/\S/.test(b)) for (const p of c.defines) {
       if ((p.block && !live.has(p)) || (p.where === 'top' && inFn) || (p.where === 'member' && !member)) continue;
       const m = p.re.exec(p.text ? cl : b); if (!m) continue;
-      const name = m.slice(1).find((g) => g)?.trim(); if (!name || c.keywords.has(fold(name)) || (p.where !== 'any' && p.kind === 'function' && NOT_NAMES.test(name))) continue;
+      const name = m.slice(1).find((g) => g)?.trim(); if (!name || c.notNames.has(fold(name)) || (p.where !== 'any' && p.kind === 'function' && NOT_NAMES.test(name))) continue;
       out.push({ kind: p.kind, name: name.slice(0, 120), line: n + 1 }); break;
     }
     if (used.size < 100) for (const p of c.uses) { if (p.block && !live.has(p)) continue; const v = p.re.exec(cl)?.slice(1).find((g) => g); if (v) used.add(v.trim().slice(0, 200)); }
@@ -316,6 +376,10 @@ const OUTPUT = /^(?:\{\{(?![{!#/>^&~]|\s*else\b)|\{\{\{|\{!!|<%[=-](?!\s*include
 // Razor writes a value with @Name too. Blade's own words after @ are in small letters, so they aren't taken for one.
 const NAMED_OUTPUT = /^@[A-Z]\w*$/;
 const NOT_A_NAME = new Set(['and', 'or', 'not', 'if', 'else', 'in', 'is', 'true', 'false', 'null', 'none', 'nil', 'this', 'self', 'echo', 'php', 'escape', 'safe', 'raw', 'e', 'htmlspecialchars', 'esc', 'h', 'html', 'model']);
+// The address of a file the app serves, as Flask's url_for('static', filename='app.js') and Django's {% static
+// 'app.js' %} write it into an attribute: both serve such files under /static/.
+const STATIC_URL = /^\{\{-?\s*url_for\(\s*['"]static['"]\s*,\s*filename\s*=\s*['"]([^'"]+)['"]\s*\)\s*-?\}\}$|^\{%-?\s*static\s+['"]([^'"]+)['"]\s*-?%\}$/;
+const staticUrl = (piece, s, at) => { const m = STATIC_URL.exec(piece); return m && s.lastIndexOf('<', at - 1) > s.lastIndexOf('>', at - 1) ? `/static/${m[1] || m[2]}` : ''; };
 const humane = (n) => { const s = n.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim().toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); };
 /** What a page shows where the server would write a value: its name, such as Title for {{ task.title }}. Nothing for
  *  a tag that decides, repeats or includes, or for one inside an HTML tag, as in href="{{ url }}". */
@@ -335,7 +399,7 @@ export function pageOf(text, language) {
   const page = typeof language === 'string' ? BY_NAME.get(language)?.page : language;
   if (!page || typeof text !== 'string') return null;
   let s = text.replace(/^\uFEFF/, ''), tags = 0, fills = 0;
-  const filled = new Set(), fill = (piece, all, at) => { tags++; const f = filler(piece, all, at); if (f) { fills++; if (filled.size < 100) filled.add(f); } return f; };
+  const filled = new Set(), fill = (piece, all, at) => { tags++; const url = staticUrl(piece, all, at); if (url) return url; const f = filler(piece, all, at); if (f) { fills++; if (filled.size < 100) filled.add(f); } return f; };
   if (page.frontmatter) s = s.replace(/^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/, () => { tags++; return ''; });
   if (page.section) { const open = new RegExp(`<${page.section}\\b[^>]*>`, 'i').exec(s), close = s.toLowerCase().lastIndexOf(`</${page.section}>`); if (open && close > open.index) s = s.slice(open.index + open[0].length, close); }
   for (const tag of page.drop || []) s = s.replace(new RegExp(`<${tag}\\b[\\s\\S]*?</${tag}\\s*>`, 'gi'), () => { tags++; return ''; });
